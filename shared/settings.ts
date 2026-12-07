@@ -1,0 +1,83 @@
+// Shop details: validation shared by the admin form and the Worker.
+import { z } from "zod";
+import { whatsAppNumber } from "./india";
+
+const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`);
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(500, "This link is too long")
+  .refine((v) => {
+    if (v === "") return true;
+    try {
+      return new URL(v).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Paste a full link starting with https://");
+
+const coordinate = (min: number, max: number) =>
+  z.number().min(min, "Not a valid map position").max(max, "Not a valid map position").nullable();
+
+export const shopSettingsInputSchema = z.object({
+  shopName: z.string().trim().min(1, "Enter the shop name").max(80, "Keep this under 80 characters"),
+  tagline: text(120),
+  whatsappNumber: z
+    .string()
+    .trim()
+    .max(20)
+    .transform((v, ctx) => {
+      if (v === "") return "";
+      const n = whatsAppNumber(v);
+      if (!n) {
+        ctx.addIssue({ code: "custom", message: "Enter a 10-digit Indian mobile number" });
+        return z.NEVER;
+      }
+      return n;
+    }),
+  phone: text(20).regex(/^[0-9+\-\s]*$/, "Use digits, spaces, + or - only"),
+  email: z.union([z.literal(""), z.string().trim().max(120).pipe(z.email("Enter a valid email address"))]),
+  addressLine: text(200),
+  city: text(60),
+  district: text(60),
+  state: text(60),
+  pincode: z.string().trim().regex(/^([1-9]\d{5})?$/, "Pincode is 6 digits"),
+  openingHours: text(120),
+  mapUrl: httpsUrl,
+  latitude: coordinate(-90, 90),
+  longitude: coordinate(-180, 180),
+  instagramUrl: httpsUrl,
+  facebookUrl: httpsUrl,
+  /** The `updatedAt` the form was loaded with; a mismatch means someone else saved first. */
+  updatedAt: z.number().int().nonnegative(),
+});
+export type ShopSettingsInput = z.input<typeof shopSettingsInputSchema>;
+
+export interface ShopSettings {
+  shopName: string;
+  tagline: string;
+  /** 91 + 10 digits, or "" when not set. */
+  whatsappNumber: string;
+  phone: string;
+  email: string;
+  addressLine: string;
+  city: string;
+  district: string;
+  state: string;
+  pincode: string;
+  openingHours: string;
+  mapUrl: string;
+  latitude: number | null;
+  longitude: number | null;
+  instagramUrl: string;
+  facebookUrl: string;
+  updatedAt: number;
+}
+
+/** One-line address for display, skipping empty parts. */
+export function formatAddress(s: Pick<ShopSettings, "addressLine" | "city" | "district" | "state" | "pincode">): string {
+  const cityLine = [s.city, s.district].filter(Boolean).join(", ");
+  const stateLine = [s.state, s.pincode].filter(Boolean).join(" ");
+  return [s.addressLine, cityLine, stateLine].filter(Boolean).join(", ");
+}
