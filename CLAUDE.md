@@ -1,0 +1,87 @@
+# Sri Vishnu Communications Store — working rules
+
+Online catalogue and WhatsApp ordering site for Sri Vishnu Communications, a Xiaomi
+(Mi) showroom in Thuraiyur, Tiruchirappalli district, Tamil Nadu. Customers browse
+products and variants, add them to a cart and send the order to the shop on WhatsApp;
+they can also pre-book upcoming launches. The owner manages everything from `/admin`.
+It **goes to production** on the shop's own domain, with real prices and real customer
+details. Treat every change accordingly.
+
+## Rules for every change
+
+1. **Production-grade only.** Strict TypeScript, validated inputs on the server (zod,
+   shared with the client from `shared/`), consistent error responses, migrations for
+   every schema change, and automated tests for every module.
+2. **Think before writing code.** Before each module, list what can fail in production
+   (concurrency, partial writes, bad input, abuse of public forms, limits, time zones,
+   rounding, security, SEO) and design against it. Record the reasoning in the PR description.
+3. **Clear doubts first.** If a requirement is ambiguous, ask before building.
+4. **Small modules.** One module per branch and pull request. Never push to `main`
+   directly; the owner reviews and merges.
+
+## Stack
+
+- **Store (public pages):** rendered on the server by the Worker with Hono JSX
+  (`worker/store/`), so search engines and WhatsApp link previews see full HTML.
+  Plain progressive-enhancement JavaScript only where needed (cart, banner).
+  Pages work without JavaScript wherever possible.
+- **Admin (`/admin`):** React + Vite + Tailwind single-page app (`src/`), owner only.
+- **API:** Cloudflare Worker + Hono (`worker/`), JSON routes under `/api/*`.
+- **Database:** Cloudflare D1 (SQLite), hand-written SQL migrations (`migrations/`),
+  raw prepared statements. No ORM.
+- **Photos:** Cloudflare R2 (added with the products module). Resized in the browser
+  before upload.
+- `shared/` holds validation schemas and API types used by both sides.
+- Target: **Workers Free plan**: 100k Worker requests/day (static assets are free),
+  10 ms CPU per request, 100k D1 writes/day, 5M D1 reads/day, 500 MB per database,
+  50 queries per request. Design within these limits. Public pages must be cacheable.
+
+## Look
+
+Clean and minimal: white, light grey (#F5F5F7) and near-black (#1D1D1F) text, one blue
+accent (#0071E3) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
+buttons. One font family (Inter). Large product pictures, generous white space. No
+gradients, glows, emoji icons or decorative badges.
+
+## Data rules (non-negotiable)
+
+- **Money is stored as integer paise** (₹199.50 → 19950). Never floats.
+- **Timestamps are integer milliseconds UTC.** Convert to IST only for display.
+- **Multi-row changes go in one `db.batch([...])`** (a single transaction).
+- **Every security- or money-relevant change writes an `audit_log` row** in the same
+  batch (price, stock, offer, product, banner, booking status, sign-in events).
+  `audit_log` is append-only (enforced by triggers).
+- **Optimistic locking** on admin edits (`updated_at` must match), so two tabs cannot
+  silently overwrite each other.
+- **Public submissions (pre-bookings, enquiries) carry a client-generated `uid`**
+  (idempotency key), are validated and rate-limited per IP, and never trust prices or
+  stock sent by the browser.
+- **Bookings are never hard-deleted.** Cancel with a reason; keep history.
+- **Migrations must be backward-compatible.** The Deploy workflow applies them *before*
+  the new code goes live: add tables/columns (with defaults); rename or drop only in a
+  later release. Never edit a migration that has merged.
+- Tables use `STRICT`; add indexes for every column used in filters or lookups.
+
+## Security
+
+- Session cookie `__Host-store_session`: HttpOnly, Secure, SameSite=Strict. The DB
+  stores only the token's SHA-256.
+- State-changing requests must pass the same-origin check (`sameOriginOnly`).
+- Store pages escape all output (Hono JSX does by default; never use raw HTML from data).
+- Never log passwords, tokens, customer phone numbers or full request bodies.
+  Never commit secrets.
+- Passwords: PBKDF2-SHA256, iterations from `PASSWORD_HASH_ITERATIONS` (30000 on the
+  free plan). `scripts/owner.mjs` must stay format-compatible with `worker/lib/password.ts`.
+
+## SEO
+
+Every public page has a unique `<title>`, meta description, canonical URL, Open Graph
+tags, and JSON-LD where it applies (LocalBusiness on every page, Product on product
+pages). Clean URLs (`/products/redmi-note-14-pro-5g`), `sitemap.xml`, `robots.txt`.
+
+## Commands
+
+- `npm run dev` — local store + admin + API with a local D1 (no Cloudflare account needed)
+- `npm run db:migrate:local` — apply migrations to the local database
+- `npm run owner:create -- --local` — create the owner account locally
+- `npm run check` — typecheck, lint, tests and build; must pass before every PR
