@@ -1,8 +1,10 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
+import type { Category, ProductSummary } from "../../shared/catalogue";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { ChatIcon, enquiryText } from "./Layout";
+import { ProductGrid } from "./catalogue-pages";
 import { mapsLink } from "./site";
 
 const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
@@ -54,22 +56,54 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-export const HomePage: FC<{ shop: ShopSettings }> = ({ shop }) => (
+export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; latest: ProductSummary[] }> = ({ shop, categories, counts, latest }) => (
   <>
     <section class="hero">
       <div class="wrap">
         <h1>{shop.shopName}</h1>
         {shop.tagline && <p class="lead">{shop.tagline}</p>}
         <div class="actions">
-          <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
-          <a class="link" href="/contact">
-            Visit the showroom ›
+          <a class="btn btn-primary" href="/products">
+            Shop all products
           </a>
+          <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
         </div>
       </div>
     </section>
-    <section class="band">
+
+    <section class="block-home">
       <div class="wrap">
+        <h2>Shop by category.</h2>
+        <ul class="tiles">
+          {categories.map((c) => (
+            <li>
+              <a href={`/category/${c.slug}`}>
+                <strong>{c.name}</strong>
+                <span>{c.blurb}</span>
+                <small>{counts.get(c.slug) ?? 0} products ›</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {latest.length > 0 && (
+      <section class="band band-left">
+        <div class="wrap">
+          <h2>The latest.</h2>
+          <ProductGrid products={latest} />
+          <p>
+            <a class="link" href="/products">
+              See all products ›
+            </a>
+          </p>
+        </div>
+      </section>
+    )}
+
+    <section class="block-home">
+      <div class="wrap center">
         <h2>Visit us{shop.city ? ` in ${shop.city}` : ""}.</h2>
         <VisitDetails shop={shop} />
         <p>
