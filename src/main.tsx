@@ -6,6 +6,8 @@ import { AuthProvider } from "./auth/AuthContext";
 import "./index.css";
 import { AppLayout } from "./layouts/AppLayout";
 import { AccountPage } from "./pages/AccountPage";
+import { BannerFormPage } from "./pages/BannerFormPage";
+import { BannersPage } from "./pages/BannersPage";
 import { NotFoundPage, RouteErrorPage } from "./pages/ErrorPages";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -28,6 +30,9 @@ const router = createBrowserRouter(
               element: <AppLayout />,
               children: [
                 { index: true, element: <HomePage /> },
+                { path: "/banners", element: <BannersPage /> },
+                { path: "/banners/new", element: <BannerFormPage /> },
+                { path: "/banners/:id", element: <BannerFormPage /> },
                 { path: "/settings", element: <SettingsPage /> },
                 { path: "/account", element: <AccountPage /> },
               ],

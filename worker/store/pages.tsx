@@ -4,6 +4,8 @@ import type { Category, ProductSummary } from "../../shared/catalogue";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { ChatIcon, enquiryText } from "./Layout";
+import type { StoreBanner } from "../services/banners";
+import { Banners } from "./banners";
 import { ProductGrid } from "./catalogue-pages";
 import { mapsLink } from "./site";
 
@@ -56,8 +58,9 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; latest: ProductSummary[] }> = ({ shop, categories, counts, latest }) => (
+export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; latest: ProductSummary[]; banners: StoreBanner[]; now: number }> = ({ shop, categories, counts, latest, banners, now }) => (
   <>
+    <Banners banners={banners} shop={shop} now={now} />
     <section class="hero">
       <div class="wrap">
         <h1>{shop.shopName}</h1>
