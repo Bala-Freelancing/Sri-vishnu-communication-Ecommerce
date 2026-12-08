@@ -8,7 +8,12 @@ export type AuditAction =
   // Written by scripts/owner.mjs (command line), listed here for reference.
   | "admin.owner_created"
   | "admin.password_reset"
-  | "settings.updated";
+  | "settings.updated"
+  | "banner.created"
+  | "banner.updated"
+  | "banner.deleted"
+  | "banner.reordered"
+  | "media.uploaded";
 
 export interface AuditEntry {
   action: AuditAction;

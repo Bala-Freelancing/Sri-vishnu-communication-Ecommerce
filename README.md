@@ -77,9 +77,14 @@ the workflow finishes green with a "Deploy skipped" notice.
    | ------- | ---------------- | ------ |
    | Account | Workers Scripts  | Edit   |
    | Account | D1               | Edit   |
+   | Account | Workers R2 Storage | Edit |
    | Account | Account Settings | Read   |
 
    Account Resources: *Include → your account*. Create, then copy the token. It's only shown once.
+
+   The R2 permission is for banner and product pictures. R2 must also be switched on once
+   in the dashboard (**R2 Object Storage → Get started**; it asks for a card, and the free
+   10 GB is more than a shop needs). The Deploy workflow then creates the bucket itself.
 4. **Add three repository secrets** in GitHub: repo **Settings → Secrets and variables →
    Actions → New repository secret**:
 

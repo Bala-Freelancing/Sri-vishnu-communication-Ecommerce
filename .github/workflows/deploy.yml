@@ -67,6 +67,15 @@ jobs:
         if: steps.secrets.outputs.configured == 'true'
         run: npx wrangler d1 migrations apply DB --remote
 
+      # The Worker binds this R2 bucket, so it must exist before `wrangler deploy`.
+      # Needs the token's "Workers R2 Storage: Edit" permission and R2 enabled on the account.
+      - name: Ensure media bucket
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          if ! npx wrangler r2 bucket list | grep -q 'sri-vishnu-store-media'; then
+            npx wrangler r2 bucket create sri-vishnu-store-media
+          fi
+
       - name: Deploy Worker
         id: deploy
         if: steps.secrets.outputs.configured == 'true'

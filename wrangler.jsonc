@@ -40,6 +40,14 @@
     }
   ],
 
+  // Banner (and later product) pictures. The Deploy workflow creates the bucket.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "sri-vishnu-store-media"
+    }
+  ],
+
   "vars": {
     // PBKDF2-SHA256 work factor. 30000 keeps a password change (two hashes)
     // inside the Workers Free plan's 10 ms CPU limit.

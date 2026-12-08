@@ -1,10 +1,13 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
+import { MAX_IMAGE_BYTES } from "../shared/banners";
 import { adminRoutes } from "./admin";
 import { AppError, handleError } from "./lib/errors";
 import { requestContext, sameOriginOnly } from "./middleware";
 import { authRoutes } from "./routes/auth";
+import { bannerRoutes } from "./routes/banners";
+import { mediaApiRoutes, serveMedia } from "./routes/media";
 import { settingsRoutes } from "./routes/settings";
 import { storeNotFound, storeRoutes, storeServerError } from "./store/routes";
 import type { AppEnv } from "./types";
@@ -20,15 +23,13 @@ app.use(
     strictTransportSecurity: "max-age=31536000; includeSubDomains",
   }),
 );
-app.use(
-  "/api/*",
-  bodyLimit({
-    maxSize: 64 * 1024,
-    onError: () => {
-      throw new AppError(413, "PAYLOAD_TOO_LARGE", "The request is too large.");
-    },
-  }),
-);
+const tooLarge = () => {
+  throw new AppError(413, "PAYLOAD_TOO_LARGE", "The request is too large.");
+};
+const jsonLimit = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge });
+const imageLimit = bodyLimit({ maxSize: MAX_IMAGE_BYTES, onError: tooLarge });
+// Only the picture upload may be large; every other API body is small JSON.
+app.use("/api/*", (c, next) => (c.req.path === "/api/media" ? imageLimit(c, next) : jsonLimit(c, next)));
 app.use("/api/*", sameOriginOnly);
 
 app.get("/api/health", async (c) => {
@@ -38,6 +39,11 @@ app.get("/api/health", async (c) => {
 
 app.route("/api/auth", authRoutes);
 app.route("/api/settings", settingsRoutes);
+app.route("/api/banners", bannerRoutes);
+app.route("/api/media", mediaApiRoutes);
+
+// Uploaded pictures, served from R2 on the shop's own address (the store CSP only allows 'self').
+app.get("/media/:name", serveMedia);
 
 // ---- Admin app (/admin/*) and public store pages ----
 app.route("/", adminRoutes);

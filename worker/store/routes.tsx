@@ -3,6 +3,7 @@ import { Hono, type Context } from "hono";
 import type { Child } from "hono/jsx";
 import { secureHeaders } from "hono/secure-headers";
 import { formatRupees } from "../../shared/money";
+import { activeBanners } from "../services/banners";
 import { categoryCounts, getProductBySlug, listCategories, listProducts, publishedSlugs, type SortKey } from "../services/catalogue";
 import { getShopSettings } from "../services/settings";
 import type { AppEnv } from "../types";
@@ -74,7 +75,13 @@ storeRoutes.use("*", (c, next) => {
 });
 
 storeRoutes.get("/", async (c) => {
-  const [categories, counts, latest] = await Promise.all([listCategories(c.env.DB), categoryCounts(c.env.DB), listProducts(c.env.DB, { limit: 8 })]);
+  const now = Date.now();
+  const [categories, counts, latest, banners] = await Promise.all([
+    listCategories(c.env.DB),
+    categoryCounts(c.env.DB),
+    listProducts(c.env.DB, { limit: 8 }),
+    activeBanners(c.env.DB, now),
+  ]);
   return renderPage(c, {
     active: "home",
     meta: (shop) => ({
@@ -82,7 +89,7 @@ storeRoutes.get("/", async (c) => {
       description: `${shop.tagline || "Xiaomi phones, TVs and accessories"}. Prices, stock and WhatsApp ordering from ${shop.shopName}.`,
       path: "/",
     }),
-    body: (shop) => <HomePage shop={shop} categories={categories} counts={counts} latest={latest} />,
+    body: (shop) => <HomePage shop={shop} categories={categories} counts={counts} latest={latest} banners={banners} now={now} />,
   });
 });
 
