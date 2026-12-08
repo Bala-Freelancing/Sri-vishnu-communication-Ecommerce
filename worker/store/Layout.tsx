@@ -6,9 +6,9 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "1";
+export const STORE_ASSET_VERSION = "3";
 
-export type NavKey = "home" | "contact";
+export type NavKey = "home" | "products" | "contact";
 
 export interface PageMeta {
   title: string;
@@ -16,10 +16,17 @@ export interface PageMeta {
   /** Path of this page, used for its canonical link. */
   path: string;
   noindex?: boolean;
+  /** Absolute address of a picture for link previews (WhatsApp, Google). */
+  image?: string | undefined;
+  /** Open Graph type; "product" for product pages. */
+  ogType?: "website" | "product";
+  /** Extra schema.org data for this page (Product, BreadcrumbList...). */
+  jsonLd?: Record<string, unknown>[];
 }
 
 const NAV: { key: NavKey; label: string; href: string }[] = [
   { key: "home", label: "Home", href: "/" },
+  { key: "products", label: "Products", href: "/products" },
   { key: "contact", label: "Contact", href: "/contact" },
 ];
 
@@ -58,18 +65,21 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
           <title>{meta.title}</title>
           <meta name="description" content={meta.description} />
           {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
-          <meta property="og:type" content="website" />
+          <meta property="og:type" content={meta.ogType ?? "website"} />
           <meta property="og:site_name" content={shop.shopName} />
           <meta property="og:locale" content="en_IN" />
           <meta property="og:title" content={meta.title} />
           <meta property="og:description" content={meta.description} />
           <meta property="og:url" content={canonical} />
-          <meta name="twitter:card" content="summary" />
+          {meta.image && <meta property="og:image" content={meta.image} />}
+          <meta name="twitter:card" content={meta.image ? "summary_large_image" : "summary"} />
           <meta name="theme-color" content="#ffffff" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href={`/static/store.css?v=${STORE_ASSET_VERSION}`} />
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(localBusinessJsonLd(shop, site.origin)) }} />
+          {[localBusinessJsonLd(shop, site.origin), ...(meta.jsonLd ?? [])].map((data) => (
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(data) }} />
+          ))}
         </head>
         <body>
           <a class="skip" href="#main">Skip to content</a>

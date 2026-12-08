@@ -17,6 +17,7 @@
     "check": "npm run typecheck && npm run lint && npm run test && vite build",
     "cf-typegen": "wrangler types --strict-vars=false worker/worker-configuration.d.ts",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "node scripts/seed-dev.mjs",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "owner:create": "node scripts/owner.mjs create",
     "owner:reset-password": "node scripts/owner.mjs reset-password",

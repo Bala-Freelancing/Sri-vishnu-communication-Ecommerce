@@ -1,0 +1,200 @@
+import type { Category, Colour, ProductDetail, ProductImage, ProductSummary, SpecRow, Variant } from "../../shared/catalogue";
+import { likePattern } from "../lib/db";
+
+/** Most products one list page ever loads. The shop has about 50 to 100. */
+export const LIST_LIMIT = 200;
+
+export type SortKey = "new" | "price-low" | "price-high";
+
+export interface ListOptions {
+  categorySlug?: string | undefined;
+  /** Search words matched against name and tagline. */
+  q?: string;
+  sort?: SortKey;
+  limit?: number;
+}
+
+export async function listCategories(db: D1Database): Promise<Category[]> {
+  const { results } = await db.prepare("SELECT id, slug, name, blurb FROM categories ORDER BY position").all<Category>();
+  return results;
+}
+
+interface SummaryRow {
+  id: number;
+  slug: string;
+  name: string;
+  tagline: string;
+  category_slug: string;
+  category_name: string;
+}
+interface VariantRow {
+  id: number;
+  product_id: number;
+  label: string;
+  mrp_paise: number;
+  price_paise: number;
+  stock: number;
+}
+interface ImageRow {
+  id: number;
+  product_id: number;
+  colour_id: number | null;
+  src: string;
+  alt: string;
+}
+
+/** Cheapest in-stock variant, or the cheapest overall when everything is out of stock. */
+export function cheapest(variants: Pick<VariantRow, "price_paise" | "mrp_paise" | "stock">[]) {
+  const inStock = variants.filter((v) => v.stock > 0);
+  const pool = inStock.length ? inStock : variants;
+  return pool.reduce<(typeof variants)[number] | undefined>((b, v) => (!b || v.price_paise < b.price_paise ? v : b), undefined);
+}
+
+/** Published products as list cards. Three queries however many products there are. */
+export async function listProducts(db: D1Database, opts: ListOptions = {}): Promise<ProductSummary[]> {
+  const where = ["p.status = 'published'"];
+  const binds: unknown[] = [];
+  if (opts.categorySlug) {
+    where.push("c.slug = ?");
+    binds.push(opts.categorySlug);
+  }
+  const words = (opts.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+  for (const w of words) {
+    where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\')");
+    binds.push(likePattern(w), likePattern(w));
+  }
+  const { results: products } = await db
+    .prepare(
+      `SELECT p.id, p.slug, p.name, p.tagline, c.slug AS category_slug, c.name AS category_name
+       FROM products p JOIN categories c ON c.id = p.category_id
+       WHERE ${where.join(" AND ")}
+       ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
+    )
+    .bind(...binds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
+    .all<SummaryRow>();
+  if (!products.length) return [];
+
+  const ids = JSON.stringify(products.map((p) => p.id));
+  const [variantRes, imageRes] = await db.batch([
+    db
+      .prepare("SELECT id, product_id, label, mrp_paise, price_paise, stock FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))")
+      .bind(ids),
+    db
+      .prepare("SELECT id, product_id, colour_id, src, alt FROM product_images WHERE product_id IN (SELECT value FROM json_each(?1)) ORDER BY colour_id IS NOT NULL, position, id")
+      .bind(ids),
+  ]);
+  const variantsBy = groupBy((variantRes!.results as unknown as VariantRow[]), (v) => v.product_id);
+  const imageBy = new Map<number, ImageRow>();
+  for (const img of imageRes!.results as unknown as ImageRow[]) if (!imageBy.has(img.product_id)) imageBy.set(img.product_id, img);
+
+  const cards = products.map((p): ProductSummary => {
+    const variants = variantsBy.get(p.id) ?? [];
+    const best = cheapest(variants);
+    const img = imageBy.get(p.id);
+    return {
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      tagline: p.tagline,
+      categorySlug: p.category_slug,
+      categoryName: p.category_name,
+      imageSrc: img?.src ?? "",
+      imageAlt: img?.alt || p.name,
+      variantCount: variants.length,
+      fromPricePaise: best?.price_paise ?? 0,
+      fromMrpPaise: best?.mrp_paise ?? 0,
+      inStock: variants.some((v) => v.stock > 0),
+    };
+  });
+  if (opts.sort === "price-low") cards.sort((a, b) => priceKey(a, 1) - priceKey(b, 1));
+  if (opts.sort === "price-high") cards.sort((a, b) => priceKey(b, -1) - priceKey(a, -1));
+  return cards;
+}
+
+/** Products with no price yet go last whichever way the list is sorted. */
+function priceKey(p: ProductSummary, direction: 1 | -1): number {
+  return p.fromPricePaise === 0 ? direction * Number.MAX_SAFE_INTEGER : p.fromPricePaise;
+}
+
+function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
+  const m = new Map<K, T[]>();
+  for (const r of rows) {
+    const k = key(r);
+    const list = m.get(k);
+    if (list) list.push(r);
+    else m.set(k, [r]);
+  }
+  return m;
+}
+
+/** Number of published products per category slug, for the category tiles. */
+export async function categoryCounts(db: D1Database): Promise<Map<string, number>> {
+  const { results } = await db
+    .prepare("SELECT c.slug AS slug, COUNT(p.id) AS n FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.status = 'published' GROUP BY c.id")
+    .all<{ slug: string; n: number }>();
+  return new Map(results.map((r) => [r.slug, r.n]));
+}
+
+/** Slugs and last-change times of published products, for sitemap.xml. */
+export async function publishedSlugs(db: D1Database): Promise<{ slug: string; updatedAt: number }[]> {
+  const { results } = await db
+    .prepare("SELECT slug, updated_at FROM products WHERE status = 'published' ORDER BY id LIMIT 5000")
+    .all<{ slug: string; updated_at: number }>();
+  return results.map((r) => ({ slug: r.slug, updatedAt: r.updated_at }));
+}
+
+function parseJson<T>(text: string, fallback: T): T {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+/** One published product with everything its page needs (a single round trip). */
+export async function getProductBySlug(db: D1Database, slug: string): Promise<ProductDetail | null> {
+  const product = await db
+    .prepare(
+      `SELECT p.id, p.slug, p.name, p.brand, p.tagline, p.description, p.highlights, p.specs, p.updated_at,
+              c.id AS category_id, c.slug AS category_slug, c.name AS category_name, c.blurb AS category_blurb
+       FROM products p JOIN categories c ON c.id = p.category_id
+       WHERE p.slug = ?1 AND p.status = 'published'`,
+    )
+    .bind(slug)
+    .first<{
+      id: number; slug: string; name: string; brand: string; tagline: string; description: string;
+      highlights: string; specs: string; updated_at: number;
+      category_id: number; category_slug: string; category_name: string; category_blurb: string;
+    }>();
+  if (!product) return null;
+
+  const [variantRes, colourRes, imageRes] = await db.batch([
+    db.prepare("SELECT id, label, mrp_paise, price_paise, stock FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id").bind(product.id),
+    db.prepare("SELECT id, name, swatch FROM product_colours WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
+    db.prepare("SELECT id, colour_id, src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
+  ]);
+
+  const variants = (variantRes!.results as unknown as VariantRow[]).map((v): Variant => ({ id: v.id, label: v.label, mrpPaise: v.mrp_paise, pricePaise: v.price_paise, stock: v.stock }));
+  const colours = colourRes!.results as unknown as Colour[];
+  const images = (imageRes!.results as unknown as ImageRow[]).map((i): ProductImage => ({ id: i.id, colourId: i.colour_id, src: i.src, alt: i.alt }));
+  const highlights = parseJson<unknown[]>(product.highlights, []).filter((h): h is string => typeof h === "string");
+  const specs = parseJson<unknown[]>(product.specs, []).filter(
+    (s): s is SpecRow => typeof s === "object" && s !== null && typeof (s as SpecRow).label === "string" && typeof (s as SpecRow).value === "string",
+  );
+
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: product.name,
+    brand: product.brand,
+    tagline: product.tagline,
+    description: product.description,
+    highlights,
+    specs,
+    category: { id: product.category_id, slug: product.category_slug, name: product.category_name, blurb: product.category_blurb },
+    variants,
+    colours,
+    images,
+    updatedAt: product.updated_at,
+  };
+}
