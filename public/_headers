@@ -1,0 +1,16 @@
+# Files served straight from the asset store (no Worker): the admin app's
+# hashed build files and the store's fonts and CSS.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Hashed build files never change, so browsers can cache them for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts never change; store.css is versioned with ?v= in the page.
+/static/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/static/store.css
+  Cache-Control: public, max-age=86400

@@ -1,0 +1,63 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sri-vishnu-store",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+
+  // Static files: the admin app build (/assets/*, hashed) and store files
+  // (/static/*: fonts, CSS, icons). Those paths are served straight from the
+  // asset store, free and without running the Worker. Everything else (store
+  // pages rendered for SEO, /api/*, and /admin/* which returns the admin app's
+  // index.html) runs the Worker first. The /@*, /src/* and /node_modules/*
+  // exclusions (and /shared/*) only matter under `vite dev`, which serves the admin's source
+  // from those paths; nothing in production lives there.
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/static/*",
+      "!/favicon.svg",
+      "!/@vite/*",
+      "!/@react-refresh",
+      "!/@fs/*",
+      "!/@id/*",
+      "!/src/*",
+      "!/shared/*",
+      "!/node_modules/*"
+    ]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sri-vishnu-store-db",
+      // Placeholder: the first Deploy run creates the database (Asia-Pacific)
+      // and prints the real id to commit here.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // PBKDF2-SHA256 work factor. 30000 keeps a password change (two hashes)
+    // inside the Workers Free plan's 10 ms CPU limit.
+    "PASSWORD_HASH_ITERATIONS": "30000",
+    // The shop's real address, e.g. "https://www.srivishnucommunications.in".
+    // When set, canonical links and the sitemap use it, and the same pages
+    // served on any other host (workers.dev) are marked noindex so search
+    // engines only list the real domain. Empty: use the address of the request.
+    "SITE_URL": ""
+  },
+
+  // Daily housekeeping at 02:00 IST (20:30 UTC): purge expired sessions and old
+  // login-attempt rows so the free 500 MB database does not fill with junk.
+  "triggers": {
+    "crons": ["30 20 * * *"]
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

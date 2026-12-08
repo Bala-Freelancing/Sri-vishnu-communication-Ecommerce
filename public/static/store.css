@@ -1,0 +1,340 @@
+/* Store look: white and light grey, near-black text, one blue accent.
+   Inter is self-hosted (no third-party requests, works with the strict CSP). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  /* Includes the rupee sign (U+20B9). */
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #6e6e73;
+  --line: #d2d2d7;
+  --grey: #f5f5f7;
+  --blue: #0071e3;
+  --blue-dark: #0058b0;
+  --wa: #25d366;
+  --wrap: 1024px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--blue);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  background: #fff;
+  padding: 8px 12px;
+}
+
+/* Header */
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid #e8e8ed;
+}
+.hdr-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 52px;
+}
+.brand {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.nav {
+  display: flex;
+  gap: 4px;
+}
+.nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  opacity: 0.8;
+  padding: 14px 10px;
+}
+.nav a:hover,
+.nav a[aria-current="page"] {
+  opacity: 1;
+}
+.nav a[aria-current="page"] {
+  font-weight: 600;
+}
+
+/* Sections */
+.hero {
+  text-align: center;
+  padding: 96px 0 88px;
+}
+.hero h1 {
+  font-size: clamp(40px, 7vw, 64px);
+}
+.lead {
+  font-size: clamp(19px, 2.4vw, 24px);
+  color: var(--ink-2);
+  margin: 12px auto 0;
+  max-width: 34em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+}
+.band {
+  background: var(--grey);
+  padding: 72px 0;
+  text-align: center;
+}
+.band h2 {
+  font-size: clamp(30px, 4.5vw, 40px);
+}
+.page {
+  padding: 72px 0 96px;
+}
+.page h1 {
+  font-size: clamp(34px, 5vw, 48px);
+}
+.page .lead {
+  margin-left: 0;
+}
+.page .actions {
+  justify-content: flex-start;
+}
+.center {
+  text-align: center;
+}
+.center .lead {
+  margin-left: auto;
+}
+.center .actions {
+  justify-content: center;
+}
+
+/* Buttons and links */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--blue-dark);
+}
+.btn-wa {
+  background: var(--wa);
+  color: #0b2e17;
+}
+.btn-wa:hover {
+  background: #1fbd5a;
+}
+.btn-plain {
+  background: var(--grey);
+  color: var(--ink);
+}
+.btn-plain:hover {
+  background: #e8e8ed;
+}
+.link {
+  text-decoration: none;
+  font-size: 17px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Visit details */
+.details {
+  display: grid;
+  gap: 16px;
+  margin: 32px 0;
+  padding: 0;
+}
+.band .details {
+  max-width: 520px;
+  margin: 32px auto 24px;
+}
+.details div {
+  display: grid;
+  gap: 2px;
+}
+.details dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.details dd {
+  margin: 0;
+}
+.social {
+  display: flex;
+  gap: 24px;
+}
+
+/* Footer */
+.ftr {
+  background: var(--grey);
+  color: var(--ink-2);
+  font-size: 13px;
+  border-top: 1px solid #e8e8ed;
+}
+.ftr p {
+  margin: 0 0 4px;
+}
+.ftr-in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 20px;
+}
+.ftr-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ftr-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ftr-links a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.ftr-links a:hover {
+  text-decoration: underline;
+}
+.ftr-base {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  padding-bottom: 24px;
+}
+
+/* Floating WhatsApp button */
+.wa-float {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--wa);
+  color: #0b2e17;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+@media (max-width: 600px) {
+  .hdr-in {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .hero {
+    padding: 64px 0 56px;
+  }
+  .nav a {
+    padding: 14px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

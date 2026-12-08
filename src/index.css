@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Admin look: same family as the store. White panels on light grey, near-black
+   text, one blue accent. Inter is self-hosted under /static/fonts. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+  --ui-ink: #1d1d1f;
+  --ui-ink-2: #424245;
+  --ui-ink-3: #6e6e73;
+  --ui-blue: #0071e3;
+  --ui-blue-dark: #0058b0;
+  --ui-page: #f5f5f7;
+  --ui-panel-border: #e8e8ed;
+  --ui-row-alt: #fafafc;
+  --ui-row-hover: #eef5fe;
+  --ui-field-border: #d2d2d7;
+  --ui-readonly: #f5f5f7;
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  color: var(--ui-ink);
+  background: var(--ui-page);
+}
+
+@layer components {
+  .ui-panel {
+    border: 1px solid var(--ui-panel-border);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .ui-table-wrap {
+    /* relative: keeps sr-only header text inside the scroll box, or phones scroll sideways */
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--ui-panel-border);
+    border-radius: 1rem;
+    background: #fff;
+  }
+  .ui-thead,
+  .ui-thead th {
+    background: #fafafc;
+    color: var(--ui-ink-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .ui-thead th {
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+    border-bottom: 1px solid var(--ui-panel-border);
+  }
+  .ui-table tbody tr + tr {
+    border-top: 1px solid var(--ui-panel-border);
+  }
+  .ui-table tbody tr:hover {
+    background: var(--ui-row-hover);
+  }
+  .ui-table td {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+}
