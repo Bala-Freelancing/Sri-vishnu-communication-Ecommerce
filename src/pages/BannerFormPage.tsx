@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { z } from "zod";
-import { bannerInputSchema, type Banner, type UploadedImage } from "../../shared/banners";
+import { bannerInputSchema, MAX_VIDEO_BYTES, type Banner, type UploadedImage } from "../../shared/banners";
 import { fromIstInput, toIstInput } from "../../shared/ist";
 import { Alert, Button, Card, CheckboxField, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
@@ -16,12 +16,13 @@ interface FormState {
   theme: "light" | "dark";
   imageKey: string;
   imageAlt: string;
+  videoKey: string;
   isActive: boolean;
   showFrom: string;
   showUntil: string;
 }
 
-const EMPTY: FormState = { headline: "", subtext: "", launchAt: "", productId: "", theme: "light", imageKey: "", imageAlt: "", isActive: true, showFrom: "", showUntil: "" };
+const EMPTY: FormState = { headline: "", subtext: "", launchAt: "", productId: "", theme: "light", imageKey: "", imageAlt: "", videoKey: "", isActive: true, showFrom: "", showUntil: "" };
 
 const toForm = (b: Banner): FormState => ({
   headline: b.headline,
@@ -31,6 +32,7 @@ const toForm = (b: Banner): FormState => ({
   theme: b.theme,
   imageKey: b.imageKey,
   imageAlt: b.imageAlt,
+  videoKey: b.videoKey,
   isActive: b.isActive,
   showFrom: toIstInput(b.showFrom),
   showUntil: toIstInput(b.showUntil),
@@ -60,6 +62,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
   const [message, setMessage] = useState<{ text: string; conflict?: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -88,6 +91,39 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
     }
   }
 
+  async function chooseVideo(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const fail = (text: string) => setErrors((x) => ({ ...x, videoKey: [text] }));
+    setErrors((x) => ({ ...x, videoKey: [] }));
+    if (!/\.(mp4|webm)$/i.test(file.name) && !/^video\/(mp4|webm)$/.test(file.type)) return fail("Choose an MP4 or WebM video. QuickTime (.mov) files must be exported as MP4 first.");
+    if (file.size > MAX_VIDEO_BYTES) return fail(`This video is ${(file.size / 1024 / 1024).toFixed(1)} MB. Keep it under ${MAX_VIDEO_BYTES / 1024 / 1024} MB, about 30 seconds.`);
+    setUploadingVideo(true);
+    try {
+      // Check the browser can play it before it is stored.
+      await new Promise<void>((resolve, reject) => {
+        const probe = document.createElement("video");
+        const url = URL.createObjectURL(file);
+        const done = (err?: string) => {
+          URL.revokeObjectURL(url);
+          if (err) reject(new Error(err));
+          else resolve();
+        };
+        probe.preload = "metadata";
+        probe.onloadedmetadata = () => done(probe.duration > 120 ? "This video is longer than 2 minutes. Use a shorter one." : undefined);
+        probe.onerror = () => done("This video cannot be played. Export it as an MP4 (H.264) and try again.");
+        probe.src = url;
+      });
+      const uploaded = await api<UploadedImage>("/media/video", { method: "POST", body: file });
+      set("videoKey", uploaded.key);
+    } catch (err) {
+      fail(err instanceof Error ? err.message : "The video could not be uploaded.");
+    } finally {
+      setUploadingVideo(false);
+    }
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setMessage(null);
@@ -105,6 +141,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
       theme: form.theme,
       imageKey: form.imageKey,
       imageAlt: form.imageAlt,
+      videoKey: form.videoKey,
       isActive: form.isActive,
       showFrom: times.showFrom,
       showUntil: times.showUntil,
@@ -177,6 +214,31 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
       </Card>
 
       <Card>
+        <h2 className="mb-1 text-lg font-semibold">Launch video</h2>
+        <p className="mb-4 text-sm text-neutral-500">Optional. The video replaces the picture on the banner and plays without sound; the picture above is shown before it starts.</p>
+        <div className="flex flex-wrap items-start gap-5">
+          <div className="flex h-36 w-48 items-center justify-center overflow-hidden rounded-md bg-neutral-100 text-sm text-neutral-500">
+            {form.videoKey ? <video src={`/media/${form.videoKey}`} controls muted preload="metadata" className="h-full w-full object-cover" /> : "No video"}
+          </div>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-[var(--ui-blue-dark)] ring-1 ring-inset ring-[var(--ui-blue)] hover:bg-[var(--ui-row-hover)] focus-within:outline-2">
+                {uploadingVideo ? "Uploading…" : form.videoKey ? "Change video" : "Choose video"}
+                <input type="file" accept="video/mp4,video/webm,.mp4,.webm" className="sr-only" disabled={uploadingVideo} onChange={(e) => void chooseVideo(e)} />
+              </label>
+              {form.videoKey && (
+                <Button variant="secondary" type="button" onClick={() => set("videoKey", "")}>
+                  Remove
+                </Button>
+              )}
+            </div>
+            {errors.videoKey?.length ? <p className="text-sm text-red-700">{errors.videoKey[0]}</p> : null}
+            <p className="text-sm text-neutral-500">MP4 (H.264) or WebM, up to {MAX_VIDEO_BYTES / 1024 / 1024} MB, about 30 seconds. A short video loads fastest on mobile data.</p>
+          </div>
+        </div>
+      </Card>
+
+      <Card>
         <h2 className="mb-4 text-lg font-semibold">Look and timing</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label="Background" value={form.theme} onChange={(e) => set("theme", e.target.value as FormState["theme"])}>
@@ -206,7 +268,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
         <Button variant="secondary" type="button" onClick={() => navigate("/banners")}>
           Cancel
         </Button>
-        <Button type="submit" loading={saving} disabled={uploading}>
+        <Button type="submit" loading={saving} disabled={uploading || uploadingVideo}>
           Save banner
         </Button>
       </div>

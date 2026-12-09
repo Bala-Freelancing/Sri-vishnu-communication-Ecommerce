@@ -84,6 +84,7 @@ export function BannersPage() {
                         {b.headline}
                       </Link>
                       <Badge tone={status.tone}>{status.label}</Badge>
+                      {b.videoKey && <Badge>Video</Badge>}
                     </p>
                     <p className="mt-0.5 truncate text-sm text-neutral-500">
                       {[b.productName, schedule(b)].filter(Boolean).join(" · ") || "No dates set"}

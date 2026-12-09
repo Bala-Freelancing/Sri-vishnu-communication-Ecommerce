@@ -774,6 +774,14 @@ h3 {
   height: 100%;
   object-fit: contain;
 }
+.banner-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #000;
+}
 .banner-dots {
   position: absolute;
   left: 0;

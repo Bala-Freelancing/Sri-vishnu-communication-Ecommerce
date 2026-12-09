@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bannerStatus, type Banner } from "../shared/banners";
 import { formatIst, fromIstInput, toIstInput } from "../shared/ist";
 import { sniffImage } from "../worker/lib/image";
+import { sniffVideo } from "../worker/lib/video";
 import { app } from "../worker/app";
 import { call, createTestContext, createUser, errorCode, login, ORIGIN, type TestContext } from "./helpers";
 
@@ -19,6 +20,10 @@ afterAll(async () => {
 
 const JPEG = (extra = 64) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...Array.from({ length: extra }, (_, i) => i % 251)]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+// "....ftypmp42" and the WebM/EBML marker.
+const MP4 = (extra = 64) => new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32, ...Array.from({ length: extra }, (_, i) => i % 251)]);
+const MOV = new Uint8Array([0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20, 1, 2, 3]);
+const WEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]);
 const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 9, 9, 9, 9, 0x57, 0x45, 0x42, 0x50, 1, 2]);
 
 function upload(bytes: Uint8Array | string, opts: { cookie?: string | null; origin?: string | null; type?: string } = {}) {
@@ -392,6 +397,135 @@ describe("store home page banners", () => {
     const html = await home();
     expect(html).toContain("Orphan banner");
     expect(html).not.toContain("gone-phone");
+  });
+});
+
+function uploadVideo(bytes: Uint8Array, opts: { cookie?: string | null; origin?: string | null; env?: TestContext["env"]; headers?: Record<string, string> } = {}) {
+  const headers = new Headers({ "Content-Type": "video/mp4", ...(opts.headers ?? {}) });
+  if (opts.origin !== null) headers.set("Origin", opts.origin ?? ORIGIN);
+  const c = opts.cookie === undefined ? cookie : opts.cookie;
+  if (c) headers.set("Cookie", c);
+  return app.request(`${ORIGIN}/api/media/video`, { method: "POST", headers, body: bytes }, opts.env ?? ctx.env);
+}
+async function videoKey(bytes: Uint8Array = MP4()): Promise<string> {
+  const res = await uploadVideo(bytes);
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { key: string }).key;
+}
+
+describe("launch video", () => {
+  it("knows an MP4 and a WebM by their bytes, and refuses QuickTime and web pages", () => {
+    expect(sniffVideo(MP4())?.ext).toBe("mp4");
+    expect(sniffVideo(WEBM)?.ext).toBe("webm");
+    expect(sniffVideo(MOV)).toBeNull();
+    expect(sniffVideo(new TextEncoder().encode("<html><script>alert(1)</script>"))).toBeNull();
+    expect(sniffVideo(new Uint8Array([]))).toBeNull();
+    expect(sniffVideo(JPEG())).toBeNull();
+  });
+
+  it("needs a signed-in owner and the site's own origin", async () => {
+    expect((await uploadVideo(MP4(), { cookie: null })).status).toBe(401);
+    expect((await uploadVideo(MP4(), { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it("stores a real video, whatever the header claims, and refuses other files", async () => {
+    const key = await videoKey(MP4());
+    expect(key).toMatch(/^[0-9a-f]{32}\.mp4$/);
+    expect((await ctx.env.MEDIA.head(key))?.httpMetadata?.contentType).toBe("video/mp4");
+    const webm = await uploadVideo(WEBM, { headers: { "Content-Type": "text/html" } });
+    expect(webm.status).toBe(201);
+    expect(((await webm.json()) as { key: string }).key).toMatch(/\.webm$/);
+    expect((await uploadVideo(MOV)).status).toBe(415);
+    expect((await uploadVideo(JPEG())).status).toBe(415);
+    expect((await uploadVideo(new Uint8Array([]))).status).toBe(400);
+  });
+
+  it("refuses a video over the size limit", async () => {
+    const big = MP4(20 * 1024 * 1024);
+    const res = await uploadVideo(big);
+    expect(res.status).toBe(413);
+  });
+
+  it("serves the whole video, and the parts a player asks for", async () => {
+    const bytes = MP4(200);
+    const key = await videoKey(bytes);
+    const whole = await app.request(`${ORIGIN}/media/${key}`, {}, ctx.env);
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get("accept-ranges")).toBe("bytes");
+    expect(whole.headers.get("content-type")).toBe("video/mp4");
+    expect(whole.headers.get("content-length")).toBe(String(bytes.length));
+
+    const part = await app.request(`${ORIGIN}/media/${key}`, { headers: { Range: "bytes=0-9" } }, ctx.env);
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe(`bytes 0-9/${bytes.length}`);
+    expect(part.headers.get("content-length")).toBe("10");
+    expect(new Uint8Array(await part.arrayBuffer())).toEqual(bytes.slice(0, 10));
+
+    const from = await app.request(`${ORIGIN}/media/${key}`, { headers: { Range: "bytes=100-" } }, ctx.env);
+    expect(from.status).toBe(206);
+    expect(from.headers.get("content-range")).toBe(`bytes 100-${bytes.length - 1}/${bytes.length}`);
+    expect(new Uint8Array(await from.arrayBuffer())).toEqual(bytes.slice(100));
+
+    const tail = await app.request(`${ORIGIN}/media/${key}`, { headers: { Range: "bytes=-20" } }, ctx.env);
+    expect(tail.status).toBe(206);
+    expect(new Uint8Array(await tail.arrayBuffer())).toEqual(bytes.slice(-20));
+
+    const past = await app.request(`${ORIGIN}/media/${key}`, { headers: { Range: `bytes=${bytes.length + 10}-` } }, ctx.env);
+    expect(past.status).toBe(416);
+  });
+
+  it("saves a video on a banner, shows it in the store, and removes it with the banner", async () => {
+    await clearBanners();
+    const key = await videoKey();
+    const poster = await uploadKey();
+    const b = await createOk({ headline: "Video launch", videoKey: key, imageKey: poster, imageAlt: "Phone front" });
+    expect(b.videoKey).toBe(key);
+    expect((await list())[0]!.videoKey).toBe(key);
+
+    const html = await home();
+    expect(html).toContain(`<video src="/media/${key}"`);
+    expect(html).toContain(`poster="/media/${poster}"`);
+    expect(html).toContain("/static/banner.js");
+    expect(html).not.toContain(`<img src="/media/${poster}"`);
+
+    expect((await call(ctx.env, `/api/banners/${b.id}`, { method: "DELETE", cookie })).status).toBe(204);
+    expect(await ctx.env.MEDIA.head(key)).toBeNull();
+    expect(await home()).not.toContain("/static/banner.js");
+  });
+
+  it("removes the old video when it is replaced or taken off, but keeps one another banner uses", async () => {
+    await clearBanners();
+    const first = await videoKey();
+    const second = await videoKey(WEBM);
+    const b = await createOk({ videoKey: first });
+    const swap = (id: number, v: string, at: number) => call(ctx.env, `/api/banners/${id}`, { method: "PUT", cookie, body: { ...body({ videoKey: v }), updatedAt: at } });
+
+    const replaced = await swap(b.id, second, b.updatedAt);
+    expect(replaced.status).toBe(200);
+    expect(await ctx.env.MEDIA.head(first)).toBeNull();
+
+    const twin = await createOk({ videoKey: second });
+    const cleared = await swap(b.id, "", ((await replaced.json()) as Banner).updatedAt);
+    expect(cleared.status).toBe(200);
+    expect(await ctx.env.MEDIA.head(second)).not.toBeNull();
+    expect((await call(ctx.env, `/api/banners/${twin.id}`, { method: "DELETE", cookie })).status).toBe(204);
+    expect(await ctx.env.MEDIA.head(second)).toBeNull();
+  });
+
+  it("refuses a video name that is malformed or was never uploaded", async () => {
+    const bad = await create({ videoKey: "../../etc/passwd" });
+    expect(bad.status).toBe(400);
+    expect((await create({ videoKey: "0123456789abcdef0123456789abcdef.mov" })).status).toBe(400);
+    const missing = await create({ videoKey: "0123456789abcdef0123456789abcdef.mp4" });
+    expect(missing.status).toBe(400);
+    expect(Object.keys(((await missing.json()) as { error: { fields: object } }).error.fields)).toContain("videoKey");
+  });
+
+  it("still accepts a banner from an older admin page that sends no video field", async () => {
+    const old = body();
+    const res = await call(ctx.env, "/api/banners", { cookie, body: { ...old, uid: uid() } });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as Banner).videoKey).toBe("");
   });
 });
 
