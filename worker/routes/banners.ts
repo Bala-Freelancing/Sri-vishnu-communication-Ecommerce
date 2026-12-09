@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { bannerOrderSchema, createBannerSchema, updateBannerSchema, type Banner } from "../../shared/banners";
+import { bannerOrderSchema, createBannerSchema, updateBannerSchema, type Banner, type BannerKind } from "../../shared/banners";
 import { AppError } from "../lib/errors";
 import { conflict, diff, notFound } from "../lib/db";
 import { audit, auditIfChanged, idParam, nextStamp, type Ctx } from "../lib/route";
@@ -15,6 +15,12 @@ bannerRoutes.use("*", requireAuth);
 const MAX_BANNERS = 50;
 
 const invalid = (field: string, message: string) => new AppError(400, "VALIDATION", message, { fields: { [field]: [message] } });
+
+/** A launch date and a video belong to launches only. */
+function checkKind(kind: BannerKind, input: { launchAt: number | null; videoKey: string }) {
+  if (kind === "banner" && input.launchAt !== null) throw invalid("launchAt", "A launch date belongs on a new launch, not a banner");
+  if (kind === "banner" && input.videoKey !== "") throw invalid("videoKey", "A video belongs on a new launch, not a banner");
+}
 
 /** The linked product and the picture must exist, so a banner never points at nothing. */
 async function checkReferences(c: Ctx, productId: number | null, imageKey: string, videoKey: string, current = { imageKey: "", videoKey: "" }) {
@@ -42,7 +48,10 @@ async function releaseFile(c: Ctx, key: string) {
   }
 }
 
-bannerRoutes.get("/", async (c) => c.json<Banner[]>(await listBanners(c.env.DB)));
+bannerRoutes.get("/", async (c) => {
+  const kind = c.req.query("kind");
+  return c.json<Banner[]>(await listBanners(c.env.DB, kind === "banner" || kind === "launch" ? kind : undefined));
+});
 
 // Names for the "linked product" list. Drafts are included: a launch is announced before it is published.
 bannerRoutes.get("/product-options", async (c) => {
@@ -56,7 +65,10 @@ bannerRoutes.post("/", validate("json", createBannerSchema), async (c) => {
   const count = (await db.prepare("SELECT COUNT(*) AS n FROM banners").first<{ n: number }>())!.n;
   const existing = await db.prepare("SELECT id FROM banners WHERE uid = ?1").bind(input.uid).first<{ id: number }>();
   if (!existing && count >= MAX_BANNERS) throw new AppError(409, "LIMIT", "Too many banners. Delete old ones first.");
-  if (!existing) await checkReferences(c, input.productId, input.imageKey, input.videoKey);
+  if (!existing) {
+    checkKind(input.kind, input);
+    await checkReferences(c, input.productId, input.imageKey, input.videoKey);
+  }
 
   const now = Date.now();
   // ON CONFLICT: the same form saved twice returns the first banner. The audit
@@ -64,12 +76,12 @@ bannerRoutes.post("/", validate("json", createBannerSchema), async (c) => {
   const [insert, , row] = await db.batch([
     db
       .prepare(
-        `INSERT INTO banners (uid, headline, subtext, launch_at, product_id, theme, image_key, image_alt, video_key, position, is_active, show_from, show_until, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, (SELECT COALESCE(MAX(position), 0) + 1 FROM banners), ?10, ?11, ?12, ?13, ?13)
+        `INSERT INTO banners (uid, kind, headline, subtext, launch_at, product_id, theme, image_key, image_alt, video_key, position, is_active, show_from, show_until, created_at, updated_at)
+         VALUES (?1, ?14, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, (SELECT COALESCE(MAX(position), 0) + 1 FROM banners WHERE kind = ?14), ?10, ?11, ?12, ?13, ?13)
          ON CONFLICT (uid) DO NOTHING`,
       )
-      .bind(input.uid, input.headline, input.subtext, input.launchAt, input.productId, input.theme, input.imageKey, input.imageAlt, input.videoKey, input.isActive ? 1 : 0, input.showFrom, input.showUntil, now),
-    auditIfChanged(c, "banner.created", { uid: input.uid, headline: input.headline }),
+      .bind(input.uid, input.headline, input.subtext, input.launchAt, input.productId, input.theme, input.imageKey, input.imageAlt, input.videoKey, input.isActive ? 1 : 0, input.showFrom, input.showUntil, now, input.kind),
+    auditIfChanged(c, "banner.created", { uid: input.uid, kind: input.kind, headline: input.headline }),
     db.prepare(`${BANNER_SELECT} WHERE b.uid = ?1`).bind(input.uid),
   ]);
   const banner = toBanner((row!.results as unknown as Parameters<typeof toBanner>[0][])[0]!);
@@ -78,18 +90,18 @@ bannerRoutes.post("/", validate("json", createBannerSchema), async (c) => {
 
 // Registered before "/:id" so "order" is not read as an id.
 bannerRoutes.put("/order", validate("json", bannerOrderSchema), async (c) => {
-  const { ids } = c.req.valid("json");
+  const { ids, kind } = c.req.valid("json");
   const db = c.env.DB;
-  const { results } = await db.prepare("SELECT id FROM banners").all<{ id: number }>();
-  // The list must be exactly today's banners: a banner added or deleted in another tab means "reload".
+  const { results } = await db.prepare("SELECT id FROM banners WHERE kind = ?1").bind(kind).all<{ id: number }>();
+  // The list must be exactly today's banners of this kind: a banner added or deleted in another tab means "reload".
   if (new Set(ids).size !== ids.length || ids.length !== results.length || !results.every((r) => ids.includes(r.id))) throw conflict();
   await db.batch([
     db
-      .prepare("UPDATE banners SET position = (SELECT CAST(key AS INTEGER) + 1 FROM json_each(?1) WHERE value = banners.id) WHERE id IN (SELECT value FROM json_each(?1))")
-      .bind(JSON.stringify(ids)),
-    audit(c, "banner.reordered", { ids }),
+      .prepare("UPDATE banners SET position = (SELECT CAST(key AS INTEGER) + 1 FROM json_each(?1) WHERE value = banners.id) WHERE id IN (SELECT value FROM json_each(?1)) AND kind = ?2")
+      .bind(JSON.stringify(ids), kind),
+    audit(c, "banner.reordered", { kind, ids }),
   ]);
-  return c.json<Banner[]>(await listBanners(db));
+  return c.json<Banner[]>(await listBanners(db, kind));
 });
 
 bannerRoutes.get("/:id", async (c) => {
@@ -105,11 +117,12 @@ bannerRoutes.put("/:id", validate("json", updateBannerSchema), async (c) => {
   const before = await getBanner(db, id);
   if (!before) throw notFound("Banner");
   if (before.updatedAt !== input.updatedAt) throw conflict();
+  checkKind(before.kind, input);
   await checkReferences(c, input.productId, input.imageKey, input.videoKey, before);
 
   const stamp = nextStamp(before.updatedAt);
   const fields = { headline: input.headline, subtext: input.subtext, launchAt: input.launchAt, productId: input.productId, theme: input.theme, imageKey: input.imageKey, imageAlt: input.imageAlt, videoKey: input.videoKey, isActive: input.isActive, showFrom: input.showFrom, showUntil: input.showUntil };
-  const { id: _i, uid: _u, productName: _p, position: _s, updatedAt: _t, ...beforeFields } = before;
+  const { id: _i, kind: _k, uid: _u, productName: _p, position: _s, updatedAt: _t, ...beforeFields } = before;
   const [update] = await db.batch([
     db
       .prepare(
