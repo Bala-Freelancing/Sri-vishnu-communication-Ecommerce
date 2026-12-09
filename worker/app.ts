@@ -8,6 +8,7 @@ import { requestContext, sameOriginOnly } from "./middleware";
 import { authRoutes } from "./routes/auth";
 import { bannerRoutes } from "./routes/banners";
 import { mediaApiRoutes, serveMedia } from "./routes/media";
+import { productRoutes } from "./routes/products";
 import { settingsRoutes } from "./routes/settings";
 import { storeNotFound, storeRoutes, storeServerError } from "./store/routes";
 import type { AppEnv } from "./types";
@@ -40,6 +41,7 @@ app.get("/api/health", async (c) => {
 app.route("/api/auth", authRoutes);
 app.route("/api/settings", settingsRoutes);
 app.route("/api/banners", bannerRoutes);
+app.route("/api/products", productRoutes);
 app.route("/api/media", mediaApiRoutes);
 
 // Uploaded pictures, served from R2 on the shop's own address (the store CSP only allows 'self').

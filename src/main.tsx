@@ -11,6 +11,8 @@ import { BannersPage } from "./pages/BannersPage";
 import { NotFoundPage, RouteErrorPage } from "./pages/ErrorPages";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { ProductFormPage } from "./pages/ProductFormPage";
+import { ProductsPage } from "./pages/ProductsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { GuestOnly, RequireAuth } from "./routes/guards";
 
@@ -30,6 +32,9 @@ const router = createBrowserRouter(
               element: <AppLayout />,
               children: [
                 { index: true, element: <HomePage /> },
+                { path: "/products", element: <ProductsPage /> },
+                { path: "/products/new", element: <ProductFormPage /> },
+                { path: "/products/:id", element: <ProductFormPage /> },
                 { path: "/banners", element: <BannersPage /> },
                 { path: "/banners/new", element: <BannerFormPage /> },
                 { path: "/banners/:id", element: <BannerFormPage /> },

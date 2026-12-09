@@ -1,0 +1,110 @@
+// Product admin: types and validation shared by the admin app and the Worker.
+import { z } from "zod";
+import type { SpecRow } from "./catalogue";
+
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const LIMITS = { variants: 20, colours: 12, highlights: 12, specs: 40 } as const;
+
+export interface AdminVariant {
+  id: number;
+  label: string;
+  mrpPaise: number;
+  pricePaise: number;
+  stock: number;
+}
+
+export interface AdminColour {
+  id: number;
+  name: string;
+  swatch: string;
+}
+
+export interface AdminProduct {
+  id: number;
+  uid: string;
+  slug: string;
+  name: string;
+  categoryId: number;
+  brand: string;
+  tagline: string;
+  description: string;
+  highlights: string[];
+  specs: SpecRow[];
+  status: "draft" | "published";
+  variants: AdminVariant[];
+  colours: AdminColour[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A line in the product list. */
+export interface ProductRow {
+  id: number;
+  slug: string;
+  name: string;
+  categoryName: string;
+  status: "draft" | "published";
+  variantCount: number;
+  /** Cheapest selling price, or null when the product has no versions yet. */
+  fromPricePaise: number | null;
+  totalStock: number;
+  updatedAt: number;
+}
+
+const paise = z.number().int("Enter a whole number of paise").min(1, "Enter an amount").max(100_000_000, "That amount is too large");
+
+export const variantInputSchema = z
+  .object({
+    /** null for a version that is not saved yet. */
+    id: z.number().int().positive().nullable(),
+    label: z.string().trim().min(1, "Enter a name, such as 8 GB + 128 GB").max(60, "Keep this under 60 characters"),
+    mrpPaise: paise,
+    pricePaise: paise,
+    stock: z.number().int("Enter a whole number").min(0, "Stock cannot be below 0").max(100_000, "That is too many"),
+  })
+  .refine((v) => v.pricePaise <= v.mrpPaise, { path: ["pricePaise"], message: "Selling price cannot be higher than the MRP" });
+
+export const colourInputSchema = z.object({
+  id: z.number().int().positive().nullable(),
+  name: z.string().trim().min(1, "Enter a colour name").max(40, "Keep this under 40 characters"),
+  swatch: z.string().regex(/^(#[0-9a-fA-F]{6})?$/, "Choose a colour"),
+});
+
+const duplicates = (values: string[]) => new Set(values.map((v) => v.toLowerCase())).size !== values.length;
+
+export const productInputSchema = z.object({
+  name: z.string().trim().min(1, "Enter the product name").max(120, "Keep this under 120 characters"),
+  categoryId: z.number().int().positive("Choose a category"),
+  brand: z.string().trim().min(1, "Enter the brand").max(40, "Keep this under 40 characters"),
+  tagline: z.string().trim().max(160, "Keep this under 160 characters"),
+  description: z.string().trim().max(4000, "Keep this under 4000 characters"),
+  highlights: z.array(z.string().trim().min(1).max(120, "Keep each highlight under 120 characters")).max(LIMITS.highlights, `At most ${LIMITS.highlights} highlights`),
+  specs: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1, "Enter a label").max(40, "Keep labels under 40 characters"),
+        value: z.string().trim().min(1, "Enter a value").max(120, "Keep values under 120 characters"),
+      }),
+    )
+    .max(LIMITS.specs, `At most ${LIMITS.specs} specification rows`),
+  status: z.enum(["draft", "published"]),
+  variants: z
+    .array(variantInputSchema)
+    .max(LIMITS.variants, `At most ${LIMITS.variants} versions`)
+    .refine((v) => !duplicates(v.map((x) => x.label)), "Each version needs a different name"),
+  colours: z
+    .array(colourInputSchema)
+    .max(LIMITS.colours, `At most ${LIMITS.colours} colours`)
+    .refine((v) => !duplicates(v.map((x) => x.name)), "Each colour needs a different name"),
+});
+export type ProductInput = z.infer<typeof productInputSchema>;
+
+export const createProductSchema = z.intersection(
+  productInputSchema,
+  z.object({
+    uid: z.string().min(8).max(64),
+    slug: z.string().min(1).max(90).regex(SLUG, "Use lowercase letters, numbers and dashes"),
+  }),
+);
+export const updateProductSchema = z.intersection(productInputSchema, z.object({ updatedAt: z.number().int() }));
