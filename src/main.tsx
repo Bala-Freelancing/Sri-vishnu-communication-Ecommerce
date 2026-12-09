@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { AuthProvider } from "./auth/AuthContext";
 import "./index.css";
@@ -35,10 +35,10 @@ const router = createBrowserRouter(
                 { path: "/products", element: <ProductsPage /> },
                 { path: "/products/new", element: <ProductFormPage /> },
                 { path: "/products/:id", element: <ProductFormPage /> },
-                { path: "/banners", element: <BannersPage kind="banner" /> },
+                { path: "/banners", element: <BannersPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },
                 { path: "/banners/:id", element: <BannerFormPage kind="banner" /> },
-                { path: "/launches", element: <BannersPage kind="launch" /> },
+                { path: "/launches", element: <Navigate to="/banners" replace /> },
                 { path: "/launches/new", element: <BannerFormPage kind="launch" /> },
                 { path: "/launches/:id", element: <BannerFormPage kind="launch" /> },
                 { path: "/settings", element: <SettingsPage /> },

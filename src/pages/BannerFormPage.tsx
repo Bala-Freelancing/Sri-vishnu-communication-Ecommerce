@@ -39,6 +39,8 @@ const toForm = (b: Banner): FormState => ({
 });
 
 export const basePath = (kind: BannerKind) => (kind === "launch" ? "/launches" : "/banners");
+// Both kinds are listed together on the Banners page.
+const LIST = "/banners";
 
 export function BannerFormPage({ kind }: { kind: BannerKind }) {
   const { id } = useParams();
@@ -63,7 +65,7 @@ export function BannerFormPage({ kind }: { kind: BannerKind }) {
 function BannerForm({ kind, initial, onReload }: { kind: BannerKind; initial: Banner | null; onReload: () => void }) {
   const navigate = useNavigate();
   const launch = kind === "launch";
-  const back = basePath(kind);
+  const back = LIST;
   const products = useFetch<{ id: number; name: string }[]>("/banners/product-options");
   const [form, setForm] = useState<FormState>(initial ? toForm(initial) : EMPTY);
   // Created once per form: saving twice (a double click, a retry) creates one banner.

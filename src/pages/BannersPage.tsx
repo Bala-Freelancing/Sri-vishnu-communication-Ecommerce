@@ -21,7 +21,7 @@ function schedule(b: Banner): string {
   return parts.join(" · ");
 }
 
-export function BannersPage({ kind }: { kind: BannerKind }) {
+function BannerSection({ kind }: { kind: BannerKind }) {
   const launch = kind === "launch";
   const base = launch ? "/launches" : "/banners";
   const { data, error, loading, reload } = useFetch<Banner[]>(`/banners?kind=${kind}`);
@@ -57,15 +57,14 @@ export function BannersPage({ kind }: { kind: BannerKind }) {
 
   return (
     <div>
-      <PageHeader
-        title={launch ? "New launch" : "Banners"}
-        subtitle={
-          launch
-            ? "New models about to launch. They show first on the home page with a Book now button. Add one when a launch is coming and hide it when it is over."
-            : "Banners for everyday products, shown at the top of the home page in this order. Up to five banners and launches are shown in all."
-        }
-        actions={<HeaderLink to={`${base}/new`}>{launch ? "Add new launch" : "Add banner"}</HeaderLink>}
-      />
+      <div className="mb-3">
+        <h2 className="text-lg font-semibold text-[var(--ui-ink)]">{launch ? "New launch" : "Banners"}</h2>
+        <p className="mt-0.5 text-sm text-[var(--ui-ink-3)]">
+          {launch
+            ? "New models about to launch. They show first on the home page with a Book now button. Hide one when its launch is over."
+            : "Everyday product banners, shown below any launch in this order."}
+        </p>
+      </div>
       {error && <Alert tone="error">{error}</Alert>}
       {message && <Alert tone="error">{message}</Alert>}
       {loading && !data && <Spinner />}
@@ -127,6 +126,27 @@ export function BannersPage({ kind }: { kind: BannerKind }) {
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+export function BannersPage() {
+  return (
+    <div>
+      <PageHeader
+        title="Banners"
+        subtitle="What shows at the top of the home page. Up to five launches and banners are shown in all."
+        actions={
+          <>
+            <HeaderLink to="/banners/new">Add banner</HeaderLink>
+            <HeaderLink to="/launches/new">New launch</HeaderLink>
+          </>
+        }
+      />
+      <div className="space-y-10">
+        <BannerSection kind="launch" />
+        <BannerSection kind="banner" />
+      </div>
     </div>
   );
 }
