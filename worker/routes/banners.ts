@@ -4,6 +4,7 @@ import { AppError } from "../lib/errors";
 import { conflict, diff, notFound } from "../lib/db";
 import { audit, auditIfChanged, idParam, nextStamp, type Ctx } from "../lib/route";
 import { requireAuth, validate } from "../middleware";
+import { mediaBucket } from "./media";
 import { BANNER_SELECT, getBanner, listBanners, toBanner } from "../services/banners";
 import type { AppEnv } from "../types";
 
@@ -21,17 +22,18 @@ async function checkReferences(c: Ctx, productId: number | null, imageKey: strin
     const product = await c.env.DB.prepare("SELECT 1 AS ok FROM products WHERE id = ?1").bind(productId).first();
     if (!product) throw invalid("productId", "Choose a product from the list");
   }
-  if (imageKey !== "" && imageKey !== currentImageKey && !(await c.env.MEDIA.head(imageKey))) {
+  if (imageKey !== "" && imageKey !== currentImageKey && !(await mediaBucket(c).head(imageKey))) {
     throw invalid("imageKey", "Upload the picture again");
   }
 }
 
 /** Removes a picture nothing uses any more. Best effort: a leftover file costs nothing but space. */
 async function releaseImage(c: Ctx, key: string) {
-  if (key === "") return;
+  const bucket = c.env.MEDIA as R2Bucket | undefined;
+  if (key === "" || !bucket) return;
   try {
     const inUse = await c.env.DB.prepare("SELECT 1 AS ok FROM banners WHERE image_key = ?1 LIMIT 1").bind(key).first();
-    if (!inUse) await c.env.MEDIA.delete(key);
+    if (!inUse) await bucket.delete(key);
   } catch (err) {
     console.error(JSON.stringify({ level: "warn", message: "could not delete picture", error: String(err) }));
   }

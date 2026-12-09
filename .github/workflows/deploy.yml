@@ -67,13 +67,28 @@ jobs:
         if: steps.secrets.outputs.configured == 'true'
         run: npx wrangler d1 migrations apply DB --remote
 
-      # The Worker binds this R2 bucket, so it must exist before `wrangler deploy`.
-      # Needs the token's "Workers R2 Storage: Edit" permission and R2 enabled on the account.
-      - name: Ensure media bucket
+      # Pictures live in an R2 bucket. R2 needs a payment method on the Cloudflare
+      # account and the token's "Workers R2 Storage: Edit" permission. Until both are
+      # in place the site still deploys, just without picture storage: the binding is
+      # removed for this run and the Worker is rebuilt without it.
+      - name: Prepare picture storage
         if: steps.secrets.outputs.configured == 'true'
         run: |
-          if ! npx wrangler r2 bucket list | grep -q 'sri-vishnu-store-media'; then
+          ensure_bucket() {
+            npx wrangler r2 bucket list > r2-buckets.txt 2>&1 || return 1
+            grep -q 'sri-vishnu-store-media' r2-buckets.txt && return 0
             npx wrangler r2 bucket create sri-vishnu-store-media
+          }
+          if ensure_bucket; then
+            echo "### Picture storage" >> "$GITHUB_STEP_SUMMARY"
+            echo "R2 bucket \`sri-vishnu-store-media\` is ready." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat r2-buckets.txt || true
+            echo "::warning title=Picture storage is off::R2 is not switched on, or the API token lacks Workers R2 Storage: Edit. Deploying without picture uploads."
+            echo "### Picture storage is OFF" >> "$GITHUB_STEP_SUMMARY"
+            echo "R2 is not enabled for this account (or the token lacks **Workers R2 Storage: Edit**). The site was deployed without picture uploads. Enable R2, then re-run this workflow." >> "$GITHUB_STEP_SUMMARY"
+            node scripts/ci-without-r2.mjs
+            npm run build
           fi
 
       - name: Deploy Worker
