@@ -12,6 +12,7 @@ interface Row {
   theme: "light" | "dark";
   image_key: string;
   image_alt: string;
+  video_key: string;
   position: number;
   is_active: number;
   show_from: number | null;
@@ -20,7 +21,7 @@ interface Row {
 }
 
 export const BANNER_SELECT = `SELECT b.id, b.uid, b.headline, b.subtext, b.launch_at, b.product_id, p.name AS product_name,
-  b.theme, b.image_key, b.image_alt, b.position, b.is_active, b.show_from, b.show_until, b.updated_at
+  b.theme, b.image_key, b.image_alt, b.video_key, b.position, b.is_active, b.show_from, b.show_until, b.updated_at
   FROM banners b LEFT JOIN products p ON p.id = b.product_id`;
 
 export function toBanner(r: Row): Banner {
@@ -35,6 +36,7 @@ export function toBanner(r: Row): Banner {
     theme: r.theme,
     imageKey: r.image_key,
     imageAlt: r.image_alt,
+    videoKey: r.video_key,
     position: r.position,
     isActive: r.is_active === 1,
     showFrom: r.show_from,
@@ -62,6 +64,7 @@ export interface StoreBanner {
   theme: "light" | "dark";
   imageKey: string;
   imageAlt: string;
+  videoKey: string;
   /** Set only when the linked product is published. */
   productSlug: string | null;
   productName: string | null;
@@ -71,7 +74,7 @@ export interface StoreBanner {
 export async function activeBanners(db: D1Database, now: number): Promise<StoreBanner[]> {
   const { results } = await db
     .prepare(
-      `SELECT b.id, b.headline, b.subtext, b.launch_at, b.theme, b.image_key, b.image_alt,
+      `SELECT b.id, b.headline, b.subtext, b.launch_at, b.theme, b.image_key, b.image_alt, b.video_key,
               CASE WHEN p.status = 'published' THEN p.slug END AS product_slug, p.name AS product_name
        FROM banners b LEFT JOIN products p ON p.id = b.product_id
        WHERE b.is_active = 1 AND (b.show_from IS NULL OR b.show_from <= ?1) AND (b.show_until IS NULL OR b.show_until > ?1)
@@ -80,7 +83,7 @@ export async function activeBanners(db: D1Database, now: number): Promise<StoreB
     .bind(now, MAX_SHOWN)
     .all<{
       id: number; headline: string; subtext: string; launch_at: number | null; theme: "light" | "dark";
-      image_key: string; image_alt: string; product_slug: string | null; product_name: string | null;
+      image_key: string; image_alt: string; video_key: string; product_slug: string | null; product_name: string | null;
     }>();
   return results.map((r) => ({
     id: r.id,
@@ -90,6 +93,7 @@ export async function activeBanners(db: D1Database, now: number): Promise<StoreB
     theme: r.theme,
     imageKey: r.image_key,
     imageAlt: r.image_alt,
+    videoKey: r.video_key,
     productSlug: r.product_slug,
     productName: r.product_name,
   }));

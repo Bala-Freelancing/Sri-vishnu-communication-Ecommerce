@@ -40,7 +40,20 @@ const Slide: FC<{ b: StoreBanner; shop: ShopSettings; now: number; first: boolea
           )}
         </p>
       </div>
-      {b.imageKey && (
+      {b.videoKey ? (
+        <div class="banner-pic banner-video">
+          <video
+            src={`/media/${b.videoKey}`}
+            poster={b.imageKey ? `/media/${b.imageKey}` : undefined}
+            aria-label={b.imageAlt || b.headline}
+            muted
+            loop
+            playsinline
+            controls
+            preload="metadata"
+          />
+        </div>
+      ) : b.imageKey ? (
         <div class="banner-pic">
           <img
             src={`/media/${b.imageKey}`}
@@ -52,7 +65,7 @@ const Slide: FC<{ b: StoreBanner; shop: ShopSettings; now: number; first: boolea
             decoding="async"
           />
         </div>
-      )}
+      ) : null}
     </article>
   );
 };
@@ -67,6 +80,7 @@ export const Banners: FC<{ banners: StoreBanner[]; shop: ShopSettings; now: numb
           <Slide b={b} shop={shop} now={now} first={i === 0} />
         ))}
       </div>
+      {banners.some((b) => b.videoKey) && <script src="/static/banner.js" defer />}
       {banners.length > 1 && (
         <nav class="banner-dots" aria-label="Choose a banner">
           {banners.map((b, i) => (

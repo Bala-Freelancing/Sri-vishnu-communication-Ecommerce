@@ -2,6 +2,9 @@
 import { z } from "zod";
 
 export const IMAGE_KEY = /^[0-9a-f]{32}\.(jpg|png|webp)$/;
+export const VIDEO_KEY = /^[0-9a-f]{32}\.(mp4|webm)$/;
+/** Names the public /media route will serve. */
+export const MEDIA_KEY = /^[0-9a-f]{32}\.(jpg|png|webp|mp4|webm)$/;
 /** At most this many live banners are shown on the home page. */
 export const MAX_SHOWN = 5;
 
@@ -16,6 +19,8 @@ export interface Banner {
   theme: "light" | "dark";
   imageKey: string;
   imageAlt: string;
+  /** Optional launch video; "" for none. */
+  videoKey: string;
   position: number;
   isActive: boolean;
   showFrom: number | null;
@@ -46,6 +51,7 @@ export const bannerInputSchema = z
     theme: z.enum(["light", "dark"]),
     imageKey: z.string().refine((v) => v === "" || IMAGE_KEY.test(v), "Upload the picture again"),
     imageAlt: text(160),
+    videoKey: z.string().refine((v) => v === "" || VIDEO_KEY.test(v), "Upload the video again").default(""),
     isActive: z.boolean(),
     showFrom: when,
     showUntil: when,
@@ -68,3 +74,6 @@ export interface UploadedImage {
   key: string;
   url: string;
 }
+
+/** Largest launch video the Worker accepts. About 30 seconds of 1080p MP4 fits comfortably. */
+export const MAX_VIDEO_BYTES = 20 * 1024 * 1024;

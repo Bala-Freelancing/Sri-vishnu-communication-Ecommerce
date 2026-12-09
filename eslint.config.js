@@ -16,6 +16,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ["public/static/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     plugins: { "react-hooks": reactHooks },

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
-import { MAX_IMAGE_BYTES } from "../shared/banners";
+import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } from "../shared/banners";
 import { adminRoutes } from "./admin";
 import { AppError, handleError } from "./lib/errors";
 import { requestContext, sameOriginOnly } from "./middleware";
@@ -29,8 +29,9 @@ const tooLarge = () => {
 };
 const jsonLimit = bodyLimit({ maxSize: 64 * 1024, onError: tooLarge });
 const imageLimit = bodyLimit({ maxSize: MAX_IMAGE_BYTES, onError: tooLarge });
-// Only the picture upload may be large; every other API body is small JSON.
-app.use("/api/*", (c, next) => (c.req.path === "/api/media" ? imageLimit(c, next) : jsonLimit(c, next)));
+const videoLimit = bodyLimit({ maxSize: MAX_VIDEO_BYTES, onError: tooLarge });
+// Only the picture and video uploads may be large; every other API body is small JSON.
+app.use("/api/*", (c, next) => (c.req.path === "/api/media" ? imageLimit(c, next) : c.req.path === "/api/media/video" ? videoLimit(c, next) : jsonLimit(c, next)));
 app.use("/api/*", sameOriginOnly);
 
 app.get("/api/health", async (c) => {
