@@ -14,6 +14,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { ProductFormPage } from "./pages/ProductFormPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { StockPage } from "./pages/StockPage";
 import { GuestOnly, RequireAuth } from "./routes/guards";
 
 // The admin app lives under /admin; the store owns every other path.
@@ -35,6 +36,7 @@ const router = createBrowserRouter(
                 { path: "/products", element: <ProductsPage /> },
                 { path: "/products/new", element: <ProductFormPage /> },
                 { path: "/products/:id", element: <ProductFormPage /> },
+                { path: "/stock", element: <StockPage /> },
                 { path: "/banners", element: <BannersPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },
                 { path: "/banners/:id", element: <BannerFormPage kind="banner" /> },

@@ -10,6 +10,7 @@ import { bannerRoutes } from "./routes/banners";
 import { mediaApiRoutes, serveMedia } from "./routes/media";
 import { productRoutes } from "./routes/products";
 import { settingsRoutes } from "./routes/settings";
+import { stockRoutes } from "./routes/stock";
 import { storeNotFound, storeRoutes, storeServerError } from "./store/routes";
 import type { AppEnv } from "./types";
 
@@ -43,6 +44,7 @@ app.route("/api/auth", authRoutes);
 app.route("/api/settings", settingsRoutes);
 app.route("/api/banners", bannerRoutes);
 app.route("/api/products", productRoutes);
+app.route("/api/stock", stockRoutes);
 app.route("/api/media", mediaApiRoutes);
 
 // Uploaded pictures, served from R2 on the shop's own address (the store CSP only allows 'self').
