@@ -1,4 +1,4 @@
-// The admin side menu. Later modules add Bookings and Stock.
+// The admin side menu. A later module adds Bookings.
 
 export interface NavItem {
   label: string;
@@ -9,6 +9,7 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { label: "Dashboard", to: "/", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+  { label: "Orders", to: "/orders", icon: "M6 3h12l2 4v14H4V7zM4 7h16M9 11a3 3 0 0 0 6 0" },
   { label: "Products", to: "/products", icon: "M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" },
   { label: "Stock", to: "/stock", icon: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" },
   { label: "Banners", to: "/banners", icon: "M3 6h18v12H3zM3 15l5-4 4 3 3-2 6 4" },
