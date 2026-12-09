@@ -6,6 +6,16 @@ import { audit } from "../lib/route";
 import { requireAuth } from "../middleware";
 import type { AppEnv } from "../types";
 
+/**
+ * The picture bucket, or an answer for "not switched on yet". The binding is left out
+ * of the deployed config until R2 is enabled on the Cloudflare account (see Deploy).
+ */
+export function mediaBucket(c: Context<AppEnv>): R2Bucket {
+  const bucket = c.env.MEDIA as R2Bucket | undefined;
+  if (!bucket) throw new AppError(503, "STORAGE_OFF", "Picture storage is not switched on yet. Ask your developer to enable it.");
+  return bucket;
+}
+
 /** POST /api/media: the owner uploads one picture (already resized by the admin app). */
 export const mediaApiRoutes = new Hono<AppEnv>();
 mediaApiRoutes.use("*", requireAuth);
@@ -17,11 +27,12 @@ mediaApiRoutes.post("/", async (c) => {
   if (bytes.byteLength === 0) throw new AppError(400, "EMPTY", "No picture was sent.");
   if (bytes.byteLength > MAX_IMAGE_BYTES) throw tooBig();
 
+  const bucket = mediaBucket(c);
   const kind = sniffImage(bytes);
   if (!kind) throw new AppError(415, "NOT_AN_IMAGE", "Upload a JPEG, PNG or WebP picture.");
 
   const key = `${randomName()}.${kind.ext}`;
-  await c.env.MEDIA.put(key, bytes, { httpMetadata: { contentType: kind.type } });
+  await bucket.put(key, bytes, { httpMetadata: { contentType: kind.type } });
   await c.env.DB.batch([audit(c, "media.uploaded", { key, bytes: bytes.byteLength })]);
   return c.json<UploadedImage>({ key, url: `/media/${key}` }, 201);
 });
@@ -32,7 +43,8 @@ const tooBig = () => new AppError(413, "PAYLOAD_TOO_LARGE", "The picture is too 
 export async function serveMedia(c: Context<AppEnv>) {
   const name = c.req.param("name") ?? "";
   if (!IMAGE_KEY.test(name)) return c.body(null, 404);
-  const object = await c.env.MEDIA.get(name);
+  const bucket = c.env.MEDIA as R2Bucket | undefined;
+  const object = bucket ? await bucket.get(name) : null;
   if (!object) return c.body(null, 404);
   return c.body(object.body, 200, {
     "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",

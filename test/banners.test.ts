@@ -394,3 +394,32 @@ describe("store home page banners", () => {
     expect(html).not.toContain("gone-phone");
   });
 });
+
+describe("without picture storage (R2 not switched on)", () => {
+  // The deployed Worker has no MEDIA binding until R2 is enabled on the account.
+  const off = () => ({ ...ctx.env, MEDIA: undefined }) as unknown as typeof ctx.env;
+
+  it("says so on upload, and serves no pictures", async () => {
+    const res = await app.request(`${ORIGIN}/api/media`, { method: "POST", headers: { Origin: ORIGIN, Cookie: cookie, "Content-Type": "image/jpeg" }, body: JPEG() }, off());
+    expect(res.status).toBe(503);
+    expect(await errorCode(res)).toBe("STORAGE_OFF");
+    expect((await app.request(`${ORIGIN}/media/0123456789abcdef0123456789abcdef.jpg`, {}, off())).status).toBe(404);
+  });
+
+  it("still creates, edits and deletes banners that have no picture, and shows them", async () => {
+    await clearBanners();
+    const created = await call(off(), "/api/banners", { cookie, body: { ...body({ headline: "No storage yet" }), uid: uid() } });
+    expect(created.status).toBe(201);
+    const b = (await created.json()) as Banner;
+    const edited = await call(off(), `/api/banners/${b.id}`, { method: "PUT", cookie, body: { ...body({ headline: "Still fine" }), updatedAt: b.updatedAt } });
+    expect(edited.status).toBe(200);
+    expect(await (await app.request(`${ORIGIN}/`, {}, off())).text()).toContain("Still fine");
+    expect((await call(off(), `/api/banners/${b.id}`, { method: "DELETE", cookie })).status).toBe(204);
+  });
+
+  it("refuses a banner that names a picture it cannot check", async () => {
+    const res = await call(off(), "/api/banners", { cookie, body: { ...body({ imageKey: "0123456789abcdef0123456789abcdef.jpg" }), uid: uid() } });
+    expect(res.status).toBe(503);
+    expect(await errorCode(res)).toBe("STORAGE_OFF");
+  });
+});

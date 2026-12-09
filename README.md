@@ -85,6 +85,10 @@ the workflow finishes green with a "Deploy skipped" notice.
    The R2 permission is for banner and product pictures. R2 must also be switched on once
    in the dashboard (**R2 Object Storage → Get started**; it asks for a card, and the free
    10 GB is more than a shop needs). The Deploy workflow then creates the bucket itself.
+
+   R2 is optional to start with: until it is switched on (and the token has the permission),
+   Deploy still succeeds, shows "Picture storage is OFF" in its summary, and the site runs
+   without picture uploads. Enable R2 later and re-run **Deploy**; nothing else changes.
 4. **Add three repository secrets** in GitHub: repo **Settings → Secrets and variables →
    Actions → New repository secret**:
 
