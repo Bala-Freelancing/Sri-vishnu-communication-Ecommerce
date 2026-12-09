@@ -15,7 +15,8 @@ export type AuditAction =
   | "banner.reordered"
   | "media.uploaded"
   | "product.created"
-  | "product.updated";
+  | "product.updated"
+  | "stock.updated";
 
 export interface AuditEntry {
   action: AuditAction;

@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { AuthProvider } from "./auth/AuthContext";
 import "./index.css";
@@ -14,6 +14,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { ProductFormPage } from "./pages/ProductFormPage";
 import { ProductsPage } from "./pages/ProductsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { StockPage } from "./pages/StockPage";
 import { GuestOnly, RequireAuth } from "./routes/guards";
 
 // The admin app lives under /admin; the store owns every other path.
@@ -35,10 +36,11 @@ const router = createBrowserRouter(
                 { path: "/products", element: <ProductsPage /> },
                 { path: "/products/new", element: <ProductFormPage /> },
                 { path: "/products/:id", element: <ProductFormPage /> },
-                { path: "/banners", element: <BannersPage kind="banner" /> },
+                { path: "/stock", element: <StockPage /> },
+                { path: "/banners", element: <BannersPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },
                 { path: "/banners/:id", element: <BannerFormPage kind="banner" /> },
-                { path: "/launches", element: <BannersPage kind="launch" /> },
+                { path: "/launches", element: <Navigate to="/banners" replace /> },
                 { path: "/launches/new", element: <BannerFormPage kind="launch" /> },
                 { path: "/launches/:id", element: <BannerFormPage kind="launch" /> },
                 { path: "/settings", element: <SettingsPage /> },
