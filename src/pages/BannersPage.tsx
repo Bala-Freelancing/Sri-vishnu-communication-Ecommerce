@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { bannerStatus, type Banner, type BannerStatus } from "../../shared/banners";
+import { bannerStatus, type Banner, type BannerKind, type BannerStatus } from "../../shared/banners";
 import { formatIst } from "../../shared/ist";
 import { Alert, Badge, Button, Card, HeaderLink, PageHeader, Spinner } from "../components/ui";
 import { api, ApiError } from "../lib/api";
@@ -21,8 +21,10 @@ function schedule(b: Banner): string {
   return parts.join(" · ");
 }
 
-export function BannersPage() {
-  const { data, error, loading, reload } = useFetch<Banner[]>("/banners");
+export function BannersPage({ kind }: { kind: BannerKind }) {
+  const launch = kind === "launch";
+  const base = launch ? "/launches" : "/banners";
+  const { data, error, loading, reload } = useFetch<Banner[]>(`/banners?kind=${kind}`);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -50,22 +52,26 @@ export function BannersPage() {
     const target = index + by;
     if (target < 0 || target >= ids.length) return;
     [ids[index], ids[target]] = [ids[target]!, ids[index]!];
-    void run(() => api("/banners/order", { method: "PUT", body: { ids } }));
+    void run(() => api("/banners/order", { method: "PUT", body: { kind, ids } }));
   }
 
   return (
     <div>
       <PageHeader
-        title="Banners"
-        subtitle="Launch banners shown at the top of the home page, in this order. Up to five live banners are shown."
-        actions={<HeaderLink to="/banners/new">Add banner</HeaderLink>}
+        title={launch ? "New launch" : "Banners"}
+        subtitle={
+          launch
+            ? "New models about to launch. They show first on the home page with a Book now button. Add one when a launch is coming and hide it when it is over."
+            : "Banners for everyday products, shown at the top of the home page in this order. Up to five banners and launches are shown in all."
+        }
+        actions={<HeaderLink to={`${base}/new`}>{launch ? "Add new launch" : "Add banner"}</HeaderLink>}
       />
       {error && <Alert tone="error">{error}</Alert>}
       {message && <Alert tone="error">{message}</Alert>}
       {loading && !data && <Spinner />}
       {data && data.length === 0 && (
         <Card>
-          <p className="text-neutral-600">No banners yet. Add one for the next launch.</p>
+          <p className="text-neutral-600">{launch ? "No launch added. Add one when a new model is coming." : "No banners yet. Add one for a product."}</p>
         </Card>
       )}
       {data && data.length > 0 && (
@@ -80,7 +86,7 @@ export function BannersPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2">
-                      <Link to={`/banners/${b.id}`} className="font-semibold text-neutral-900 hover:underline">
+                      <Link to={`${base}/${b.id}`} className="font-semibold text-neutral-900 hover:underline">
                         {b.headline}
                       </Link>
                       <Badge tone={status.tone}>{status.label}</Badge>
@@ -97,7 +103,7 @@ export function BannersPage() {
                     <Button variant="secondary" disabled={busy || i === data.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${b.headline} down`}>
                       Down
                     </Button>
-                    <Link to={`/banners/${b.id}`} className="rounded-full px-3 py-2 text-sm font-medium text-[var(--ui-blue)] hover:bg-[var(--ui-row-hover)]">
+                    <Link to={`${base}/${b.id}`} className="rounded-full px-3 py-2 text-sm font-medium text-[var(--ui-blue)] hover:bg-[var(--ui-row-hover)]">
                       Edit
                     </Link>
                     {confirming === b.id ? (

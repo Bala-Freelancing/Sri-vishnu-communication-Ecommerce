@@ -15,13 +15,14 @@ export function bannerWhatsAppText(shopName: string, b: StoreBanner, now: number
 }
 
 const Slide: FC<{ b: StoreBanner; shop: ShopSettings; now: number; first: boolean }> = ({ b, shop, now, first }) => {
-  const book = whatsAppLink(shop.whatsappNumber, bannerWhatsAppText(shop.shopName, b, now));
+  // Booking is for new launches; an ordinary banner just points at its product.
+  const book = b.kind === "launch" ? whatsAppLink(shop.whatsappNumber, bannerWhatsAppText(shop.shopName, b, now)) : null;
   return (
     <article class={`banner banner-${b.theme}`} id={`banner-${b.id}`}>
       <div class="banner-text">
         <h2>{b.headline}</h2>
         {b.subtext && <p class="banner-sub">{b.subtext}</p>}
-        {b.launchAt && (
+        {b.kind === "launch" && b.launchAt && (
           <p class="banner-when">
             {b.launchAt > now ? "Launching" : "Launched"} {formatLaunch(b.launchAt)}
           </p>

@@ -8,8 +8,12 @@ export const MEDIA_KEY = /^[0-9a-f]{32}\.(jpg|png|webp|mp4|webm)$/;
 /** At most this many live banners are shown on the home page. */
 export const MAX_SHOWN = 5;
 
+export type BannerKind = "banner" | "launch";
+
 export interface Banner {
   id: number;
+  /** "banner": an ordinary product banner. "launch": a new model, with launch date, video and Book now. */
+  kind: BannerKind;
   uid: string;
   headline: string;
   subtext: string;
@@ -62,10 +66,10 @@ export const bannerInputSchema = z
   });
 export type BannerInput = z.infer<typeof bannerInputSchema>;
 
-export const createBannerSchema = z.intersection(bannerInputSchema, z.object({ uid: z.string().min(8).max(64) }));
+export const createBannerSchema = z.intersection(bannerInputSchema, z.object({ uid: z.string().min(8).max(64), kind: z.enum(["banner", "launch"]).default("banner") }));
 export const updateBannerSchema = z.intersection(bannerInputSchema, z.object({ updatedAt: z.number().int() }));
 
-export const bannerOrderSchema = z.object({ ids: z.array(z.number().int().positive()).min(1).max(50) });
+export const bannerOrderSchema = z.object({ kind: z.enum(["banner", "launch"]).default("banner"), ids: z.array(z.number().int().positive()).min(1).max(50) });
 
 /** Largest picture the Worker accepts (the admin resizes before upload, so real files are far smaller). */
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;

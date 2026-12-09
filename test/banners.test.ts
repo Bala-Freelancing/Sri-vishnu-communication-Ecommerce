@@ -356,7 +356,7 @@ describe("store home page banners", () => {
     await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES ('uid-pub-xxxxxx','launch-phone','Launch Phone 5G',1,'published',?1,?1)").bind(now).run();
     const product = await ctx.env.DB.prepare("SELECT id FROM products WHERE slug = 'launch-phone'").first<{ id: number }>();
     const key = await uploadKey();
-    await createOk({ headline: "Launch Phone is coming", productId: product!.id, launchAt: Date.UTC(2030, 11, 12, 5, 30), imageKey: key, imageAlt: "Launch Phone, front" });
+    await createOk({ kind: "launch", headline: "Launch Phone is coming", productId: product!.id, launchAt: Date.UTC(2030, 11, 12, 5, 30), imageKey: key, imageAlt: "Launch Phone, front" });
     const html = await home();
     expect(html).toContain("Launching 12 Dec 2030, 11:00 am");
     expect(html).toContain('href="/products/launch-phone"');
@@ -478,7 +478,7 @@ describe("launch video", () => {
     await clearBanners();
     const key = await videoKey();
     const poster = await uploadKey();
-    const b = await createOk({ headline: "Video launch", videoKey: key, imageKey: poster, imageAlt: "Phone front" });
+    const b = await createOk({ kind: "launch", headline: "Video launch", videoKey: key, imageKey: poster, imageAlt: "Phone front" });
     expect(b.videoKey).toBe(key);
     expect((await list())[0]!.videoKey).toBe(key);
 
@@ -497,14 +497,14 @@ describe("launch video", () => {
     await clearBanners();
     const first = await videoKey();
     const second = await videoKey(WEBM);
-    const b = await createOk({ videoKey: first });
+    const b = await createOk({ kind: "launch", videoKey: first });
     const swap = (id: number, v: string, at: number) => call(ctx.env, `/api/banners/${id}`, { method: "PUT", cookie, body: { ...body({ videoKey: v }), updatedAt: at } });
 
     const replaced = await swap(b.id, second, b.updatedAt);
     expect(replaced.status).toBe(200);
     expect(await ctx.env.MEDIA.head(first)).toBeNull();
 
-    const twin = await createOk({ videoKey: second });
+    const twin = await createOk({ kind: "launch", videoKey: second });
     const cleared = await swap(b.id, "", ((await replaced.json()) as Banner).updatedAt);
     expect(cleared.status).toBe(200);
     expect(await ctx.env.MEDIA.head(second)).not.toBeNull();
@@ -526,6 +526,65 @@ describe("launch video", () => {
     const res = await call(ctx.env, "/api/banners", { cookie, body: { ...old, uid: uid() } });
     expect(res.status).toBe(201);
     expect(((await res.json()) as Banner).videoKey).toBe("");
+  });
+});
+
+describe("new launch is separate from ordinary banners", () => {
+  const listKind = async (kind: string) => (await (await call(ctx.env, `/api/banners?kind=${kind}`, { cookie })).json()) as Banner[];
+
+  it("keeps launches and banners in their own lists", async () => {
+    await clearBanners();
+    await createOk({ headline: "Festival offer" });
+    await createOk({ kind: "launch", headline: "New phone", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
+    expect((await listKind("banner")).map((b) => b.headline)).toEqual(["Festival offer"]);
+    expect((await listKind("launch")).map((b) => [b.headline, b.kind])).toEqual([["New phone", "launch"]]);
+    expect(await list()).toHaveLength(2);
+  });
+
+  it("refuses a launch date or video on an ordinary banner, on create and on edit", async () => {
+    expect((await create({ launchAt: Date.UTC(2030, 11, 12, 5, 30) })).status).toBe(400);
+    const b = await createOk({ headline: "Plain" });
+    const res = await call(ctx.env, `/api/banners/${b.id}`, { method: "PUT", cookie, body: { ...body({ launchAt: Date.UTC(2030, 11, 12, 5, 30) }), updatedAt: b.updatedAt } });
+    expect(res.status).toBe(400);
+  });
+
+  it("never changes the kind of an existing item", async () => {
+    const b = await createOk({ kind: "launch", headline: "Stays a launch" });
+    const res = await call(ctx.env, `/api/banners/${b.id}`, { method: "PUT", cookie, body: { ...body({ headline: "Stays a launch" }), kind: "banner", updatedAt: b.updatedAt } });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as Banner).kind).toBe("launch");
+  });
+
+  it("orders each kind on its own", async () => {
+    await clearBanners();
+    const a = await createOk({ headline: "Banner A" });
+    const b = await createOk({ headline: "Banner B" });
+    const l = await createOk({ kind: "launch", headline: "Launch L" });
+    const wrong = await call(ctx.env, "/api/banners/order", { method: "PUT", cookie, body: { kind: "banner", ids: [b.id, a.id, l.id] } });
+    expect(wrong.status).toBe(409);
+    const ok = await call(ctx.env, "/api/banners/order", { method: "PUT", cookie, body: { kind: "banner", ids: [b.id, a.id] } });
+    expect(ok.status).toBe(200);
+    expect((await listKind("banner")).map((x) => x.headline)).toEqual(["Banner B", "Banner A"]);
+  });
+
+  it("shows launches first on the home page, Book now only on launches", async () => {
+    await clearBanners();
+    await createOk({ headline: "Everyday offer" });
+    await createOk({ kind: "launch", headline: "Brand new phone", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
+    const html = await home();
+    expect(html.indexOf("Brand new phone")).toBeGreaterThan(-1);
+    expect(html.indexOf("Brand new phone")).toBeLessThan(html.indexOf("Everyday offer"));
+    expect(html.match(/Book now/g)).toHaveLength(1);
+    expect(html.match(/Launching 12 Dec 2030/g)).toHaveLength(1);
+  });
+
+  it("hides a launch when the owner switches it off", async () => {
+    await clearBanners();
+    const l = await createOk({ kind: "launch", headline: "Switch me off" });
+    expect(await home()).toContain("Switch me off");
+    const off = await call(ctx.env, `/api/banners/${l.id}`, { method: "PUT", cookie, body: { ...body({ headline: "Switch me off", isActive: false }), updatedAt: l.updatedAt } });
+    expect(off.status).toBe(200);
+    expect(await home()).not.toContain("Switch me off");
   });
 });
 

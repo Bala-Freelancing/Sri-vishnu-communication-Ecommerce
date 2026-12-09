@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { z } from "zod";
-import { bannerInputSchema, MAX_VIDEO_BYTES, type Banner, type UploadedImage } from "../../shared/banners";
+import { bannerInputSchema, MAX_VIDEO_BYTES, type Banner, type BannerKind, type UploadedImage } from "../../shared/banners";
 import { fromIstInput, toIstInput } from "../../shared/ist";
 import { Alert, Button, Card, CheckboxField, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
@@ -38,22 +38,32 @@ const toForm = (b: Banner): FormState => ({
   showUntil: toIstInput(b.showUntil),
 });
 
-export function BannerFormPage() {
+export const basePath = (kind: BannerKind) => (kind === "launch" ? "/launches" : "/banners");
+
+export function BannerFormPage({ kind }: { kind: BannerKind }) {
   const { id } = useParams();
   const isNew = id === undefined;
   const { data, error, loading, reload } = useFetch<Banner>(isNew ? null : `/banners/${id}`);
+  const launch = kind === "launch";
+  // A link to a banner under the wrong menu item: go to where it belongs.
+  if (data && data.kind !== kind) return <Navigate to={`${basePath(data.kind)}/${data.id}`} replace />;
   return (
     <div>
-      <PageHeader title={isNew ? "Add banner" : "Edit banner"} subtitle="Shown at the top of the store's home page." />
+      <PageHeader
+        title={isNew ? (launch ? "Add new launch" : "Add banner") : launch ? "Edit new launch" : "Edit banner"}
+        subtitle={launch ? "Shown first on the store's home page, with a Book now button on WhatsApp." : "Shown at the top of the store's home page."}
+      />
       {error && <Alert tone="error">{error}</Alert>}
       {!isNew && loading && !data && <Spinner />}
-      {(isNew || data) && <BannerForm key={data?.updatedAt ?? "new"} initial={data} onReload={reload} />}
+      {(isNew || data) && <BannerForm key={data?.updatedAt ?? "new"} kind={kind} initial={data} onReload={reload} />}
     </div>
   );
 }
 
-function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: () => void }) {
+function BannerForm({ kind, initial, onReload }: { kind: BannerKind; initial: Banner | null; onReload: () => void }) {
   const navigate = useNavigate();
+  const launch = kind === "launch";
+  const back = basePath(kind);
   const products = useFetch<{ id: number; name: string }[]>("/banners/product-options");
   const [form, setForm] = useState<FormState>(initial ? toForm(initial) : EMPTY);
   // Created once per form: saving twice (a double click, a retry) creates one banner.
@@ -152,12 +162,12 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
       setMessage({ text: "Please check the highlighted fields." });
       return;
     }
-    const input = initial ? { ...parsed.data, updatedAt: initial.updatedAt } : { ...parsed.data, uid: uid.current };
+    const input = initial ? { ...parsed.data, updatedAt: initial.updatedAt } : { ...parsed.data, uid: uid.current, kind };
     setSaving(true);
     try {
       if (initial) await api<Banner>(`/banners/${initial.id}`, { method: "PUT", body: input });
       else await api<Banner>("/banners", { method: "POST", body: input });
-      navigate("/banners");
+      navigate(back);
     } catch (err) {
       if (err instanceof ApiError) {
         setErrors(err.fields);
@@ -174,10 +184,10 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
       <Card>
         <h2 className="mb-4 text-lg font-semibold">Words</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Headline" required maxLength={80} className="sm:col-span-2" hint="For example: Redmi Note 15 Pro 5G is here" {...field("headline")} />
+          <TextField label="Headline" required maxLength={80} className="sm:col-span-2" hint={launch ? "For example: Redmi Note 15 Pro 5G is here" : "For example: Festival offer on Redmi phones"} {...field("headline")} />
           <TextField label="Line under the headline" maxLength={200} className="sm:col-span-2" {...field("subtext")} />
-          <TextField label="Launch date and time (India time)" type="datetime-local" hint="Optional. Shown as “Launching 12 Dec 2026, 11:00 am”." {...field("launchAt")} />
-          <SelectField label="Product" value={form.productId} errors={errors.productId} onChange={(e) => set("productId", e.target.value)} hint="Optional. Adds a “See details” link, and Book now names this product.">
+          {launch && <TextField label="Launch date and time (India time)" type="datetime-local" hint="Optional. Shown as “Launching 12 Dec 2026, 11:00 am”." {...field("launchAt")} />}
+          <SelectField label="Product" value={form.productId} errors={errors.productId} onChange={(e) => set("productId", e.target.value)} hint={launch ? "Optional. Adds a “See details” link, and Book now names this product." : "Optional. Adds a “See details” link to the product."}>
             <option value="">No product</option>
             {products.data?.map((p) => (
               <option key={p.id} value={p.id}>
@@ -213,6 +223,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
         </div>
       </Card>
 
+      {launch && (
       <Card>
         <h2 className="mb-1 text-lg font-semibold">Launch video</h2>
         <p className="mb-4 text-sm text-neutral-500">Optional. The video replaces the picture on the banner and plays without sound; the picture above is shown before it starts.</p>
@@ -237,6 +248,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
           </div>
         </div>
       </Card>
+      )}
 
       <Card>
         <h2 className="mb-4 text-lg font-semibold">Look and timing</h2>
@@ -249,7 +261,7 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
           <TextField label="Show from (India time)" type="datetime-local" hint="Leave empty to show straight away." {...field("showFrom")} />
           <TextField label="Hide after (India time)" type="datetime-local" hint="Leave empty to keep showing." {...field("showUntil")} />
           <div className="sm:col-span-2">
-            <CheckboxField label="Show this banner" description="Untick to hide it without deleting it." checked={form.isActive} onChange={(v) => set("isActive", v)} />
+            <CheckboxField label={launch ? "Show this launch" : "Show this banner"} description={launch ? "Untick when the launch is over to hide it without deleting it." : "Untick to hide it without deleting it."} checked={form.isActive} onChange={(v) => set("isActive", v)} />
           </div>
         </div>
       </Card>
@@ -265,11 +277,11 @@ function BannerForm({ initial, onReload }: { initial: Banner | null; onReload: (
         </Alert>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="secondary" type="button" onClick={() => navigate("/banners")}>
+        <Button variant="secondary" type="button" onClick={() => navigate(back)}>
           Cancel
         </Button>
         <Button type="submit" loading={saving} disabled={uploading || uploadingVideo}>
-          Save banner
+          {launch ? "Save launch" : "Save banner"}
         </Button>
       </div>
     </form>
