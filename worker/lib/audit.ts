@@ -16,7 +16,9 @@ export type AuditAction =
   | "media.uploaded"
   | "product.created"
   | "product.updated"
-  | "stock.updated";
+  | "stock.updated"
+  | "order.created"
+  | "order.status_changed";
 
 export interface AuditEntry {
   action: AuditAction;

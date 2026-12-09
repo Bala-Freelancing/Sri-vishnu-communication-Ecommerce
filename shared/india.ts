@@ -21,3 +21,9 @@ export function telHref(phone: string): string {
   const cleaned = phone.replace(/[^\d+]/g, "");
   return /\d/.test(cleaned) ? `tel:${cleaned}` : "";
 }
+
+/** The 10-digit mobile number (no country code) from what a customer typed, or null if it isn't an Indian mobile. */
+export function indianMobile(phone: string): string | null {
+  const number = whatsAppNumber(phone);
+  return number ? number.slice(2) : null;
+}

@@ -7,6 +7,7 @@ import { AppError, handleError } from "./lib/errors";
 import { requestContext, sameOriginOnly } from "./middleware";
 import { authRoutes } from "./routes/auth";
 import { bannerRoutes } from "./routes/banners";
+import { orderRoutes } from "./routes/orders";
 import { mediaApiRoutes, serveMedia } from "./routes/media";
 import { productRoutes } from "./routes/products";
 import { settingsRoutes } from "./routes/settings";
@@ -45,6 +46,7 @@ app.route("/api/settings", settingsRoutes);
 app.route("/api/banners", bannerRoutes);
 app.route("/api/products", productRoutes);
 app.route("/api/stock", stockRoutes);
+app.route("/api/orders", orderRoutes);
 app.route("/api/media", mediaApiRoutes);
 
 // Uploaded pictures, served from R2 on the shop's own address (the store CSP only allows 'self').
@@ -63,6 +65,11 @@ app.notFound((c) => {
 
 app.onError((err, c) => {
   if (isApi(c.req.path)) return handleError(err, c);
+  // A refused store form (wrong origin, too large) is the visitor's problem, not a server error.
+  if (err instanceof AppError && err.status < 500) {
+    c.header("Cache-Control", "no-store");
+    return c.text(err.message, err.status);
+  }
   console.error(JSON.stringify({ level: "error", method: c.req.method, path: c.req.path, error: err.message, stack: err.stack }));
   return storeServerError(c);
 });

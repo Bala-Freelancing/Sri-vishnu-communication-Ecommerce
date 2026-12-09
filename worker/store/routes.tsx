@@ -1,14 +1,21 @@
 /** @jsxImportSource hono/jsx */
 import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { Child } from "hono/jsx";
 import { secureHeaders } from "hono/secure-headers";
 import { formatRupees } from "../../shared/money";
+import { orderInputSchema } from "../../shared/orders";
+import { AppError } from "../lib/errors";
+import { clientIp } from "../lib/request";
+import { sameOriginOnly } from "../middleware";
+import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
 import { activeBanners } from "../services/banners";
 import { categoryCounts, getProductBySlug, listCategories, listProducts, publishedSlugs, type SortKey } from "../services/catalogue";
 import { getShopSettings } from "../services/settings";
 import type { AppEnv } from "../types";
 import { Layout, type NavKey, type PageMeta } from "./Layout";
 import { breadcrumbJsonLd, ProductPage, ProductsPage, productJsonLd } from "./catalogue-pages";
+import { OrderDonePage, OrderFormPage, type OrderFormValues } from "./order-pages";
 import { ContactPage, HomePage, NotFoundPage, ServerErrorPage } from "./pages";
 import { siteInfo } from "./site";
 
@@ -45,7 +52,9 @@ interface PageSpec {
   meta: (shop: Shop) => PageMeta;
   active: NavKey | null;
   body: (shop: Shop) => Child;
-  status?: 200 | 404;
+  status?: 200 | 400 | 404 | 429;
+  /** Per-visitor pages (orders): never cached. */
+  noStore?: boolean;
 }
 
 async function renderPage(c: Context<AppEnv>, spec: PageSpec) {
@@ -53,7 +62,7 @@ async function renderPage(c: Context<AppEnv>, spec: PageSpec) {
   const site = siteInfo(c);
   const meta = spec.meta(shop);
   const status = spec.status ?? 200;
-  c.header("Cache-Control", status === 200 ? PAGE_CACHE : "no-store");
+  c.header("Cache-Control", status === 200 && !spec.noStore ? PAGE_CACHE : "no-store");
   if (site.noindex || meta.noindex) c.header("X-Robots-Tag", "noindex");
   return c.html(
     <Layout meta={meta} shop={shop} site={site} active={spec.active}>
@@ -167,12 +176,76 @@ storeRoutes.get("/contact", (c) =>
   }),
 );
 
+// ---- Orders: the form, saving it, and the confirmation page ----
+// Order pages are per visitor (a fresh uid in every form), so they are never cached or indexed.
+const UID = /^[A-Za-z0-9-]{16,64}$/;
+const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
+const positiveId = (v: unknown) => (typeof v === "string" && /^\d{1,9}$/.test(v) && Number(v) > 0 ? Number(v) : null);
+
+async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId: number | null, values: OrderFormValues, errors: Record<string, string>, status: 200 | 400 | 429 = 200) {
+  const line = variantId ? await previewLine(c.env.DB, variantId, colourId) : null;
+  if (!line) return storeNotFound(c);
+  return renderPage(c, {
+    active: "products",
+    noStore: true,
+    status,
+    meta: (shop) => ({ title: `Place your order — ${shop.shopName}`, description: `Order ${line.productName} from ${shop.shopName}.`, path: "/order", noindex: true }),
+    body: () => <OrderFormPage line={line} values={values} errors={errors} />,
+  });
+}
+
+storeRoutes.get("/order", (c) =>
+  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: 1, name: "", phone: "", note: "" }, {}),
+);
+
+storeRoutes.post("/order", sameOriginOnly, bodyLimit({ maxSize: 8 * 1024, onError: () => { throw new AppError(413, "PAYLOAD_TOO_LARGE", "The request is too large."); } }), async (c) => {
+  const body = await c.req.parseBody();
+  const text = (k: string) => (typeof body[k] === "string" ? (body[k] as string) : "");
+  // A filled honeypot is a bot: answer as if it worked, save nothing.
+  if (text("website") !== "") return c.redirect("/", 303);
+  const uid = text("uid");
+  const variantId = positiveId(text("variant"));
+  const colourId = positiveId(text("colour"));
+  const qty = Number(text("qty"));
+  const values: OrderFormValues = { uid: UID.test(uid) ? uid : crypto.randomUUID(), qty, name: text("name"), phone: text("phone"), note: text("note") };
+  const parsed = orderInputSchema.safeParse({ name: values.name, phone: values.phone, note: values.note, lines: [{ variantId, colourId, qty }] });
+  if (!parsed.success) {
+    const errors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] === "lines" ? (issue.path[2] === "qty" ? "qty" : "form") : String(issue.path[0]);
+      errors[key] ??= issue.message;
+    }
+    return orderForm(c, variantId, colourId, values, errors, 400);
+  }
+  try {
+    const { token } = await createOrder(c.env.DB, parsed.data, values.uid, await ipHash(clientIp(c)), Date.now());
+    return c.redirect(`/order/${token}`, 303);
+  } catch (err) {
+    if (err instanceof AppError && (err.status === 400 || err.status === 429)) {
+      return orderForm(c, variantId, colourId, values, { form: err.message }, err.status);
+    }
+    throw err;
+  }
+});
+
+storeRoutes.get("/order/:token", async (c) => {
+  const token = c.req.param("token");
+  const order = TOKEN.test(token) ? await getOrderByToken(c.env.DB, token) : null;
+  if (!order) return storeNotFound(c);
+  return renderPage(c, {
+    active: null,
+    noStore: true,
+    meta: (shop) => ({ title: `Order #${order.number} — ${shop.shopName}`, description: `Your order with ${shop.shopName}.`, path: `/order/${token}`, noindex: true }),
+    body: (shop) => <OrderDonePage shop={shop} order={order} />,
+  });
+});
+
 storeRoutes.get("/robots.txt", (c) => {
   const site = siteInfo(c);
   c.header("Cache-Control", "public, max-age=3600");
   const body = site.noindex
     ? "User-agent: *\nDisallow: /\n"
-    : `User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${site.origin}/sitemap.xml\n`;
+    : `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /order\n\nSitemap: ${site.origin}/sitemap.xml\n`;
   return c.text(body);
 });
 

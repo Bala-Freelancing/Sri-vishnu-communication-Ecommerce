@@ -235,12 +235,19 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
               </fieldset>
             )}
 
-            {enquiry && (
+            {(enquiry || (variant && state !== "out")) && (
               <p class="buy-actions">
+                {variant && state !== "out" && (
+                  <a class="btn btn-primary" href={`/order?variant=${variant.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
+                    Order now
+                  </a>
+                )}
+                {enquiry && (
                 <a class="btn btn-wa" href={enquiry} rel="noopener" target="_blank">
                   <ChatIcon />
                   {state === "out" ? "Ask when it's back" : "Enquire on WhatsApp"}
                 </a>
+                )}
               </p>
             )}
             <p class="note">Price includes GST. Pick up from our showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery.</p>
