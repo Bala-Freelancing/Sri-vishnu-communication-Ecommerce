@@ -88,6 +88,13 @@ function SettingsForm({ initial, onReload }: { initial: ShopSettings; onReload: 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Shop name" required maxLength={80} {...field("shopName")} />
           <TextField label="Tagline" maxLength={120} hint="One line under the name on the home page." {...field("tagline")} />
+          <TextField
+            label="Brands in the showroom"
+            className="sm:col-span-2"
+            maxLength={600}
+            hint="Separate with commas. Shown in the moving strip on the home page; brands with products link to their page."
+            {...field("showroomBrands")}
+          />
         </div>
       </Card>
 

@@ -31,14 +31,14 @@ settingsRoutes.put("/shop", validate("json", shopSettingsInputSchema), async (c)
            shop_name = ?1, tagline = ?2, whatsapp_number = ?3, phone = ?4, email = ?5,
            address_line = ?6, city = ?7, district = ?8, state = ?9, pincode = ?10,
            opening_hours = ?11, map_url = ?12, latitude = ?13, longitude = ?14,
-           instagram_url = ?15, facebook_url = ?16, updated_at = ?17
-         WHERE id = 1 AND updated_at = ?18`,
+           instagram_url = ?15, facebook_url = ?16, showroom_brands = ?17, updated_at = ?18
+         WHERE id = 1 AND updated_at = ?19`,
       )
       .bind(
         fields.shopName, fields.tagline, fields.whatsappNumber, fields.phone, fields.email,
         fields.addressLine, fields.city, fields.district, fields.state, fields.pincode,
         fields.openingHours, fields.mapUrl, fields.latitude, fields.longitude,
-        fields.instagramUrl, fields.facebookUrl, stamp, input.updatedAt,
+        fields.instagramUrl, fields.facebookUrl, fields.showroomBrands, stamp, input.updatedAt,
       ),
     auditIfChanged(c, "settings.updated", { changes: diff(beforeFields, fields) }),
   ]);

@@ -14,6 +14,8 @@ interface ProductDbRow {
   highlights: string;
   specs: string;
   status: "draft" | "published";
+  spotlight_from: number | null;
+  spotlight_until: number | null;
   created_at: number;
   updated_at: number;
 }
@@ -94,6 +96,8 @@ export function assemble(row: ProductDbRow, variants: AdminVariant[], colours: A
     variants,
     colours,
     images,
+    spotlightFrom: row.spotlight_from,
+    spotlightUntil: row.spotlight_until,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

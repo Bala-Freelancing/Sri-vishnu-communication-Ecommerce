@@ -41,10 +41,14 @@ details. Treat every change accordingly.
 Copy of the Sabina template's look (owner's request): white pages, Porcelain (#F5F5F2) bands, light grey
 (#F2F2F2) photo tiles, Carbon (#141414) text and **black** primary buttons, beige (#D8C4B0) for the selected
 version or colour, green (#1F8A43) only for "in stock", WhatsApp green (#25D366) only on WhatsApp buttons.
-Inter for text; the shop name is set in a system serif (no font download), like the Sabina wordmark.
+Inter for text; the shop name and the big home page titles are set in a system serif (no font download), like the
+Sabina wordmark.
 No gradients, glows, emoji icons or decorative badges. Layout follows Sabina: 3-column header (Shop / About /
-Contact, centred name, search and cart icons), one static rounded hero photo, New arrivals grid, a slow strip
-of brand names, a collections bento, a features row, a pre-book card and a Carbon footer; product lists have a
+Contact, centred name, search and cart icons), one static rounded hero photo, the product spotlight (a carousel
+of products the owner picks for a time window), New arrivals grid, a slow strip of the showroom's brands (Shop
+details), the "Explore the showroom" bento (Mobiles, Smart TVs, Home Appliances, Gadgets & others), the home
+promo slot (admin → Home promo: a launch to pre-book, else an ad photo, else nothing), a Visit card and a Carbon
+footer; product lists have a
 grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
 quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS
 only and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in

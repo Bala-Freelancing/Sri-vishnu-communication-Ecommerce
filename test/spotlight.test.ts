@@ -1,0 +1,178 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { AdminProduct } from "../shared/products";
+import type { ShopSettings } from "../shared/settings";
+import { splitBrands } from "../shared/settings";
+import { app } from "../worker/app";
+import { spotlightProducts } from "../worker/services/catalogue";
+import { stripBrands } from "../worker/store/pages";
+import { call, createTestContext, createUser, errorCode, login, ORIGIN, type TestContext } from "./helpers";
+
+let ctx: TestContext;
+let cookie: string;
+
+beforeAll(async () => {
+  ctx = await createTestContext();
+  cookie = await login(ctx.env, await createUser(ctx.env));
+});
+afterAll(async () => {
+  await ctx.dispose();
+});
+
+const HOUR = 3_600_000;
+let n = 0;
+async function add(extra: Record<string, unknown> = {}) {
+  const k = ++n;
+  const res = await call(ctx.env, "/api/products", {
+    cookie,
+    body: {
+      uid: `spot-uid-${k}-xxxxxxxx`,
+      slug: `spot-product-${k}`,
+      name: `Spot Product ${k}`,
+      categoryId: 1,
+      brand: "Samsung",
+      tagline: "A tagline",
+      description: "",
+      highlights: ["One", "Two", "Three", "Four"],
+      specs: [],
+      status: "published",
+      colours: [],
+      variants: [
+        { id: null, label: "Big", mrpPaise: 2000000, pricePaise: 1800000, stock: 0 },
+        { id: null, label: "Small", mrpPaise: 1500000, pricePaise: 1200000, stock: 4 },
+      ],
+      ...extra,
+    },
+  });
+  return res;
+}
+const addOk = async (extra: Record<string, unknown> = {}) => {
+  const res = await add(extra);
+  expect(res.status).toBe(201);
+  return (await res.json()) as AdminProduct;
+};
+const home = async () => (await app.request(`${ORIGIN}/`, {}, ctx.env)).text();
+
+describe("home page spotlight", () => {
+  it("shows only published products inside their time window, earliest start first, with their best version", async () => {
+    const now = Date.now();
+    const later = await addOk({ name: "Second in line", spotlightFrom: now - HOUR });
+    const first = await addOk({ name: "First in line", spotlightFrom: now - 2 * HOUR, spotlightUntil: now + HOUR });
+    await addOk({ name: "Not yet", spotlightFrom: now + HOUR });
+    await addOk({ name: "Already over", spotlightFrom: now - 3 * HOUR, spotlightUntil: now - HOUR });
+    await addOk({ name: "Draft spot", status: "draft", spotlightFrom: now - HOUR });
+    await addOk({ name: "No versions", variants: [], spotlightFrom: now - HOUR });
+    await addOk({ name: "Not chosen" });
+
+    const items = await spotlightProducts(ctx.env.DB, now);
+    expect(items.map((i) => i.name)).toEqual(["First in line", "Second in line"]);
+    // In stock beats cheaper-but-out; highlights are cut to three.
+    expect(items[0]).toMatchObject({ pricePaise: 1200000, mrpPaise: 1500000, stock: 4, highlights: ["One", "Two", "Three"] });
+    expect(items[0]!.variantId).toBe(first.variants.find((v) => v.label === "Small")!.id);
+    expect(later.spotlightFrom).not.toBeNull();
+  });
+
+  it("draws the spotlight on the home page as a carousel that works without JavaScript", async () => {
+    const html = await home();
+    const spot = html.match(/<section class="spotlight"[\s\S]*?<\/section>/)![0];
+    expect(spot).toContain('aria-roledescription="carousel"');
+    expect(spot.match(/class="spot-slide"/g)).toHaveLength(2);
+    expect(spot).toContain('href="#spot-2"');
+    expect(spot).toContain("₹12,000");
+    expect(spot).toContain("You save ₹3,000");
+    expect(spot).toContain("20% off");
+    expect(spot).toContain("data-add-to-cart");
+    expect(spot).toContain("/static/spotlight.js");
+    expect(spot).not.toMatch(/\sstyle=/);
+    expect(html.indexOf('class="hero"')).toBeLessThan(html.indexOf('class="spotlight"'));
+  });
+
+  it("is left out when nothing is in the spotlight", async () => {
+    await ctx.env.DB.prepare("UPDATE products SET spotlight_from = NULL, spotlight_until = NULL").run();
+    expect(await home()).not.toContain('class="spotlight"');
+  });
+
+  it("refuses an end before the start, or an end with no start", async () => {
+    const now = Date.now();
+    const before = await add({ spotlightFrom: now, spotlightUntil: now - HOUR });
+    expect(before.status).toBe(400);
+    expect(await errorCode(before)).toBe("VALIDATION");
+    expect((await add({ spotlightUntil: now + HOUR })).status).toBe(400);
+  });
+
+  it("is kept when an older admin page saves without the spotlight fields, and the change is audited", async () => {
+    const now = Date.now();
+    const p = await addOk({ spotlightFrom: now - HOUR });
+    const { spotlightFrom: _f, spotlightUntil: _u, id: _i, uid: _x, slug: _s, createdAt: _c, images: _im, ...rest } = p;
+    const res = await call(ctx.env, `/api/products/${p.id}`, {
+      method: "PUT",
+      cookie,
+      body: { ...rest, variants: p.variants.map((v) => ({ ...v })), colours: [], updatedAt: p.updatedAt },
+    });
+    expect(res.status).toBe(200);
+    const saved = (await res.json()) as AdminProduct;
+    expect(saved.spotlightFrom).toBe(p.spotlightFrom);
+
+    const off = await call(ctx.env, `/api/products/${p.id}`, {
+      method: "PUT",
+      cookie,
+      body: { ...rest, variants: saved.variants.map((v) => ({ ...v })), colours: [], spotlightFrom: null, spotlightUntil: null, updatedAt: saved.updatedAt },
+    });
+    expect(off.status).toBe(200);
+    expect(((await off.json()) as AdminProduct).spotlightFrom).toBeNull();
+    const audit = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE action = 'product.updated' ORDER BY id DESC LIMIT 1").first<{ details: string }>();
+    expect(audit!.details).toContain("spotlightFrom");
+  });
+});
+
+describe("collections", () => {
+  it("groups appliances and gadgets on their own pages", async () => {
+    await addOk({ name: "A Fridge", categoryId: 5 });
+    await addOk({ name: "A Microwave", categoryId: 8 });
+    await addOk({ name: "A Tablet", categoryId: 2 });
+    const res = await app.request(`${ORIGIN}/collections/home-appliances`, {}, ctx.env);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("<title>Home Appliances — ");
+    expect(html).toContain("A Fridge");
+    expect(html).toContain("A Microwave");
+    expect(html).not.toContain("A Tablet");
+    expect(html).toContain('<link rel="canonical" href="http://localhost/collections/home-appliances"');
+    const gadgets = await (await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).text();
+    expect(gadgets).toContain("A Tablet");
+    expect(gadgets).not.toContain("A Fridge");
+  });
+
+  it("has no page for a single-category collection or an unknown one", async () => {
+    expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(404);
+    expect((await app.request(`${ORIGIN}/collections/nothing`, {}, ctx.env)).status).toBe(404);
+    const xml = await (await app.request(`${ORIGIN}/sitemap.xml`, {}, ctx.env)).text();
+    expect(xml).toContain("/collections/home-appliances</loc>");
+    expect(xml).not.toContain("/collections/mobiles");
+  });
+});
+
+describe("brands in the showroom", () => {
+  it("splits the owner's list and merges brands that have products, once each", () => {
+    expect(splitBrands(" Samsung, LG,\nSony,, ")).toEqual(["Samsung", "LG", "Sony"]);
+    const list = stripBrands(["Samsung", "samsung ", "LG", "!!"], [{ slug: "samsung", name: "Samsung", count: 3 }, { slug: "boat", name: "boAt", count: 1 }]);
+    expect(list).toEqual([
+      { name: "Samsung", slug: "samsung" },
+      { name: "LG", slug: null },
+      { name: "boAt", slug: "boat" },
+    ]);
+  });
+
+  it("is edited in Shop details and shown in the strip", async () => {
+    const s = (await (await call(ctx.env, "/api/settings/shop", { cookie })).json()) as ShopSettings;
+    expect(s.showroomBrands).toContain("Whirlpool"); // filled by the migration
+    const { updatedAt, ...rest } = s;
+    const tooLong = await call(ctx.env, "/api/settings/shop", { method: "PUT", cookie, body: { ...rest, whatsappNumber: "", showroomBrands: `${"x".repeat(41)}, LG`, updatedAt } });
+    expect(tooLong.status).toBe(400);
+    const res = await call(ctx.env, "/api/settings/shop", { method: "PUT", cookie, body: { ...rest, whatsappNumber: "", showroomBrands: "Haier, Croma <b>", updatedAt } });
+    expect(res.status).toBe(200);
+    const html = await home();
+    expect(html).toContain("<span>Haier</span>");
+    expect(html).toContain("Croma &lt;b&gt;");
+    expect(html).not.toContain("<span>Whirlpool</span>");
+  });
+});

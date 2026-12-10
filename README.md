@@ -26,6 +26,14 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 - [x] Pre-booking for upcoming launches, pre-bookings admin
 - [x] About, Privacy, Terms and Delivery pages (owner to review the text before launch)
 
+## Home page controls (in /admin)
+
+- **Spotlight** (top of the home page): open a product, tick *Show this product in the spotlight* and pick
+  From / Until. Up to 6 published products with a price rotate, earliest start first.
+- **Home promo** (under "Explore the showroom"): switch on a *launch* to show a pre-book ad, or a *banner*
+  for your own ad photo. A live launch wins over a banner; with nothing switched on, the space is hidden.
+- **Brands in the showroom** (Shop details): the moving brand strip, separated by commas.
+
 ## Starter catalogue
 
 `seed/catalogue/` holds about 30 popular phones and appliances (names, specifications and free-licence

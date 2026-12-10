@@ -3,7 +3,7 @@ import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
   imagesForColour, pickVariant, stockState,
-  brandSlug, type Brand, type Category, type ProductDetail, type ProductSummary,
+  brandSlug, type Brand, type Category, type Collection, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
 import type { ShopSettings } from "../../shared/settings";
@@ -75,9 +75,12 @@ export interface ProductsPageProps {
   categories: Category[];
   brands: Brand[];
   /** Which list this is: everything, one category, one brand, or search results. */
-  kind: "all" | "category" | "brand" | "search";
+  kind: "all" | "category" | "brand" | "search" | "collection";
   category: Category | null;
   brand: Brand | null;
+  collection: Collection | null;
+  /** The categories of the collection, for its lead line and sidebar. */
+  inCollection: Category[];
   products: ProductSummary[];
   q: string;
   sort: SortKey;
@@ -85,7 +88,7 @@ export interface ProductsPageProps {
   base: string;
 }
 
-export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, products, q, sort, base }) => {
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, q, sort, base }) => {
   const href = (changes: { q?: string; sort?: SortKey }) => {
     const params = new URLSearchParams();
     const nq = changes.q ?? q;
@@ -95,9 +98,11 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
-  const title = kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
+  const title = kind === "collection" ? collection!.name : kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
   const lead =
-    kind === "category"
+    kind === "collection"
+      ? `${inCollection.map((x) => x.name).join(", ")}.`
+      : kind === "category"
       ? category!.blurb
       : kind === "brand"
         ? `${brand!.count === 1 ? "1 product" : `${brand!.count} products`} from ${brand!.name} at ${shop.shopName}.`
@@ -122,7 +127,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
           <p class="filters-sub">Shop by category or brand. Prices include GST.</p>
           <form class="filter-search" method="get" action={kind === "all" || kind === "search" ? "/search" : base} role="search">
             <label class="sr" for="q">Search products</label>
-            <input id="q" name="q" type="search" value={q} placeholder={kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
+            <input id="q" name="q" type="search" value={q} placeholder={kind === "collection" ? `Search ${collection!.name.toLowerCase()}` : kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
             {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
           </form>
           <nav aria-label="Categories">
@@ -136,7 +141,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
               {categories.map((c) => (
                 <li>
                   <a href={`/category/${c.slug}`} aria-current={category?.id === c.id ? "page" : undefined}>
-                    <Dot on={category?.id === c.id} />
+                    <Dot on={category?.id === c.id || inCollection.some((x) => x.id === c.id)} />
                     {c.name}
                   </a>
                 </li>

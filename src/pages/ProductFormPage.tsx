@@ -4,9 +4,10 @@ import type { Category } from "../../shared/catalogue";
 import { slugify } from "../../shared/catalogue";
 import { discountPercent, parseRupees, rupeesDecimal } from "../../shared/money";
 import type { UploadedImage } from "../../shared/banners";
-import { createProductSchema, LIMITS, productInputSchema, type AdminProduct } from "../../shared/products";
+import { fromIstInput, toIstInput } from "../../shared/ist";
+import { createProductSchema, LIMITS, productInputSchema, spotlightProblem, type AdminProduct } from "../../shared/products";
 import { resizeImage } from "../lib/resizeImage";
-import { Alert, Button, Card, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
+import { Alert, Button, CheckboxField, Card, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 
@@ -35,6 +36,10 @@ interface FormState {
   variants: VariantRow[];
   colours: ColourRow[];
   images: PhotoRow[];
+  spotlightOn: boolean;
+  /** datetime-local text in India time */
+  spotlightFrom: string;
+  spotlightUntil: string;
 }
 
 const key = () => crypto.randomUUID();
@@ -55,6 +60,9 @@ const EMPTY: FormState = {
   variants: [newVariant()],
   colours: [],
   images: [],
+  spotlightOn: false,
+  spotlightFrom: "",
+  spotlightUntil: "",
 };
 
 const toForm = (p: AdminProduct): FormState => ({
@@ -71,6 +79,9 @@ const toForm = (p: AdminProduct): FormState => ({
   variants: p.variants.map((v) => ({ key: key(), id: v.id, label: v.label, mrp: rupeesDecimal(v.mrpPaise), price: rupeesDecimal(v.pricePaise), stock: String(v.stock) })),
   colours: p.colours.map((c) => ({ key: key(), id: c.id, name: c.name, swatch: c.swatch || "#1d1d1f" })),
   images: p.images.map((i) => ({ key: i.key, alt: i.alt })),
+  spotlightOn: p.spotlightFrom !== null,
+  spotlightFrom: toIstInput(p.spotlightFrom),
+  spotlightUntil: toIstInput(p.spotlightUntil),
 });
 
 export function ProductFormPage() {
@@ -166,7 +177,12 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
       variants,
       colours: form.colours.map((c) => ({ id: c.id, name: c.name, swatch: c.swatch })),
       images: form.images.map(({ key, alt }) => ({ key, alt })),
+      // Switched on with no start date: starts now.
+      spotlightFrom: form.spotlightOn ? (fromIstInput(form.spotlightFrom) ?? Date.now()) : null,
+      spotlightUntil: form.spotlightOn ? fromIstInput(form.spotlightUntil) : null,
     };
+    const spot = spotlightProblem(base);
+    if (spot) add("spotlightUntil", spot);
     const parsed = productInputSchema.safeParse(base);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -373,6 +389,34 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
         <Button variant="secondary" type="button" className="mt-4" disabled={form.specs.length >= LIMITS.specs} onClick={() => patch({ specs: [...form.specs, { key: key(), label: "", value: "" }] })}>
           Add specification
         </Button>
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 text-lg font-semibold">Home page spotlight</h2>
+        <p className="mb-4 text-sm text-neutral-500">
+          The spotlight at the top of the home page rotates through a few products. It shows only published products with a price, up to 6 at a time, the earliest
+          start first.
+        </p>
+        <CheckboxField label="Show this product in the spotlight" checked={form.spotlightOn} onChange={(on) => patch({ spotlightOn: on }, "spotlightUntil")} />
+        {form.spotlightOn && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <TextField
+              label="From (India time)"
+              type="datetime-local"
+              hint="Leave empty to start now."
+              value={form.spotlightFrom}
+              onChange={(e) => patch({ spotlightFrom: e.target.value }, "spotlightFrom")}
+            />
+            <TextField
+              label="Until (India time)"
+              type="datetime-local"
+              hint="Leave empty to keep it until you switch it off."
+              value={form.spotlightUntil}
+              errors={rowErrors("spotlightUntil")}
+              onChange={(e) => patch({ spotlightUntil: e.target.value }, "spotlightUntil")}
+            />
+          </div>
+        )}
       </Card>
 
       <Card>

@@ -334,8 +334,12 @@ describe("store catalogue pages", () => {
     const html = await (await get("/")).text();
     expect(html).toContain('class="hero"');
     expect(html).toContain("New arrivals");
-    expect(html).toContain("Our collections");
+    expect(html).toContain("Explore the showroom");
+    expect(html).not.toContain("Our collections");
+    expect(html).not.toContain('class="features"');
     expect(html).toContain('href="/category/mobiles"');
+    expect(html).toContain('href="/collections/home-appliances"');
+    expect(html).toContain('href="/collections/gadgets"');
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
     expect(html).toContain('href="/search"');
     expect(html).toContain('href="/cart"');
@@ -348,7 +352,8 @@ describe("store catalogue pages", () => {
     expect(rows[0]).not.toMatch(/^<ul[^>]*aria-hidden/);
     expect(rows[1]).toContain('aria-hidden="true"');
     expect(rows[1]).toContain('tabindex="-1"');
-    expect(strip).toContain('href="/brands/xiaomi"'); // the column default for older rows
+    expect(strip).toContain('href="/brands/xiaomi"'); // has products: a link
+    expect(strip).toContain("<span>Whirlpool</span>"); // from Shop details, no products yet: plain text
     // The store CSP has no 'unsafe-inline': nothing may rely on a style attribute or inline script.
     expect(strip).not.toMatch(/\sstyle=|<script/);
   });

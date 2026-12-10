@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { Category } from "../../shared/catalogue";
-import { createProductSchema, updateProductSchema, type AdminProduct, type ProductRow } from "../../shared/products";
+import { createProductSchema, spotlightProblem, updateProductSchema, type AdminProduct, type ProductRow } from "../../shared/products";
 import { AppError } from "../lib/errors";
 import { conflict, diff, isUniqueViolation, notFound } from "../lib/db";
 import { audit, auditIfChanged, idParam, nextStamp } from "../lib/route";
@@ -67,6 +67,8 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
   const existing = await getAdminProduct(db, { uid: input.uid });
   if (existing) return c.json<AdminProduct>(existing, 200);
   await assertCategory(db, input.categoryId);
+  const spotlight = spotlightProblem(input);
+  if (spotlight) throw new AppError(400, "VALIDATION", spotlight, { fields: { spotlightUntil: [spotlight] } });
   const images = input.images ?? [];
   await assertUploaded(c, images.map((i) => i.key), "images");
 
@@ -77,10 +79,13 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)`,
+          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, spotlight_from, spotlight_until, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?11, ?11)`,
         )
-        .bind(input.uid, input.slug, input.name, input.categoryId, input.brand, input.tagline, input.description, JSON.stringify(input.highlights), JSON.stringify(input.specs), input.status, now),
+        .bind(
+          input.uid, input.slug, input.name, input.categoryId, input.brand, input.tagline, input.description, JSON.stringify(input.highlights), JSON.stringify(input.specs), input.status, now,
+          input.spotlightFrom ?? null, input.spotlightUntil ?? null,
+        ),
       db.prepare(insertVariants(BY_UID)).bind(input.uid, variants, now),
       db.prepare(insertColours(BY_UID)).bind(input.uid, colours),
       db.prepare(insertImages(BY_UID)).bind(input.uid, JSON.stringify(images)),
@@ -131,8 +136,16 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
     highlights: JSON.stringify(input.highlights),
     specs: JSON.stringify(input.specs),
     status: input.status,
+    spotlightFrom: input.spotlightFrom === undefined ? before.spotlightFrom : input.spotlightFrom,
+    spotlightUntil: input.spotlightUntil === undefined ? before.spotlightUntil : input.spotlightUntil,
   };
-  const beforeFields = { name: before.name, categoryId: before.categoryId, brand: before.brand, tagline: before.tagline, description: before.description, highlights: JSON.stringify(before.highlights), specs: JSON.stringify(before.specs), status: before.status };
+  const beforeFields = {
+    name: before.name, categoryId: before.categoryId, brand: before.brand, tagline: before.tagline, description: before.description,
+    highlights: JSON.stringify(before.highlights), specs: JSON.stringify(before.specs), status: before.status,
+    spotlightFrom: before.spotlightFrom, spotlightUntil: before.spotlightUntil,
+  };
+  const spotlight = spotlightProblem(after);
+  if (spotlight) throw new AppError(400, "VALIDATION", spotlight, { fields: { spotlightUntil: [spotlight] } });
   const colourNames = (list: { name: string }[]) => list.map((x) => x.name).sort();
 
   let results: D1Result[];
@@ -140,10 +153,11 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
     results = await db.batch([
       db
         .prepare(
-          `UPDATE products SET name = ?1, category_id = ?2, brand = ?3, tagline = ?4, description = ?5, highlights = ?6, specs = ?7, status = ?8, updated_at = ?9
+          `UPDATE products SET name = ?1, category_id = ?2, brand = ?3, tagline = ?4, description = ?5, highlights = ?6, specs = ?7, status = ?8, updated_at = ?9,
+             spotlight_from = ?12, spotlight_until = ?13
            WHERE id = ?10 AND updated_at = ?11`,
         )
-        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt),
+        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt, after.spotlightFrom, after.spotlightUntil),
       auditIfChanged(c, "product.updated", {
         id,
         slug: before.slug,

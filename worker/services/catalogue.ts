@@ -1,5 +1,7 @@
-import { brandSlug } from "../../shared/catalogue";
-import type { Brand, Category, Colour, ProductDetail, ProductImage, ProductSummary, SpecRow, Variant } from "../../shared/catalogue";
+import {
+  brandSlug, SPOTLIGHT_MAX,
+  type Brand, type Category, type Colour, type ProductDetail, type ProductImage, type ProductSummary, type SpecRow, type SpotlightProduct, type Variant,
+} from "../../shared/catalogue";
 import { likePattern } from "../lib/db";
 
 /** Most products one list page ever loads. The shop has about 50 to 100. */
@@ -9,6 +11,8 @@ export type SortKey = "new" | "price-low" | "price-high";
 
 export interface ListOptions {
   categorySlug?: string | undefined;
+  /** A collection page: products in any of these categories. */
+  categorySlugs?: readonly string[] | undefined;
   /** Brand page: every spelling of the brand that has this slug (see brandNames). */
   brandNames?: string[] | undefined;
   /** Search words matched against name and tagline. */
@@ -61,6 +65,10 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
   if (opts.categorySlug) {
     where.push("c.slug = ?");
     binds.push(opts.categorySlug);
+  }
+  if (opts.categorySlugs) {
+    where.push("c.slug IN (SELECT value FROM json_each(?))");
+    binds.push(JSON.stringify(opts.categorySlugs));
   }
   if (opts.brandNames) {
     where.push("p.brand IN (SELECT value FROM json_each(?))");
@@ -244,4 +252,47 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
     images,
     updatedAt: product.updated_at,
   };
+}
+
+/**
+ * Published products whose spotlight window is open now, earliest start first. Each comes with
+ * its best version (in stock first, then cheapest) and main photo; one with no active version is left out.
+ */
+export async function spotlightProducts(db: D1Database, now: number): Promise<SpotlightProduct[]> {
+  const { results } = await db
+    .prepare(
+      `WITH s AS (
+         SELECT id, slug, name, brand, tagline, highlights, spotlight_from FROM products
+          WHERE status = 'published' AND spotlight_from IS NOT NULL AND spotlight_from <= ?1
+            AND (spotlight_until IS NULL OR spotlight_until > ?1)
+          ORDER BY spotlight_from, id LIMIT ?2),
+       v AS (
+         SELECT product_id, id, price_paise, mrp_paise, stock,
+                ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY stock > 0 DESC, price_paise, position, id) AS rn
+           FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT id FROM s))
+       SELECT s.id, s.slug, s.name, s.brand, s.tagline, s.highlights, v.id AS variant_id, v.price_paise, v.mrp_paise, v.stock,
+              (SELECT src FROM product_images WHERE product_id = s.id ORDER BY colour_id IS NOT NULL, position, id LIMIT 1) AS image_src,
+              (SELECT alt FROM product_images WHERE product_id = s.id ORDER BY colour_id IS NOT NULL, position, id LIMIT 1) AS image_alt
+         FROM s JOIN v ON v.product_id = s.id AND v.rn = 1
+        ORDER BY s.spotlight_from, s.id`,
+    )
+    .bind(now, SPOTLIGHT_MAX)
+    .all<{
+      id: number; slug: string; name: string; brand: string; tagline: string; highlights: string; variant_id: number;
+      price_paise: number; mrp_paise: number; stock: number; image_src: string | null; image_alt: string | null;
+    }>();
+  return results.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    brand: r.brand.trim(),
+    tagline: r.tagline,
+    highlights: parseJson<unknown[]>(r.highlights, []).filter((h): h is string => typeof h === "string").slice(0, 3),
+    variantId: r.variant_id,
+    pricePaise: r.price_paise,
+    mrpPaise: r.mrp_paise,
+    stock: r.stock,
+    imageSrc: r.image_src ?? "",
+    imageAlt: r.image_alt || r.name,
+  }));
 }

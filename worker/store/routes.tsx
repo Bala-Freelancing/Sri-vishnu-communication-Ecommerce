@@ -2,6 +2,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { bookingInputSchema } from "../../shared/bookings";
+import { COLLECTIONS } from "../../shared/catalogue";
 import { cartToOrderLines, parseCart, type CartLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 import { orderInputSchema } from "../../shared/orders";
@@ -10,7 +11,8 @@ import { clientIp } from "../lib/request";
 import { sameOriginOnly } from "../middleware";
 import { createBooking, getBookingByToken } from "../services/bookings";
 import { previewCart } from "../services/cart";
-import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, publishedSlugs, type SortKey } from "../services/catalogue";
+import { activeBanners } from "../services/banners";
+import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, publishedSlugs, spotlightProducts, type SortKey } from "../services/catalogue";
 import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
 import type { AppEnv } from "../types";
 import { BookingDonePage, PreBookPage, type BookingFormValues } from "./booking-pages";
@@ -59,7 +61,15 @@ storeRoutes.use("*", (c, next) => {
 
 storeRoutes.get("/", async (c) => {
   const db = c.env.DB;
-  const [categories, counts, products, brands] = await Promise.all([listCategories(db), categoryCounts(db), listProducts(db, { limit: NEW_ARRIVALS }), listBrands(db)]);
+  const now = Date.now();
+  const [categories, counts, products, brands, spotlight, promos] = await Promise.all([
+    listCategories(db),
+    categoryCounts(db),
+    listProducts(db, { limit: NEW_ARRIVALS }),
+    listBrands(db),
+    spotlightProducts(db, now),
+    activeBanners(db, now),
+  ]);
   return renderPage(c, {
     active: "home",
     categories,
@@ -68,7 +78,7 @@ storeRoutes.get("/", async (c) => {
       description: `${shop.tagline || "Phones, TVs and home appliances from leading brands"}. Prices, stock, cart and WhatsApp ordering from ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`,
       path: "/",
     }),
-    body: (shop) => <HomePage shop={shop} categories={categories} counts={counts} products={products} brands={brands} />,
+    body: (shop) => <HomePage shop={shop} counts={counts} products={products} brands={brands} spotlight={spotlight} promo={promos[0] ?? null} />,
   });
 });
 
@@ -79,19 +89,24 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
   const [categories, brands] = await Promise.all([listCategories(db), listBrands(db)]);
   const category = kind === "category" ? (categories.find((x) => x.slug === slug) ?? null) : null;
   const brand = kind === "brand" && slug ? await findBrand(db, slug) : null;
-  if ((kind === "category" && !category) || (kind === "brand" && !brand)) return storeNotFound(c);
+  // Only groups of several categories have a page of their own; a single one is its category page.
+  const collection = kind === "collection" ? (COLLECTIONS.find((x) => x.slug === slug && x.categories.length > 1) ?? null) : null;
+  if ((kind === "category" && !category) || (kind === "brand" && !brand) || (kind === "collection" && !collection)) return storeNotFound(c);
   const q = (c.req.query("q") ?? "").trim().slice(0, 60);
   const sortParam = c.req.query("sort") as SortKey;
   const sort: SortKey = SORTS.includes(sortParam) ? sortParam : "new";
   // An empty search shows nothing rather than the whole catalogue.
-  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, brandNames: brand?.names, q, sort });
-  const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : kind === "search" ? "/search" : "/products";
+  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort });
+  const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
+  const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
   return renderPage(c, {
     active: "products",
     categories,
     meta: (shop) => ({
       title: category
         ? `${category.name} — ${shop.shopName}`
+        : collection
+          ? `${collection.name} — ${shop.shopName}`
         : brand
           ? `${brand.name} — prices and stock | ${shop.shopName}`
           : kind === "search"
@@ -99,6 +114,8 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
             : `All products — ${shop.shopName}`,
       description: category
         ? `${category.blurb}. See prices and stock, and order on WhatsApp from ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`
+        : collection
+          ? `${inCollection.map((x) => x.name).join(", ")} with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
         : brand
           ? `${brand.name} products with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
           : `Phones, TVs and home appliances from leading brands, with prices and stock at ${shop.shopName}.`,
@@ -106,16 +123,17 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
       // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
       noindex: kind === "search" || q !== "" || sort !== "new",
     }),
-    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} products={products} q={q} sort={sort} base={base} />,
+    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} q={q} sort={sort} base={base} />,
   });
 }
 
-const slugged = (kind: "category" | "brand") => (c: Context<AppEnv>) => (SLUG.test(c.req.param("slug") ?? "") ? listPage(c, kind, c.req.param("slug")) : storeNotFound(c));
+const slugged = (kind: "category" | "brand" | "collection") => (c: Context<AppEnv>) => (SLUG.test(c.req.param("slug") ?? "") ? listPage(c, kind, c.req.param("slug")) : storeNotFound(c));
 
 storeRoutes.get("/products", (c) => listPage(c, "all"));
 storeRoutes.get("/search", (c) => listPage(c, "search"));
 storeRoutes.get("/category/:slug", slugged("category"));
 storeRoutes.get("/brands/:slug", slugged("brand"));
+storeRoutes.get("/collections/:slug", slugged("collection"));
 
 // ---- Product page ----
 
@@ -378,6 +396,7 @@ storeRoutes.get("/sitemap.xml", async (c) => {
     ...SITEMAP_PATHS.map((path) => ({ path })),
     ...categories.map((x) => ({ path: `/category/${x.slug}` })),
     ...brands.map((b) => ({ path: `/brands/${b.slug}` })),
+    ...COLLECTIONS.filter((x) => x.categories.length > 1).map((x) => ({ path: `/collections/${x.slug}` })),
     ...products.map((p) => ({ path: `/products/${p.slug}`, lastmod: p.updatedAt })),
   ];
   const urls = entries
