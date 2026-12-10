@@ -8,6 +8,8 @@ import { requestContext, sameOriginOnly } from "./middleware";
 import { authRoutes } from "./routes/auth";
 import { bannerRoutes } from "./routes/banners";
 import { bookingRoutes } from "./routes/bookings";
+import { dashboardRoutes } from "./routes/dashboard";
+import { homeRoutes } from "./routes/home";
 import { orderRoutes } from "./routes/orders";
 import { mediaApiRoutes, serveMedia } from "./routes/media";
 import { productRoutes } from "./routes/products";
@@ -49,6 +51,8 @@ app.route("/api/products", productRoutes);
 app.route("/api/stock", stockRoutes);
 app.route("/api/orders", orderRoutes);
 app.route("/api/bookings", bookingRoutes);
+app.route("/api/home", homeRoutes);
+app.route("/api/dashboard", dashboardRoutes);
 app.route("/api/media", mediaApiRoutes);
 
 // Uploaded pictures, served from R2 on the shop's own address (the store CSP only allows 'self').

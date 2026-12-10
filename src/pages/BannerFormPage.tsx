@@ -52,8 +52,8 @@ export function BannerFormPage({ kind }: { kind: BannerKind }) {
   return (
     <div>
       <PageHeader
-        title={isNew ? (launch ? "Add new launch" : "Add banner") : launch ? "Edit new launch" : "Edit banner"}
-        subtitle={launch ? "Shown first on the store's home page, with a Book now button on WhatsApp." : "Shown at the top of the store's home page."}
+        title={isNew ? (launch ? "Add new launch" : "Add ad photo") : launch ? "Edit new launch" : "Edit ad photo"}
+        subtitle={launch ? "Shown on the home page under the showroom photo, with a Pre-book now button, while it is switched on." : "Shown on the home page under the showroom photo when no launch is switched on."}
       />
       {error && <Alert tone="error">{error}</Alert>}
       {!isNew && loading && !data && <Spinner />}
@@ -189,7 +189,7 @@ function BannerForm({ kind, initial, onReload }: { kind: BannerKind; initial: Ba
           <TextField label="Headline" required maxLength={80} className="sm:col-span-2" hint={launch ? "For example: Redmi Note 15 Pro 5G is here" : "For example: Festival offer on Redmi phones"} {...field("headline")} />
           <TextField label="Line under the headline" maxLength={200} className="sm:col-span-2" {...field("subtext")} />
           {launch && <TextField label="Launch date and time (India time)" type="datetime-local" hint="Optional. Shown as “Launching 12 Dec 2026, 11:00 am”." {...field("launchAt")} />}
-          <SelectField label="Product" value={form.productId} errors={errors.productId} onChange={(e) => set("productId", e.target.value)} hint={launch ? "Optional. Adds a “See details” link, and Book now names this product." : "Optional. Adds a “See details” link to the product."}>
+          <SelectField label="Product" value={form.productId} errors={errors.productId} onChange={(e) => set("productId", e.target.value)} hint={launch ? "Optional. Pre-book now names this product." : "Optional. Adds a “View product” button."}>
             <option value="">No product</option>
             {products.data?.map((p) => (
               <option key={p.id} value={p.id}>
@@ -263,7 +263,7 @@ function BannerForm({ kind, initial, onReload }: { kind: BannerKind; initial: Ba
           <TextField label="Show from (India time)" type="datetime-local" hint="Leave empty to show straight away." {...field("showFrom")} />
           <TextField label="Hide after (India time)" type="datetime-local" hint="Leave empty to keep showing." {...field("showUntil")} />
           <div className="sm:col-span-2">
-            <CheckboxField label={launch ? "Show this launch" : "Show this banner"} description={launch ? "Untick when the launch is over to hide it without deleting it." : "Untick to hide it without deleting it."} checked={form.isActive} onChange={(v) => set("isActive", v)} />
+            <CheckboxField label={launch ? "Switch this launch on" : "Switch this ad photo on"} description={launch ? "Untick when the launch is over to hide it without deleting it." : "Untick to hide it without deleting it."} checked={form.isActive} onChange={(v) => set("isActive", v)} />
           </div>
         </div>
       </Card>
@@ -283,7 +283,7 @@ function BannerForm({ kind, initial, onReload }: { kind: BannerKind; initial: Ba
           Cancel
         </Button>
         <Button type="submit" loading={saving} disabled={uploading || uploadingVideo}>
-          {launch ? "Save launch" : "Save banner"}
+          {launch ? "Save launch" : "Save ad photo"}
         </Button>
       </div>
     </form>

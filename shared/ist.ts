@@ -26,3 +26,11 @@ export function fromIstInput(text: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return Number.NaN;
   return Date.parse(`${text}:00Z`) - IST_OFFSET_MS;
 }
+
+const DAY_MS = 86_400_000;
+
+/** Midnight in India, as milliseconds UTC, of the day that contains `ms`. */
+export const istDayStart = (ms: number): number => Math.floor((ms + IST_OFFSET_MS) / DAY_MS) * DAY_MS - IST_OFFSET_MS;
+
+/** The India date of a time, "2026-12-10". */
+export const istDate = (ms: number): string => new Date(ms + IST_OFFSET_MS).toISOString().slice(0, 10);

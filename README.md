@@ -28,11 +28,17 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Home page controls (in /admin)
 
-- **Spotlight** (top of the home page): open a product, tick *Show this product in the spotlight* and pick
-  From / Until. Up to 6 published products with a price rotate, earliest start first. With none picked, the
-  4 newest published products that have a photo fill the banner.
-- **Home promo** (under the showroom photo): switch on a *launch* to show a pre-book ad, or a *banner*
-  for your own ad photo. A live launch wins over a banner; with nothing switched on, the space is hidden.
+- **Dashboard**: order value for today, 7 and 30 days (cancelled orders left out, India days), a daily chart,
+  the top products of the last 30 days, what the home page shows now and catalogue gaps (no photo, no price,
+  out of stock, running low).
+- **Banners → Moving banner** (top of the home page): add published products, each with an optional
+  Show from / Until (India time). Up to 6 take turns, earliest start first. With none showing, the 4 newest
+  published products that have a photo fill it. (The same dates are also in each product's form.)
+- **Banners → New launch**: a pre-book ad under the showroom photo. Switch it on when a launch is coming and
+  off when it is over; while one is on it replaces the ad photo.
+- **Banners → Ad photo for normal days**: your own ad photo in the same place when no launch is on. With
+  nothing switched on, the space is hidden.
+- **New arrivals**: pick up to 6 published products and their order. With none picked, the 6 newest show.
 - **Brands in the showroom** (Shop details): the thin moving brand strip under the banner, separated by commas.
 
 ## Starter catalogue
