@@ -15,6 +15,7 @@ import { getShopSettings } from "../services/settings";
 import type { AppEnv } from "../types";
 import { Layout, type NavKey, type PageMeta } from "./Layout";
 import { breadcrumbJsonLd, ProductPage, ProductsPage, productJsonLd } from "./catalogue-pages";
+import { MARQUEE_LIMIT } from "./marquee";
 import { OrderDonePage, OrderFormPage, type OrderFormValues } from "./order-pages";
 import { ContactPage, HomePage, NotFoundPage, ServerErrorPage } from "./pages";
 import { siteInfo } from "./site";
@@ -85,10 +86,10 @@ storeRoutes.use("*", (c, next) => {
 
 storeRoutes.get("/", async (c) => {
   const now = Date.now();
-  const [categories, counts, latest, banners] = await Promise.all([
+  const [categories, counts, products, banners] = await Promise.all([
     listCategories(c.env.DB),
     categoryCounts(c.env.DB),
-    listProducts(c.env.DB, { limit: 8 }),
+    listProducts(c.env.DB, { limit: MARQUEE_LIMIT }),
     activeBanners(c.env.DB, now),
   ]);
   return renderPage(c, {
@@ -98,7 +99,7 @@ storeRoutes.get("/", async (c) => {
       description: `${shop.tagline || "Xiaomi phones, TVs and accessories"}. Prices, stock and WhatsApp ordering from ${shop.shopName}.`,
       path: "/",
     }),
-    body: (shop) => <HomePage shop={shop} categories={categories} counts={counts} latest={latest} banners={banners} now={now} />,
+    body: (shop) => <HomePage shop={shop} categories={categories} counts={counts} products={products} banners={banners} now={now} />,
   });
 });
 

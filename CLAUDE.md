@@ -38,10 +38,11 @@ details. Treat every change accordingly.
 
 ## Look
 
-Clean and minimal: white, light grey (#F5F5F7) and near-black (#1D1D1F) text, one blue
-accent (#0071E3) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
-buttons. One font family (Inter). Large product pictures, generous white space. No
-gradients, glows, emoji icons or decorative badges.
+Clean, premium and minimal (Apple style): white, Porcelain (#F5F5F2) and Carbon (#141414) text, one
+Steel Blue accent (#52677D) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
+buttons. One font family (Inter). Large product pictures, generous white space. No gradients, glows,
+emoji icons or decorative badges. The home page carries one slow, pausable strip of all products; motion
+is CSS only and stops under reduced motion.
 
 ## Data rules (non-negotiable)
 

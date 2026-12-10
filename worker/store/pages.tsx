@@ -6,7 +6,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { ChatIcon, enquiryText } from "./Layout";
 import type { StoreBanner } from "../services/banners";
 import { Banners } from "./banners";
-import { ProductGrid } from "./catalogue-pages";
+import { ProductMarquee } from "./marquee";
 import { mapsLink } from "./site";
 
 const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
@@ -58,7 +58,7 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; latest: ProductSummary[]; banners: StoreBanner[]; now: number }> = ({ shop, categories, counts, latest, banners, now }) => (
+export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; products: ProductSummary[]; banners: StoreBanner[]; now: number }> = ({ shop, categories, counts, products, banners, now }) => (
   <>
     <Banners banners={banners} shop={shop} now={now} />
     <section class="hero">
@@ -74,6 +74,8 @@ export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: 
       </div>
     </section>
 
+    <ProductMarquee products={products} />
+
     <section class="block-home">
       <div class="wrap">
         <h2>Shop by category.</h2>
@@ -88,22 +90,13 @@ export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: 
             </li>
           ))}
         </ul>
+        <p>
+          <a class="link" href="/products">
+            See all products ›
+          </a>
+        </p>
       </div>
     </section>
-
-    {latest.length > 0 && (
-      <section class="band band-left">
-        <div class="wrap">
-          <h2>The latest.</h2>
-          <ProductGrid products={latest} />
-          <p>
-            <a class="link" href="/products">
-              See all products ›
-            </a>
-          </p>
-        </div>
-      </section>
-    )}
 
     <section class="block-home">
       <div class="wrap center">

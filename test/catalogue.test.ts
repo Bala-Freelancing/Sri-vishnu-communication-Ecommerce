@@ -328,13 +328,24 @@ describe("store catalogue pages", () => {
     expect(xml).not.toContain("secret-draft");
   });
 
-  it("shows category tiles with counts and the latest products on the home page", async () => {
+  it("shows category tiles with counts and a moving strip of every published product on the home page", async () => {
     const html = await (await get("/")).text();
     expect(html).toContain("Shop by category");
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
-    expect(html).toContain("The latest.");
     expect(html).not.toContain("Secret Draft");
+    // The strip: one real list for people and search engines, one hidden copy that makes the loop endless.
+    const strip = html.match(/<section class="marquee [^"]*"[\s\S]*?<\/section>/)![0];
+    const rows = strip.match(/<ul class="marquee-row"[^>]*>[\s\S]*?<\/ul>/g)!;
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).not.toContain("aria-hidden");
+    expect(rows[1]).toContain('aria-hidden="true"');
+    expect(rows[1]).toContain('tabindex="-1"');
+    expect(strip).toContain('href="/products/redmi-pad-2"');
+    expect(strip).not.toContain("secret-draft");
+    expect(rows[0]!.match(/<li>/g)!.length).toBe(rows[1]!.match(/<li>/g)!.length);
+    // The store CSP has no 'unsafe-inline': nothing in the strip may rely on a style attribute or inline script.
+    expect(strip).not.toMatch(/\sstyle=|<script/);
   });
 
   it("keeps product pages cacheable and under the strict content security policy", async () => {

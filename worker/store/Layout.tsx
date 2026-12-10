@@ -6,7 +6,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "5";
+export const STORE_ASSET_VERSION = "6";
 
 export type NavKey = "home" | "products" | "contact";
 
