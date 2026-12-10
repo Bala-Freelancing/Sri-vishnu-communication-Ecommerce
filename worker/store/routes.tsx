@@ -12,7 +12,8 @@ import { sameOriginOnly } from "../middleware";
 import { createBooking, getBookingByToken } from "../services/bookings";
 import { previewCart } from "../services/cart";
 import { activeBanners } from "../services/banners";
-import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, publishedSlugs, spotlightProducts, type SortKey } from "../services/catalogue";
+import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, newArrivals, publishedSlugs, spotlightProducts, type SortKey } from "../services/catalogue";
+import { NEW_ARRIVALS } from "../../shared/home";
 import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
 import type { AppEnv } from "../types";
 import { BookingDonePage, PreBookPage, type BookingFormValues } from "./booking-pages";
@@ -30,7 +31,6 @@ export { storeNotFound, storeServerError, storeSecurityHeaders } from "./render"
 const SITEMAP_PATHS = ["/", "/products", "/about", "/contact", "/pre-book", "/shipping", "/privacy", "/terms"];
 
 /** How many products the home page shows under "New arrivals". */
-export const NEW_ARRIVALS = 6;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SORTS: SortKey[] = ["new", "price-low", "price-high"];
@@ -65,7 +65,7 @@ storeRoutes.get("/", async (c) => {
   const [categories, counts, products, brands, spotlight, promos] = await Promise.all([
     listCategories(db),
     categoryCounts(db),
-    listProducts(db, { limit: NEW_ARRIVALS }),
+    newArrivals(db, NEW_ARRIVALS),
     listBrands(db),
     spotlightProducts(db, now),
     activeBanners(db, now),

@@ -45,10 +45,10 @@ Inter for text; the shop name and the big home page titles are set in a system s
 Sabina wordmark.
 No gradients, glows, emoji icons or decorative badges. Layout follows Sabina: 3-column header (Shop / About /
 Contact, centred name, search and cart icons), the product spotlight banner first (a carousel of products the
-owner picks for a time window, else the newest products with a photo; the static hero photo only when there are
-none), a thin strip of the showroom's brands (Shop details), New arrivals grid, the "Explore the showroom" bento
+owner picks in admin → Banners for a time window, else the newest products with a photo; the static hero photo only when there are
+none), a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
 (Mobiles, Smart TVs, Home Appliances, Wearables & accessories, Gadgets & others), the showroom photo with the
-Visit card on it, the home promo slot (admin → Home promo: a launch to pre-book, else an ad photo, else nothing)
+Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
 quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS

@@ -19,6 +19,8 @@ export interface ListOptions {
   q?: string;
   sort?: SortKey;
   limit?: number;
+  /** Only the products the owner picked for New arrivals, in the owner's order. */
+  newArrivals?: boolean;
 }
 
 export async function listCategories(db: D1Database): Promise<Category[]> {
@@ -74,6 +76,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
     where.push("p.brand IN (SELECT value FROM json_each(?))");
     binds.push(JSON.stringify(opts.brandNames));
   }
+  if (opts.newArrivals) where.push("p.new_arrival_position IS NOT NULL");
   const words = (opts.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
   for (const w of words) {
     where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')");
@@ -84,7 +87,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
       `SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name
        FROM products p JOIN categories c ON c.id = p.category_id
        WHERE ${where.join(" AND ")}
-       ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
+       ORDER BY ${opts.newArrivals ? "p.new_arrival_position, p.id" : "p.created_at DESC, p.id DESC"} LIMIT ?`,
     )
     .bind(...binds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
     .all<SummaryRow>();
@@ -126,6 +129,12 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
   if (opts.sort === "price-low") cards.sort((a, b) => priceKey(a, 1) - priceKey(b, 1));
   if (opts.sort === "price-high") cards.sort((a, b) => priceKey(b, -1) - priceKey(a, -1));
   return cards;
+}
+
+/** The home page's New arrivals row: the owner's picks, else the newest products. */
+export async function newArrivals(db: D1Database, limit: number): Promise<ProductSummary[]> {
+  const picked = await listProducts(db, { newArrivals: true, limit });
+  return picked.length ? picked : listProducts(db, { limit });
 }
 
 /** Products with no price yet go last whichever way the list is sorted. */
