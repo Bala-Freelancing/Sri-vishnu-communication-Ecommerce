@@ -316,19 +316,26 @@ describe("banner API", () => {
   });
 });
 
-describe("store home page", () => {
-  // Module 10: the store has one static opening picture; banners and launches stay in the
-  // database and API (backward-compatible), but the home page never shows them.
-  it("does not show banners or launches, even live ones", async () => {
+describe("store home page promo", () => {
+  // Module 11: the slot under the collections shows the first live launch (with Pre-book),
+  // otherwise the first live banner, otherwise nothing.
+  it("shows the first live launch with a Pre-book link, else the first banner, else nothing", async () => {
     await clearBanners();
-    await createOk({ headline: "Live banner text" });
-    await createOk({ kind: "launch", headline: "Live launch text", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
-    const html = await home();
-    expect(html).not.toContain("Live banner text");
-    expect(html).not.toContain("Live launch text");
-    expect(html).not.toContain("Book now");
+    expect(await home()).not.toContain("split-text");
+    await createOk({ headline: "Diwali offers on TVs", subtext: "Up to 20% off this week" });
+    let html = await home();
+    expect(html).toContain("Diwali offers on TVs");
+    expect(html).toContain("Up to 20% off this week");
+    expect(html).not.toContain("Pre-book now");
+    await createOk({ kind: "launch", headline: "Galaxy S26 <launch>", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
+    html = await home();
+    expect(html).toContain("Galaxy S26 &lt;launch&gt;");
+    expect(html).not.toContain("Diwali offers on TVs");
+    expect(html).toContain(`href="/pre-book?item=${encodeURIComponent("Galaxy S26 <launch>").replace(/&/g, "&amp;")}"`);
+    expect(html).toContain("Pre-book now");
     expect(html).not.toContain("/static/banner.js");
     expect(html).toContain('class="hero"');
+    await clearBanners();
   });
 });
 

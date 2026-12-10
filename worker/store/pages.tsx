@@ -1,9 +1,12 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
-import type { Brand, Category, ProductSummary } from "../../shared/catalogue";
+import { brandSlug, collectionHref, COLLECTIONS, type Brand, type Category, type Collection, type ProductSummary, type SpotlightProduct } from "../../shared/catalogue";
+import { formatIst } from "../../shared/ist";
+import { formatRupees } from "../../shared/money";
 import { telHref, whatsAppLink } from "../../shared/india";
-import { formatAddress, type ShopSettings } from "../../shared/settings";
-import { ChatIcon, enquiryText } from "./Layout";
+import { formatAddress, splitBrands, type ShopSettings } from "../../shared/settings";
+import type { StoreBanner } from "../services/banners";
+import { ChatIcon, enquiryText, STORE_ASSET_VERSION } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
 import { mapsLink } from "./site";
 
@@ -56,14 +59,12 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-/** Stock photos for the category tiles (public/static/photos, see CREDITS.md). Others show a product picture. */
-const COLLECTION_PHOTOS: Record<string, { src: string; w: number; h: number }> = {
+/** Stock photos for the collection tiles (public/static/photos, see CREDITS.md). */
+const COLLECTION_PHOTOS: Record<Collection["slug"], { src: string; w: number; h: number }> = {
   mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 1050 },
   "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 934 },
-  refrigerators: { src: "/static/photos/col-fridges.jpg", w: 1200, h: 800 },
-  "washing-machines": { src: "/static/photos/col-washing.jpg", w: 1200, h: 800 },
-  "air-conditioners": { src: "/static/photos/col-ac.jpg", w: 1200, h: 800 },
-  "audio-wearables": { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
+  "home-appliances": { src: "/static/photos/col-washing.jpg", w: 1200, h: 800 },
+  gadgets: { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
 };
 
 /** Big picture card with the headline on it, like the Sabina template's opening. No banners, no slides. */
@@ -88,31 +89,58 @@ const Hero: FC<{ shop: ShopSettings }> = ({ shop }) => (
   </section>
 );
 
+/** One name in the brand strip: a link when the brand has products in the store. */
+export interface StripBrand {
+  name: string;
+  slug: string | null;
+}
+
+/** The brand list for the strip: the owner's list from Shop details, then any other brand that has products. */
+export function stripBrands(showroom: string[], withProducts: Brand[]): StripBrand[] {
+  const linked = new Map(withProducts.map((b) => [b.slug, b]));
+  const seen = new Set<string>();
+  const out: StripBrand[] = [];
+  for (const name of [...showroom, ...withProducts.map((b) => b.name)]) {
+    const slug = brandSlug(name);
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    out.push({ name, slug: linked.has(slug) ? slug : null });
+  }
+  return out;
+}
+
 /** Brand names drifting slowly across the page (CSS only; stops for reduced motion and on hover). */
-const BrandStrip: FC<{ brands: Brand[] }> = ({ brands }) => {
+const BrandStrip: FC<{ brands: StripBrand[] }> = ({ brands }) => {
   if (brands.length === 0) return null;
   // Repeat short lists so one copy is wider than the screen; the second copy makes the loop seamless.
-  const base = brands.length < 6 ? Array.from({ length: Math.ceil(6 / brands.length) }, () => brands).flat() : brands;
+  const base = brands.length < 8 ? Array.from({ length: Math.ceil(8 / brands.length) }, () => brands).flat() : brands;
   const row = (copy: boolean) => (
     <ul class="brand-row" aria-hidden={copy ? "true" : undefined}>
-      {base.map((b, i) => (
-        <li>
-          <a href={`/brands/${b.slug}`} tabindex={copy || i >= brands.length ? -1 : undefined} aria-hidden={!copy && i >= brands.length ? "true" : undefined}>
-            {b.name}
-          </a>
-        </li>
-      ))}
+      {base.map((b, i) => {
+        const hidden = copy || i >= brands.length;
+        return (
+          <li aria-hidden={!copy && i >= brands.length ? "true" : undefined}>
+            {b.slug ? (
+              <a href={`/brands/${b.slug}`} tabindex={hidden ? -1 : undefined}>
+                {b.name}
+              </a>
+            ) : (
+              <span>{b.name}</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
   return (
     <section class="brands-band" aria-labelledby="brands-title">
       <div class="wrap">
-        <h2 id="brands-title" class="section-title center">
+        <h2 id="brands-title" class="section-title display center">
           Brands in our showroom
         </h2>
-        <p class="section-sub center">One shop for every brand you are comparing.</p>
+        <p class="section-sub center">Every brand you are comparing, under one roof.</p>
       </div>
-      <div class={base.length > 12 ? "brand-strip brand-strip-long" : "brand-strip"}>
+      <div class={base.length > 14 ? "brand-strip brand-strip-long" : "brand-strip"}>
         <div class="brand-track">
           {row(false)}
           {row(true)}
@@ -122,110 +150,196 @@ const BrandStrip: FC<{ brands: Brand[] }> = ({ brands }) => {
   );
 };
 
-/** Bento of category tiles with photos: the first is the tall one. */
-const Collections: FC<{ categories: Category[]; counts: Map<string, number>; products: ProductSummary[] }> = ({ categories, counts, products }) => {
-  const withPhoto = categories.filter((c) => COLLECTION_PHOTOS[c.slug]);
-  const others = categories.filter((c) => !COLLECTION_PHOTOS[c.slug]);
-  return (
-    <section class="section">
-      <div class="wrap">
-        <h2 class="section-title center">Our collections</h2>
-        <p class="section-sub center">Mobiles, TVs and home appliances, side by side in one showroom.</p>
-        <ul class="bento">
-          {withPhoto.map((c) => {
-            const photo = COLLECTION_PHOTOS[c.slug]!;
-            const n = counts.get(c.slug) ?? 0;
-            return (
-              <li>
-                <a href={`/category/${c.slug}`}>
-                  <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" decoding="async" />
-                  <span class="bento-text">
-                    <span class="bento-name">{c.name}</span>
-                    <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        {others.length > 0 && (
-          <p class="also">
-            Also in the shop:{" "}
-            {others.map((c, i) => (
-              <>
-                {i > 0 && " · "}
-                <a href={`/category/${c.slug}`}>{c.name}</a>
-              </>
-            ))}
-          </p>
-        )}
-        {withPhoto.length === 0 && products.length === 0 && <p class="also">Products are being added. Message us for anything you need.</p>}
-      </div>
-    </section>
-  );
-};
-
-const Icon: FC<{ d: string }> = ({ d }) => (
-  <svg class="feature-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-
-/** Four plain promises, each one the shop can keep. */
-const Features: FC<{ shop: ShopSettings }> = ({ shop }) => (
+/** Four tiles: Mobiles tall on the left, the rest beside it. */
+const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
   <section class="section">
     <div class="wrap">
-      <ul class="features">
-        <li>
-          <Icon d="M4 7h16M4 12h16M4 17h10" />
-          <h3>Many brands, one shop</h3>
-          <p>Compare phones, TVs and appliances from different brands in one visit.</p>
-        </li>
-        <li>
-          <Icon d="M12 3v18M8 7h6a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7" />
-          <h3>Prices include GST</h3>
-          <p>The price on the page is the price you pay at the counter.</p>
-        </li>
-        <li>
-          <Icon d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z" />
-          <h3>Order on WhatsApp</h3>
-          <p>Fill your cart, send the order, and the shop confirms it with you.</p>
-        </li>
-        <li>
-          <Icon d="M3 10.5 12 4l9 6.5V20H3zM9 20v-6h6v6" />
-          <h3>Pick up or delivery</h3>
-          <p>Collect from the showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery near you.</p>
-        </li>
+      <h2 class="section-title display center">Explore the showroom</h2>
+      <p class="section-sub center">Phones, TVs, home appliances and gadgets, side by side.</p>
+      <ul class="bento">
+        {COLLECTIONS.map((col) => {
+          const photo = COLLECTION_PHOTOS[col.slug];
+          const n = col.categories.reduce((sum, slug) => sum + (counts.get(slug) ?? 0), 0);
+          return (
+            <li>
+              <a href={collectionHref(col)}>
+                <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" decoding="async" />
+                <span class="bento-text">
+                  <span class="bento-name">{col.name}</span>
+                  <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </div>
   </section>
 );
 
-const PreBookCard: FC = () => (
-  <section class="section">
-    <div class="wrap">
-      <div class="split">
-        <div class="split-text">
-          <h2 class="section-title">Pre-book an upcoming launch</h2>
-          <p class="section-sub">Tell us the phone or appliance you are waiting for. We call you when it arrives and keep one aside for you.</p>
-          <p class="actions">
-            <a class="btn btn-dark" href="/pre-book">
-              Pre-book now
-            </a>
-          </p>
-        </div>
-        <img class="split-pic" src="/static/photos/about-store.jpg" alt="" width={1400} height={2100} loading="lazy" decoding="async" />
-      </div>
-    </div>
-  </section>
+const Check: FC = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
 );
 
-export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; products: ProductSummary[]; brands: Brand[] }> = ({ shop, categories, counts, products, brands }) => {
+/**
+ * The home page spotlight: a few products the owner chose, each for a time window.
+ * Without JavaScript it is a row you swipe or scroll; spotlight.js adds auto-play, arrows and tabs.
+ */
+const Spotlight: FC<{ shop: ShopSettings; items: SpotlightProduct[] }> = ({ shop, items }) => {
+  if (items.length === 0) return null;
+  return (
+    <section class="spotlight" aria-roledescription="carousel" aria-label="In the spotlight" data-spotlight>
+      <div class="wrap">
+        <div class="spot-track" data-spot-track tabindex={0} aria-live="off">
+          {items.map((p, i) => {
+            const off = p.mrpPaise > p.pricePaise ? Math.floor(((p.mrpPaise - p.pricePaise) * 100) / p.mrpPaise) : 0;
+            const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm interested in ${p.name} (${formatRupees(p.pricePaise)}). Is it available?`);
+            return (
+              <article class="spot-slide" id={`spot-${i + 1}`} aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}: ${p.name}`}>
+                <div class="spot-text">
+                  <p class="spot-eyebrow">{p.brand ? `${p.brand} · In the spotlight` : "In the spotlight"}</p>
+                  <h2>
+                    <a href={`/products/${p.slug}`}>{p.name}</a>
+                  </h2>
+                  {p.tagline && <p class="spot-tagline">{p.tagline}</p>}
+                  <p class="spot-price">
+                    <strong>{formatRupees(p.pricePaise)}</strong>
+                    {off > 0 && (
+                      <>
+                        <s>MRP {formatRupees(p.mrpPaise)}</s>
+                        <span class="spot-save">You save {formatRupees(p.mrpPaise - p.pricePaise)}</span>
+                      </>
+                    )}
+                  </p>
+                  {p.highlights.length > 0 && (
+                    <ul class="spot-points">
+                      {p.highlights.map((h) => (
+                        <li>
+                          <Check />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p class="spot-actions">
+                    {p.stock > 0 ? (
+                      <>
+                        <button class="btn btn-light js-only" type="button" data-add-to-cart data-variant={String(p.variantId)} data-colour="" data-max={String(Math.min(p.stock, 10))} hidden>
+                          Add to cart
+                        </button>
+                        <a class="btn btn-ghost" href={`/products/${p.slug}`}>
+                          View details
+                        </a>
+                      </>
+                    ) : (
+                      <a class="btn btn-light" href={`/products/${p.slug}`}>
+                        View details
+                      </a>
+                    )}
+                    {ask && (
+                      <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
+                        <ChatIcon />
+                        WhatsApp
+                      </a>
+                    )}
+                  </p>
+                  <p class="spot-note">
+                    {p.stock > 0 ? "In stock" : "Out of stock, ask us when it's back"} · Price includes GST{shop.city ? ` · Pickup in ${shop.city}` : ""}
+                  </p>
+                </div>
+                <a class="spot-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
+                  {p.imageSrc && <img src={p.imageSrc} alt="" width={900} height={900} loading={i === 0 ? "eager" : "lazy"} decoding="async" />}
+                  {off > 0 && <span class="spot-badge">{off}% off</span>}
+                </a>
+              </article>
+            );
+          })}
+        </div>
+        {items.length > 1 && (
+          <div class="spot-nav">
+            <nav class="spot-tabs" aria-label="Spotlight products">
+              {items.map((p, i) => (
+                <a href={`#spot-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
+                  {p.name}
+                </a>
+              ))}
+            </nav>
+            <p class="spot-count" data-spot-count>
+              1 / {items.length}
+            </p>
+            <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous product" hidden>
+              ‹
+            </button>
+            <button class="spot-arrow js-only" type="button" data-spot-next aria-label="Next product" hidden>
+              ›
+            </button>
+          </div>
+        )}
+        <p class="cart-added spot-added" data-cart-added role="status" hidden>
+          Added to your cart. <a href="/cart">View cart</a>
+        </p>
+      </div>
+      <script src={`/static/spotlight.js?v=${STORE_ASSET_VERSION}`} defer />
+    </section>
+  );
+};
+
+/**
+ * The promo slot under the collections, controlled from admin → Home promo: a new launch to
+ * pre-book, else the owner's ad photo, else nothing.
+ */
+const Promo: FC<{ promo: StoreBanner | null }> = ({ promo }) => {
+  if (!promo) return null;
+  const launch = promo.kind === "launch";
+  const cta = launch
+    ? { href: `/pre-book?item=${encodeURIComponent(promo.productName ?? promo.headline)}`, label: "Pre-book now" }
+    : promo.productSlug
+      ? { href: `/products/${promo.productSlug}`, label: "View product" }
+      : null;
+  return (
+    <section class="section">
+      <div class="wrap">
+        <div class={promo.imageKey ? "split" : "split split-text-only"}>
+          <div class="split-text">
+            {launch && (
+              <p class="spot-eyebrow dark">
+                New launch{promo.launchAt ? ` · ${formatIst(promo.launchAt)}` : ""}
+              </p>
+            )}
+            <h2 class="section-title display">{promo.headline}</h2>
+            {promo.subtext && <p class="section-sub">{promo.subtext}</p>}
+            {cta && (
+              <p class="actions">
+                <a class="btn btn-dark" href={cta.href}>
+                  {cta.label}
+                </a>
+              </p>
+            )}
+          </div>
+          {promo.imageKey && <img class="split-pic" src={`/media/${promo.imageKey}`} alt={promo.imageAlt} width={1200} height={900} loading="lazy" decoding="async" />}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export const HomePage: FC<{
+  shop: ShopSettings;
+  counts: Map<string, number>;
+  products: ProductSummary[];
+  brands: Brand[];
+  spotlight: SpotlightProduct[];
+  promo: StoreBanner | null;
+}> = ({ shop, counts, products, brands, spotlight, promo }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
   return (
     <>
       <Hero shop={shop} />
+
+      <Spotlight shop={shop} items={spotlight} />
 
       {products.length > 0 && (
         <section class="section">
@@ -241,13 +355,11 @@ export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: 
         </section>
       )}
 
-      <BrandStrip brands={brands} />
+      <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />
 
-      {categories.length > 0 && <Collections categories={categories} counts={counts} products={products} />}
+      <Collections counts={counts} />
 
-      <Features shop={shop} />
-
-      <PreBookCard />
+      <Promo promo={promo} />
 
       <section class="section">
         <div class="wrap">

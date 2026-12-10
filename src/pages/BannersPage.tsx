@@ -134,8 +134,8 @@ export function BannersPage() {
   return (
     <div>
       <PageHeader
-        title="Banners"
-        subtitle="What shows at the top of the home page. Up to five launches and banners are shown in all."
+        title="Home promo"
+        subtitle="The space under “Explore the showroom” on the home page. It shows the first switched-on launch (with a Pre-book button), otherwise the first switched-on banner (your ad photo), otherwise nothing. Use Show from / Hide after to run it for a set time."
         actions={
           <>
             <HeaderLink to="/banners/new">Add banner</HeaderLink>

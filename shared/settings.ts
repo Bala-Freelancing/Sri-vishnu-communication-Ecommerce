@@ -49,6 +49,8 @@ export const shopSettingsInputSchema = z.object({
   longitude: coordinate(-180, 180),
   instagramUrl: httpsUrl,
   facebookUrl: httpsUrl,
+  /** Brands in the home page strip, separated by commas. */
+  showroomBrands: text(600).refine((v) => splitBrands(v).every((b) => b.length <= 40), "Keep each brand under 40 characters"),
   /** The `updatedAt` the form was loaded with; a mismatch means someone else saved first. */
   updatedAt: z.number().int().nonnegative(),
 });
@@ -72,7 +74,16 @@ export interface ShopSettings {
   longitude: number | null;
   instagramUrl: string;
   facebookUrl: string;
+  showroomBrands: string;
   updatedAt: number;
+}
+
+/** "Samsung, LG,  Sony," -> ["Samsung", "LG", "Sony"]: commas or new lines, blanks dropped. */
+export function splitBrands(text: string): string[] {
+  return text
+    .split(/[,\n]/)
+    .map((b) => b.trim())
+    .filter(Boolean);
 }
 
 /** One-line address for display, skipping empty parts. */

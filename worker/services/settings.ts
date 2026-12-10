@@ -17,6 +17,7 @@ interface SettingsRow {
   longitude: number | null;
   instagram_url: string;
   facebook_url: string;
+  showroom_brands: string;
   updated_at: number;
 }
 
@@ -41,6 +42,7 @@ export async function getShopSettings(db: D1Database): Promise<ShopSettings> {
     longitude: row.longitude,
     instagramUrl: row.instagram_url,
     facebookUrl: row.facebook_url,
+    showroomBrands: row.showroom_brands,
     updatedAt: row.updated_at,
   };
 }

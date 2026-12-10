@@ -44,6 +44,10 @@ export interface AdminProduct {
   variants: AdminVariant[];
   colours: AdminColour[];
   images: AdminImage[];
+  /** Shown in the home page spotlight from this time (ms UTC); null = not in the spotlight. */
+  spotlightFrom: number | null;
+  /** …until this time; null = until switched off. */
+  spotlightUntil: number | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -83,6 +87,8 @@ export const colourInputSchema = z.object({
 
 const duplicates = (values: string[]) => new Set(values.map((v) => v.toLowerCase())).size !== values.length;
 
+const when = z.number().int().min(1_577_836_800_000, "Choose a valid date").max(4_102_444_800_000, "Choose a valid date").nullable();
+
 export const productInputSchema = z.object({
   name: z.string().trim().min(1, "Enter the product name").max(120, "Keep this under 120 characters"),
   categoryId: z.number().int().positive("Choose a category"),
@@ -118,7 +124,17 @@ export const productInputSchema = z.object({
     .max(LIMITS.images, `At most ${LIMITS.images} photos`)
     .refine((v) => !duplicates(v.map((x) => x.key)), "The same photo is added twice")
     .optional(),
+  /** Home page spotlight window. Left out by older admin pages: then it stays as it is. */
+  spotlightFrom: when.optional(),
+  spotlightUntil: when.optional(),
 });
+/** The spotlight end must come after its start, and needs a start. */
+export function spotlightProblem(v: { spotlightFrom?: number | null | undefined; spotlightUntil?: number | null | undefined }): string | null {
+  if (v.spotlightUntil === null || v.spotlightUntil === undefined) return null;
+  if (v.spotlightFrom === null || v.spotlightFrom === undefined) return "Choose when the spotlight starts";
+  return v.spotlightUntil > v.spotlightFrom ? null : "The end must be after the start";
+}
+
 export type ProductInput = z.infer<typeof productInputSchema>;
 
 export const createProductSchema = z.intersection(

@@ -136,3 +136,35 @@ export function slugify(name: string): string {
     .replace(/-+$/g, "");
   return s || "product";
 }
+
+/**
+ * Home page collections. A collection with one category links to that category's page;
+ * one with several gets its own page at /collections/<slug>.
+ */
+export const COLLECTIONS = [
+  { slug: "mobiles", name: "Mobiles", categories: ["mobiles"] },
+  { slug: "smart-tvs", name: "Smart TVs", categories: ["smart-tvs"] },
+  { slug: "home-appliances", name: "Home Appliances", categories: ["refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"] },
+  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets", "audio-wearables"] },
+] as const;
+export type Collection = (typeof COLLECTIONS)[number];
+export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
+
+/** A product in the home page spotlight, priced from its best version. */
+export interface SpotlightProduct {
+  id: number;
+  slug: string;
+  name: string;
+  brand: string;
+  tagline: string;
+  highlights: string[];
+  variantId: number;
+  pricePaise: number;
+  mrpPaise: number;
+  stock: number;
+  imageSrc: string;
+  imageAlt: string;
+}
+
+/** Most products the spotlight shows at once. */
+export const SPOTLIGHT_MAX = 6;
