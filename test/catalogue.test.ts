@@ -328,11 +328,12 @@ describe("store catalogue pages", () => {
     expect(xml).not.toContain("secret-draft");
   });
 
-  it("shows category tiles with counts and a moving strip of every published product on the home page", async () => {
+  it("shows collection tiles with counts and a moving strip of every published product on the home page", async () => {
     const html = await (await get("/")).text();
-    expect(html).toContain("Shop by category");
+    expect(html).toContain("Our collections");
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
+    expect(html).toContain('class="hdr-search"');
     expect(html).not.toContain("Secret Draft");
     // The strip: one real list for people and search engines, one hidden copy that makes the loop endless.
     const strip = html.match(/<section class="marquee [^"]*"[\s\S]*?<\/section>/)![0];

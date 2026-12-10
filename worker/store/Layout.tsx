@@ -6,7 +6,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "6";
+export const STORE_ASSET_VERSION = "7";
 
 export type NavKey = "home" | "products" | "contact";
 
@@ -24,9 +24,9 @@ export interface PageMeta {
   jsonLd?: Record<string, unknown>[];
 }
 
+// The shop name (top centre) is the link home.
 const NAV: { key: NavKey; label: string; href: string }[] = [
-  { key: "home", label: "Home", href: "/" },
-  { key: "products", label: "Products", href: "/products" },
+  { key: "products", label: "Shop", href: "/products" },
   { key: "contact", label: "Contact", href: "/contact" },
 ];
 
@@ -84,8 +84,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
         <body>
           <a class="skip" href="#main">Skip to content</a>
           <header class="hdr">
-            <div class="wrap hdr-in">
-              <a class="brand" href="/">{shop.shopName}</a>
+            <div class="hdr-in">
               <nav aria-label="Main" class="nav">
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n.key === active ? "page" : undefined}>
@@ -93,29 +92,45 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
                   </a>
                 ))}
               </nav>
+              <a class="brand" href="/" aria-current={active === "home" ? "page" : undefined}>
+                {shop.shopName}
+              </a>
+              <form class="hdr-search" action="/products" method="get" role="search">
+                <input type="search" name="q" placeholder="Search products" aria-label="Search products" maxlength={60} autocomplete="off" />
+              </form>
             </div>
           </header>
 
           <main id="main">{children}</main>
 
           <footer class="ftr">
-            <div class="wrap ftr-in">
-              <div>
+            <div class="ftr-in">
+              <div class="ftr-brand">
                 <p class="ftr-name">{shop.shopName}</p>
+                {shop.tagline && <p>{shop.tagline}</p>}
+              </div>
+              <nav aria-label="Footer" class="ftr-col">
+                <h2>Shop</h2>
+                <a href="/products">All products</a>
+                <a href="/contact">Contact &amp; directions</a>
+              </nav>
+              <div class="ftr-col">
+                <h2>Visit</h2>
                 {address && <p>{address}</p>}
                 {shop.openingHours && <p>Open {shop.openingHours}</p>}
               </div>
-              <nav aria-label="Footer" class="ftr-links">
-                <a href="/contact">Contact &amp; directions</a>
-                {tel && <a href={tel}>Call {shop.phone}</a>}
+              <div class="ftr-col">
+                <h2>Talk to us</h2>
+                {tel && <a href={tel}>{shop.phone}</a>}
                 {whatsapp && (
                   <a href={whatsapp} rel="noopener" target="_blank">
                     WhatsApp
                   </a>
                 )}
-              </nav>
+                {shop.email && <a href={`mailto:${shop.email}`}>{shop.email}</a>}
+              </div>
             </div>
-            <div class="wrap ftr-base">
+            <div class="ftr-base">
               © {year} {shop.shopName}
             </div>
           </footer>
