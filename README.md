@@ -43,14 +43,15 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Starter catalogue
 
-`seed/catalogue/` holds about 30 popular phones and appliances (names, specifications and free-licence
-studio photos). Load them once into the live shop from GitHub: **Actions → Starter catalogue → Run
-workflow** and type `add drafts`. Run it after a Deploy with picture storage (R2) switched on.
+`seed/catalogue/` holds 46 popular phones and appliances, about 2 or more per category (names,
+specifications, free-licence photos and one version each with MRP and price). Load them into the live
+shop from GitHub: **Actions → Starter catalogue → Run workflow** and type `add products`. Run it after a
+Deploy with picture storage (R2) switched on.
 
-Every product goes in as a **draft with no price**, so nothing shows in the store until you open it in
-**/admin → Products**, add versions (MRP, price, stock), check the details and set it to Published.
-Running it again adds nothing twice and never changes products you already have. Locally:
-`node scripts/seed-catalogue.mjs --local`.
+Every product goes live with **typical online prices researched in December 2026 and stock 5**; check
+them in **/admin → Products** and **/admin → Stock**. Running it again adds nothing twice and never
+changes products you have edited, priced or published; starter drafts from an earlier run that you have
+not touched get their price and go live. Locally: `node scripts/seed-catalogue.mjs --local`.
 
 ## Run it on your computer
 

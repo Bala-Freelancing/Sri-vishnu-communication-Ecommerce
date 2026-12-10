@@ -1,15 +1,16 @@
 name: Starter catalogue
 
-# One-off: adds the starter catalogue (about 30 phones and appliances with photos) to the
-# live shop as DRAFTS. Nothing appears in the store until the owner adds prices and stock
-# in /admin and publishes each product. Safe to run again: existing products are skipped.
+# Adds the starter catalogue (46 phones and appliances with photos, prices and stock 5) to the
+# live shop and publishes them. Safe to run again: nothing is added twice, and products the
+# owner has edited, priced or published are never changed. Starter drafts from an earlier run
+# that the owner has not touched get their price and go live.
 # Run it from GitHub: Actions → Starter catalogue → Run workflow, after the Deploy that
 # switches picture storage on.
 on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type "add drafts" to add the starter catalogue to the live shop'
+        description: 'Type "add products" to add and publish the starter catalogue in the live shop'
         required: true
 
 permissions:
@@ -30,9 +31,9 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Check confirmation
-        if: inputs.confirm != 'add drafts'
+        if: inputs.confirm != 'add products'
         run: |
-          echo "::error::Type exactly: add drafts"
+          echo "::error::Type exactly: add products"
           exit 1
 
       - uses: actions/checkout@v4
@@ -53,13 +54,13 @@ jobs:
             exit 1
           fi
 
-      - name: Add draft products and photos
+      - name: Add products, photos and prices
         run: node scripts/seed-catalogue.mjs --remote
 
       - name: Summary
         run: |
           {
-            echo "### Starter catalogue added as drafts"
+            echo "### Starter catalogue added and published"
             echo ""
-            echo "Open **/admin → Products**. For each product: add versions with MRP, price and stock, check the details, then set it to Published."
+            echo "Prices are typical online prices and stock is 5 for each product. Check them in **/admin → Products** and **/admin → Stock**."
           } >> "$GITHUB_STEP_SUMMARY"
