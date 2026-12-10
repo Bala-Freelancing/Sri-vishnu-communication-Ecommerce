@@ -242,7 +242,7 @@ describe("store catalogue pages", () => {
     expect(html).toContain('property="og:image" content="http://localhost/media/a.jpg"');
     expect(html).toContain("8 GB + 256 GB");
     expect(html).toContain("out of stock");
-    expect(html).toContain("In stock");
+    expect(html).toContain("5 in stock");
     expect(html).toContain("Midnight Black");
     expect(html).toContain("Display");
     expect(html).toContain("6.67 inch AMOLED");
@@ -315,9 +315,10 @@ describe("store catalogue pages", () => {
     expect(html).not.toContain("<b>8</b>");
     expect(html).not.toContain("<i>Red</i>");
     for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]!);
-    // The swatch is an SVG fill, not an inline style: the CSP forbids inline styles.
+    // No inline styles anywhere: the CSP forbids them.
     expect(html).not.toContain("style=");
-    expect(html).toContain('fill="#ff0000"');
+    // Colours are text pills now; the swatch value never reaches the page as markup.
+    expect(html).not.toContain("#ff0000\"><");
   });
 
   it("lists products, categories and last-change dates in the sitemap, without drafts", async () => {
@@ -336,8 +337,8 @@ describe("store catalogue pages", () => {
     expect(html).toContain("Our collections");
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
-    expect(html).toContain('class="hdr-search"');
-    expect(html).toContain('action="/search"');
+    expect(html).toContain('href="/search"');
+    expect(html).toContain('href="/cart"');
     expect(html).not.toContain("Secret Draft");
     expect(html).not.toContain('class="marquee');
     // The strip: one real list for people and search engines, one hidden copy that makes the loop endless.

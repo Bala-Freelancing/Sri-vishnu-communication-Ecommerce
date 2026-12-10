@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { bannerOrderSchema, createBannerSchema, updateBannerSchema, type Banner, type BannerKind } from "../../shared/banners";
+import { releaseUnused } from "../lib/media";
 import { AppError } from "../lib/errors";
 import { conflict, diff, notFound } from "../lib/db";
 import { audit, auditIfChanged, idParam, nextStamp, type Ctx } from "../lib/route";
@@ -36,17 +37,8 @@ async function checkReferences(c: Ctx, productId: number | null, imageKey: strin
   }
 }
 
-/** Removes a picture or video nothing uses any more. Best effort: a leftover file costs nothing but space. */
-async function releaseFile(c: Ctx, key: string) {
-  const bucket = c.env.MEDIA as R2Bucket | undefined;
-  if (key === "" || !bucket) return;
-  try {
-    const inUse = await c.env.DB.prepare("SELECT 1 AS ok FROM banners WHERE image_key = ?1 OR video_key = ?1 LIMIT 1").bind(key).first();
-    if (!inUse) await bucket.delete(key);
-  } catch (err) {
-    console.error(JSON.stringify({ level: "warn", message: "could not delete file", error: String(err) }));
-  }
-}
+/** Removes a picture or video nothing uses any more (banners or product photos). */
+const releaseFile = (c: Ctx, key: string) => releaseUnused(c, [key]);
 
 bannerRoutes.get("/", async (c) => {
   const kind = c.req.query("kind");

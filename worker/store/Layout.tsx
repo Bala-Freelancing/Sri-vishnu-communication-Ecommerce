@@ -7,7 +7,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "8";
+export const STORE_ASSET_VERSION = "9";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -101,12 +101,20 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
                 {shop.shopName}
               </a>
               <div class="hdr-tools">
-                <form class="hdr-search" action="/search" method="get" role="search">
-                  <input type="search" name="q" placeholder="Search" aria-label="Search products" maxlength={60} autocomplete="off" />
-                </form>
+                <a class="hdr-icon hdr-search" href="/search" aria-label="Search products">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </a>
                 {/* The count is filled in by cart.js from this browser's saved cart. */}
-                <a class="hdr-cart" href="/cart" aria-current={active === "cart" ? "page" : undefined}>
-                  Cart<span class="cart-count" data-cart-count hidden></span>
+                <a class="hdr-icon hdr-cart" href="/cart" aria-label="Cart" aria-current={active === "cart" ? "page" : undefined}>
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 4h2l2.2 11h11.3L21 7H6.3" />
+                    <circle cx="9" cy="19.5" r="1.3" />
+                    <circle cx="17" cy="19.5" r="1.3" />
+                  </svg>
+                  <span class="cart-count" data-cart-count hidden></span>
                 </a>
               </div>
             </div>

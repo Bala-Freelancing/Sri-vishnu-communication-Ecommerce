@@ -1,0 +1,169 @@
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { MEDIA_KEY } from "../shared/banners";
+import type { AdminProduct } from "../shared/products";
+import { app } from "../worker/app";
+import { call, createTestContext, createUser, errorCode, login, ORIGIN, type TestContext } from "./helpers";
+
+let ctx: TestContext;
+let cookie: string;
+
+beforeAll(async () => {
+  ctx = await createTestContext();
+  cookie = await login(ctx.env, await createUser(ctx.env));
+});
+afterAll(async () => {
+  await ctx.dispose();
+});
+
+const JPEG = (n: number) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...Array.from({ length: 64 }, (_, i) => (i * n) % 251)]);
+let up = 0;
+async function uploadKey(): Promise<string> {
+  const res = await app.request(`${ORIGIN}/api/media`, { method: "POST", headers: { Origin: ORIGIN, Cookie: cookie, "Content-Type": "image/jpeg" }, body: JPEG(++up) }, ctx.env);
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { key: string }).key;
+}
+
+let n = 0;
+const base = (extra: Record<string, unknown> = {}) => ({
+  name: `Photo Phone ${++n}`,
+  categoryId: 1,
+  brand: "Samsung",
+  tagline: "",
+  description: "",
+  highlights: [],
+  specs: [],
+  status: "published",
+  colours: [],
+  variants: [{ id: null, label: "Standard", mrpPaise: 1000000, pricePaise: 900000, stock: 3 }],
+  ...extra,
+});
+async function create(extra: Record<string, unknown> = {}, env = ctx.env) {
+  const k = ++n;
+  return call(env, "/api/products", { cookie, body: { ...base(extra), uid: `photo-uid-${k}-xxxxxxxx`, slug: `photo-phone-${k}` } });
+}
+const edit = (p: AdminProduct, extra: Record<string, unknown>) =>
+  call(ctx.env, `/api/products/${p.id}`, { method: "PUT", cookie, body: { ...base({ name: p.name }), updatedAt: p.updatedAt, ...extra } });
+
+describe("product photos", () => {
+  it("saves photos in order with their descriptions and shows them in the store", async () => {
+    const [a, b] = [await uploadKey(), await uploadKey()];
+    const res = await create({ images: [{ key: a, alt: "Front" }, { key: b, alt: "Back" }] });
+    expect(res.status).toBe(201);
+    const p = (await res.json()) as AdminProduct;
+    expect(p.images).toEqual([{ key: a, alt: "Front" }, { key: b, alt: "Back" }]);
+    const html = await (await app.request(`${ORIGIN}/products/${p.slug}`, {}, ctx.env)).text();
+    expect(html).toContain(`src="/media/${a}"`);
+    expect(html.indexOf(`/media/${a}`)).toBeLessThan(html.indexOf(`/media/${b}`));
+    expect(html).toContain('alt="Front"');
+    expect(html).toContain("data-thumb=");
+    const audit = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE action = 'product.created' ORDER BY id DESC LIMIT 1").first<{ details: string }>();
+    expect(JSON.parse(audit!.details).photos).toBe(2);
+  });
+
+  it("reorders and removes photos, deleting files nothing uses any more", async () => {
+    const [a, b, c] = [await uploadKey(), await uploadKey(), await uploadKey()];
+    const p = (await (await create({ images: [{ key: a, alt: "" }, { key: b, alt: "" }] })).json()) as AdminProduct;
+    const res = await edit(p, { images: [{ key: b, alt: "Now first" }, { key: c, alt: "" }] });
+    expect(res.status).toBe(200);
+    const after = (await res.json()) as AdminProduct;
+    expect(after.images.map((i) => i.key)).toEqual([b, c]);
+    expect(after.images[0]!.alt).toBe("Now first");
+    expect(await ctx.env.MEDIA.head(a)).toBeNull();
+    expect(await ctx.env.MEDIA.head(b)).not.toBeNull();
+    const audit = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE action = 'product.updated' ORDER BY id DESC LIMIT 1").first<{ details: string }>();
+    expect(JSON.parse(audit!.details).photos).toEqual({ before: [a, b], after: [b, c] });
+  });
+
+  it("keeps the photos when an older admin page sends no photo list", async () => {
+    const a = await uploadKey();
+    const p = (await (await create({ images: [{ key: a, alt: "Keep me" }] })).json()) as AdminProduct;
+    const res = await edit(p, { tagline: "Edited elsewhere" });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as AdminProduct).images).toEqual([{ key: a, alt: "Keep me" }]);
+  });
+
+  it("refuses a photo that was never uploaded, a bad name, a video, or the same photo twice", async () => {
+    const a = await uploadKey();
+    const missing = await create({ images: [{ key: "0123456789abcdef0123456789abcdef.jpg", alt: "" }] });
+    expect(missing.status).toBe(400);
+    expect(await errorCode(missing)).toBe("VALIDATION");
+    for (const key of ["../secret.jpg", "0123456789abcdef0123456789abcdef.mp4", "ABCDEF0123456789abcdef0123456789.jpg"]) {
+      expect((await create({ images: [{ key, alt: "" }] })).status).toBe(400);
+    }
+    expect((await create({ images: [{ key: a, alt: "" }, { key: a, alt: "" }] })).status).toBe(400);
+    expect((await create({ images: Array.from({ length: 9 }, () => ({ key: a, alt: "" })) })).status).toBe(400);
+  });
+
+  it("does not change photos when another tab saved first", async () => {
+    const [a, b] = [await uploadKey(), await uploadKey()];
+    const p = (await (await create({ images: [{ key: a, alt: "" }] })).json()) as AdminProduct;
+    expect((await edit(p, { images: [{ key: b, alt: "" }] })).status).toBe(200);
+    const stale = await edit(p, { images: [] });
+    expect(stale.status).toBe(409);
+    const now = (await (await call(ctx.env, `/api/products/${p.id}`, { cookie })).json()) as AdminProduct;
+    expect(now.images.map((i) => i.key)).toEqual([b]);
+  });
+
+  it("explains that storage is off instead of saving a photo it cannot check", async () => {
+    const off = { ...ctx.env, MEDIA: undefined } as unknown as typeof ctx.env;
+    const res = await create({ images: [{ key: "0123456789abcdef0123456789abcdef.jpg", alt: "" }] }, off);
+    expect(res.status).toBe(503);
+    expect(await errorCode(res)).toBe("STORAGE_OFF");
+    expect((await create({}, off)).status).toBe(201);
+  });
+});
+
+describe("starter catalogue", () => {
+  const ROOT = path.resolve(__dirname, "..");
+  const sql = () => {
+    const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "seed-catalogue.mjs"), "--sql"], { encoding: "utf8" });
+    expect(r.status).toBe(0);
+    return r.stdout;
+  };
+  /** Runs the generated SQL statement by statement, like `wrangler d1 execute --file`. */
+  async function run(text: string) {
+    const statements = text
+      .split(/;\n/)
+      .map((s) => s.replace(/^--.*$/gm, "").trim())
+      .filter(Boolean);
+    for (const st of statements) await ctx.env.DB.prepare(st).run();
+  }
+  const catalogue = JSON.parse(readFileSync(path.join(ROOT, "seed", "catalogue", "catalogue.json"), "utf8")) as { products: { slug: string; images: [string, string][] }[] };
+
+  it("has a photo file for every entry, with names the media route accepts", () => {
+    const text = sql();
+    for (const key of text.match(/\/media\/[^']+/g) ?? []) expect(MEDIA_KEY.test(key.slice(7))).toBe(true);
+    for (const p of catalogue.products) for (const [file] of p.images) expect(readFileSync(path.join(ROOT, "seed", "catalogue", "images", file)).byteLength).toBeGreaterThan(10_000);
+  });
+
+  it("adds every product as a draft with no price, once, and never touches the owner's products", async () => {
+    // The owner already has a product with one of the catalogue's web addresses.
+    await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES ('owner-own-xxxxxx','jbl-flip-6','My own JBL listing',4,'published',1,1)").run();
+    const text = sql();
+    await run(text);
+    await run(text);
+    const starter = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, SUM(status = 'draft') AS drafts FROM products WHERE uid LIKE 'starter-%'").first<{ n: number; drafts: number }>();
+    expect(starter).toEqual({ n: catalogue.products.length - 1, drafts: catalogue.products.length - 1 });
+    expect(await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.uid LIKE 'starter-%'").first<{ n: number }>()).toEqual({ n: 0 });
+    const own = await ctx.env.DB.prepare("SELECT name, status FROM products WHERE slug = 'jbl-flip-6'").first();
+    expect(own).toEqual({ name: "My own JBL listing", status: "published" });
+    const images = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM product_images i JOIN products p ON p.id = i.product_id WHERE p.uid LIKE 'starter-%'").first<{ n: number }>();
+    const expected = catalogue.products.filter((p) => p.slug !== "jbl-flip-6").reduce((sum, p) => sum + p.images.length, 0);
+    expect(images!.n).toBe(expected);
+    const audits = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE details LIKE '%starter-catalogue%'").first<{ n: number }>();
+    expect(audits!.n).toBe(catalogue.products.length - 1);
+    // Drafts are not in the store.
+    expect((await app.request(`${ORIGIN}/products/samsung-galaxy-s25-ultra`, {}, ctx.env)).status).toBe(404);
+  });
+
+  it("opens the catalogue products in the admin with their photos", async () => {
+    const row = await ctx.env.DB.prepare("SELECT id FROM products WHERE uid = 'starter-samsung-galaxy-s25-ultra'").first<{ id: number }>();
+    const p = (await (await call(ctx.env, `/api/products/${row!.id}`, { cookie })).json()) as AdminProduct;
+    expect(p.status).toBe("draft");
+    expect(p.images).toHaveLength(2);
+    expect(p.specs.length).toBeGreaterThan(0);
+  });
+});

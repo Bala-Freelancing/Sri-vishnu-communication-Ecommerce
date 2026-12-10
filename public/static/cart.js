@@ -42,6 +42,36 @@
     });
   };
 
+  // ---- Product page: photo thumbnails swap the big picture ----
+  const main = document.querySelector("[data-main-photo]");
+  document.querySelectorAll("[data-thumb]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (!main) return;
+      e.preventDefault();
+      main.src = a.dataset.thumb;
+      main.alt = a.dataset.alt || "";
+      document.querySelectorAll("[data-thumb]").forEach((x) => x.removeAttribute("aria-current"));
+      a.setAttribute("aria-current", "true");
+    });
+  });
+
+  // ---- Product page: quantity stepper ----
+  const qtyBox = document.querySelector("[data-qty]");
+  const qtyInput = document.querySelector("[data-qty-input]");
+  const qtyMax = () => Math.max(1, Math.min(MAX_QTY, Number(qtyInput?.max) || MAX_QTY));
+  const qtyValue = () => Math.max(1, Math.min(qtyMax(), Math.floor(Number(qtyInput?.value)) || 1));
+  if (qtyBox && qtyInput) {
+    qtyBox.hidden = false;
+    qtyBox.querySelectorAll("[data-qty-step]").forEach((b) => {
+      b.addEventListener("click", () => {
+        qtyInput.value = String(Math.max(1, Math.min(qtyMax(), qtyValue() + Number(b.dataset.qtyStep))));
+      });
+    });
+    qtyInput.addEventListener("change", () => {
+      qtyInput.value = String(qtyValue());
+    });
+  }
+
   // ---- Product page: "Add to cart" ----
   document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
     btn.hidden = false;
@@ -50,17 +80,18 @@
       const c = Number(btn.dataset.colour) || null;
       const max = Math.max(1, Math.min(MAX_QTY, Number(btn.dataset.max) || MAX_QTY));
       if (!Number.isInteger(v) || v <= 0) return;
+      const add = qtyInput ? qtyValue() : 1;
       const lines = read();
       const line = lines.find((l) => l.v === v && l.c === c);
       const status = document.querySelector("[data-cart-added]");
-      if (line) line.q = Math.min(line.q + 1, max);
+      if (line) line.q = Math.min(line.q + add, max);
       else if (lines.length >= MAX_LINES) {
         if (status) {
           status.textContent = `Your cart is full (${MAX_LINES} items). Order these first.`;
           status.hidden = false;
         }
         return;
-      } else lines.push({ v, c, q: 1 });
+      } else lines.push({ v, c, q: Math.min(add, max) });
       write(lines);
       if (status) status.hidden = false;
     });

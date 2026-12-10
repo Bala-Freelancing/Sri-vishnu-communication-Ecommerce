@@ -26,6 +26,17 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 - [x] Pre-booking for upcoming launches, pre-bookings admin
 - [x] About, Privacy, Terms and Delivery pages (owner to review the text before launch)
 
+## Starter catalogue
+
+`seed/catalogue/` holds about 30 popular phones and appliances (names, specifications and free-licence
+studio photos). Load them once into the live shop from GitHub: **Actions → Starter catalogue → Run
+workflow** and type `add drafts`. Run it after a Deploy with picture storage (R2) switched on.
+
+Every product goes in as a **draft with no price**, so nothing shows in the store until you open it in
+**/admin → Products**, add versions (MRP, price, stock), check the details and set it to Published.
+Running it again adds nothing twice and never changes products you already have. Locally:
+`node scripts/seed-catalogue.mjs --local`.
+
 ## Run it on your computer
 
 No Cloudflare account is needed for local development — the database runs locally.

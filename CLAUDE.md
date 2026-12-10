@@ -38,13 +38,17 @@ details. Treat every change accordingly.
 
 ## Look
 
-Clean, premium and minimal (Apple style): white, Porcelain (#F5F5F2) and Carbon (#141414) text, one
-Steel Blue accent (#52677D) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
-buttons. One font family (Inter). Large product pictures, generous white space. No gradients, glows,
-emoji icons or decorative badges. Layout follows the Sabina template: 3-column header, one static
-rounded hero photo, New arrivals grid, a slow strip of brand names, a collections bento, a features row,
-a pre-book card and a Carbon footer. No banners or sliders on the store. Motion is CSS only and stops
-under reduced motion. Stock photos live in `public/static/photos/` with their sources in `CREDITS.md`.
+Copy of the Sabina template's look (owner's request): white pages, Porcelain (#F5F5F2) bands, light grey
+(#F2F2F2) photo tiles, Carbon (#141414) text and **black** primary buttons, beige (#D8C4B0) for the selected
+version or colour, green (#1F8A43) only for "in stock", WhatsApp green (#25D366) only on WhatsApp buttons.
+Inter for text; the shop name is set in a system serif (no font download), like the Sabina wordmark.
+No gradients, glows, emoji icons or decorative badges. Layout follows Sabina: 3-column header (Shop / About /
+Contact, centred name, search and cart icons), one static rounded hero photo, New arrivals grid, a slow strip
+of brand names, a collections bento, a features row, a pre-book card and a Carbon footer; product lists have a
+grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
+quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS
+only and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+`seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)
 

@@ -293,51 +293,50 @@ export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: 
 
 export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands: Brand[] }> = ({ shop, categories, brands }) => (
   <>
-    <section class="page about">
+    <section class="story-band">
+      <img src="/static/photos/hero-store.jpg" alt="" width={2000} height={1125} decoding="async" />
       <div class="wrap">
-        <div class="about-grid">
-          <div>
-            <h1>About {shop.shopName}</h1>
-            <p class="lead">
-              A {categories.length > 4 ? "phone and home appliance" : "phone and electronics"} showroom{shop.city ? ` in ${shop.city}` : ""}
-              {shop.district && shop.district !== shop.city ? `, ${shop.district} district` : ""}. Come in to see and compare the products, or browse here and order on WhatsApp.
-            </p>
-            <h2>What we sell</h2>
-            <ul class="plain-list">
-              {categories.map((c) => (
-                <li>
-                  <a href={`/category/${c.slug}`}>{c.name}</a>
-                  {c.blurb && <span> — {c.blurb}</span>}
-                </li>
-              ))}
-            </ul>
-            {brands.length > 0 && (
-              <>
-                <h2>Brands</h2>
-                <p class="brand-links">
-                  {brands.map((b) => (
-                    <a href={`/brands/${b.slug}`}>{b.name}</a>
-                  ))}
-                </p>
-              </>
-            )}
-            <h2>How ordering works</h2>
-            <ol class="plain-list">
-              <li>Add the products you want to your cart, or tap “Order now” on a product.</li>
-              <li>Enter your name and mobile number. We save the order and open WhatsApp with the details filled in.</li>
-              <li>The shop confirms price, stock and pickup or delivery with you. You pay at the showroom or on delivery.</li>
-            </ol>
-            <p class="actions">
-              <a class="btn btn-dark" href="/products">
-                Browse products
-              </a>
-              <a class="btn btn-plain" href="/contact">
-                Contact &amp; directions
-              </a>
-            </p>
-          </div>
-          <img class="about-pic" src="/static/photos/about-store.jpg" alt="" width={1400} height={2100} loading="lazy" decoding="async" />
-        </div>
+        <h1>Our story</h1>
+        <p>
+          {shop.shopName}
+          {shop.city ? `, ${shop.city}` : ""}: phones and home appliances from the brands you trust, in one showroom.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap story-quote">
+      <p class="story-mark">{shop.shopName}</p>
+      <blockquote>“Help every customer choose the right product, at an honest price, and be there after the sale.”</blockquote>
+    </section>
+
+    <section class="wrap story-grid">
+      <img class="story-pic-tall" src="/static/photos/about-store.jpg" alt="" width={1400} height={2100} loading="lazy" decoding="async" />
+      <div class="story-text">
+        <h2>Who we are</h2>
+        <p>
+          We are a {categories.length > 4 ? "mobile and home appliance" : "mobile and electronics"} showroom{shop.city ? ` in ${shop.city}` : ""}
+          {shop.district && shop.district !== shop.city ? `, ${shop.district} district` : ""}. Come in to see and compare products side by side, or browse here and order on
+          WhatsApp.
+        </p>
+        <p>
+          We stock {categories.map((c) => c.name).join(", ")}
+          {brands.length > 0 ? ` from ${brands.slice(0, 6).map((b) => b.name).join(", ")}${brands.length > 6 ? " and more" : ""}` : ""}.
+        </p>
+        <h3>How ordering works</h3>
+        <ol class="plain-list">
+          <li>Add products to your cart, or tap “Order now” on a product.</li>
+          <li>Enter your name and mobile number. We save the order and open WhatsApp with the details filled in.</li>
+          <li>The shop confirms price, stock and pickup or delivery with you. You pay at the showroom or on delivery.</li>
+        </ol>
+        <p class="actions">
+          <a class="btn btn-dark" href="/products">
+            Browse products
+          </a>
+          <a class="btn btn-outline" href="/contact">
+            Contact &amp; directions
+          </a>
+        </p>
+        <img class="story-pic-wide" src="/static/photos/col-mobiles.jpg" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
       </div>
     </section>
   </>

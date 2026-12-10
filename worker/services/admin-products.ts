@@ -1,5 +1,5 @@
 import type { SpecRow } from "../../shared/catalogue";
-import type { AdminColour, AdminProduct, AdminVariant, ProductRow } from "../../shared/products";
+import { IMAGE_KEY, type AdminColour, type AdminImage, type AdminProduct, type AdminVariant, type ProductRow } from "../../shared/products";
 import { likePattern } from "../lib/db";
 
 interface ProductDbRow {
@@ -68,7 +68,17 @@ export const toVariant = (r: { id: number; label: string; mrp_paise: number; pri
   stock: r.stock,
 });
 
-export function assemble(row: ProductDbRow, variants: AdminVariant[], colours: AdminColour[]): AdminProduct {
+export const IMAGES_SQL = "SELECT src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id";
+
+/** Photos stored in the picture bucket ("/media/<key>"). Other addresses are not editable here. */
+export function toImages(rows: { src: string; alt: string }[]): AdminImage[] {
+  return rows.flatMap((r) => {
+    const key = r.src.startsWith("/media/") ? r.src.slice(7) : "";
+    return IMAGE_KEY.test(key) ? [{ key, alt: r.alt }] : [];
+  });
+}
+
+export function assemble(row: ProductDbRow, variants: AdminVariant[], colours: AdminColour[], images: AdminImage[] = []): AdminProduct {
   return {
     id: row.id,
     uid: row.uid,
@@ -83,6 +93,7 @@ export function assemble(row: ProductDbRow, variants: AdminVariant[], colours: A
     status: row.status,
     variants,
     colours,
+    images,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -92,11 +103,12 @@ export async function getAdminProduct(db: D1Database, by: { id: number } | { uid
   const where = "id" in by ? "id = ?1" : "uid = ?1";
   const row = await db.prepare(`SELECT * FROM products WHERE ${where}`).bind("id" in by ? by.id : by.uid).first<ProductDbRow>();
   if (!row) return null;
-  const [variants, colours] = await db.batch([db.prepare(VARIANTS_SQL).bind(row.id), db.prepare(COLOURS_SQL).bind(row.id)]);
+  const [variants, colours, images] = await db.batch([db.prepare(VARIANTS_SQL).bind(row.id), db.prepare(COLOURS_SQL).bind(row.id), db.prepare(IMAGES_SQL).bind(row.id)]);
   return assemble(
     row,
     (variants!.results as Parameters<typeof toVariant>[0][]).map(toVariant),
     colours!.results as AdminColour[],
+    toImages(images!.results as { src: string; alt: string }[]),
   );
 }
 

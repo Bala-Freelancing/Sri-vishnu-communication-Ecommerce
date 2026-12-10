@@ -4,6 +4,7 @@ import { createProductSchema, updateProductSchema, type AdminProduct, type Produ
 import { AppError } from "../lib/errors";
 import { conflict, diff, isUniqueViolation, notFound } from "../lib/db";
 import { audit, auditIfChanged, idParam, nextStamp } from "../lib/route";
+import { assertUploaded, releaseUnused } from "../lib/media";
 import { requireAuth, validate } from "../middleware";
 import { getAdminProduct, listProductRows, variantChanges } from "../services/admin-products";
 import { listCategories } from "../services/catalogue";
@@ -33,6 +34,10 @@ const insertVariants = (product: string) => `INSERT INTO product_variants (produ
 const insertColours = (product: string) => `INSERT INTO product_colours (product_id, name, swatch, position)
   SELECT ${product}, json_extract(value, '$.name'), json_extract(value, '$.swatch'), CAST(key AS INTEGER)
   FROM json_each(?2) WHERE json_extract(value, '$.id') IS NULL`;
+// Photos are stored as "/media/<key>"; ?2 is their JSON list.
+const insertImages = (product: string) => `INSERT INTO product_images (product_id, colour_id, src, alt, position)
+  SELECT ${product}, NULL, '/media/' || json_extract(value, '$.key'), json_extract(value, '$.alt'), CAST(key AS INTEGER)
+  FROM json_each(?2)`;
 const BY_ID = "?1";
 const BY_UID = "(SELECT id FROM products WHERE uid = ?1)";
 
@@ -62,6 +67,8 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
   const existing = await getAdminProduct(db, { uid: input.uid });
   if (existing) return c.json<AdminProduct>(existing, 200);
   await assertCategory(db, input.categoryId);
+  const images = input.images ?? [];
+  await assertUploaded(c, images.map((i) => i.key), "images");
 
   const now = Date.now();
   const variants = JSON.stringify(input.variants);
@@ -76,7 +83,8 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
         .bind(input.uid, input.slug, input.name, input.categoryId, input.brand, input.tagline, input.description, JSON.stringify(input.highlights), JSON.stringify(input.specs), input.status, now),
       db.prepare(insertVariants(BY_UID)).bind(input.uid, variants, now),
       db.prepare(insertColours(BY_UID)).bind(input.uid, colours),
-      audit(c, "product.created", { uid: input.uid, slug: input.slug, name: input.name, status: input.status, versions: input.variants.length, colours: input.colours.length }),
+      db.prepare(insertImages(BY_UID)).bind(input.uid, JSON.stringify(images)),
+      audit(c, "product.created", { uid: input.uid, slug: input.slug, name: input.name, status: input.status, versions: input.variants.length, colours: input.colours.length, photos: images.length }),
     ]);
   } catch (err) {
     // The same form saved twice at the same moment: the second one gets the first result.
@@ -100,6 +108,9 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   const variantIds = new Set(before.variants.map((v) => v.id));
   const colourIds = new Set(before.colours.map((x) => x.id));
   if (input.variants.some((v) => v.id !== null && !variantIds.has(v.id)) || input.colours.some((x) => x.id !== null && !colourIds.has(x.id))) throw conflict();
+  // Only photos not already on the product need checking in the bucket.
+  const beforeKeys = new Set(before.images.map((i) => i.key));
+  if (input.images) await assertUploaded(c, input.images.filter((i) => !beforeKeys.has(i.key)).map((i) => i.key), "images");
 
   const stamp = nextStamp(before.updatedAt);
   const variants = JSON.stringify(input.variants);
@@ -139,6 +150,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
         changes: diff(beforeFields, after),
         variants: variantChanges(before.variants, input.variants),
         colours: { before: colourNames(before.colours), after: colourNames(input.colours) },
+        ...(input.images && { photos: { before: before.images.map((i) => i.key), after: input.images.map((i) => i.key) } }),
       }),
       // Removed versions are kept (hidden), with a label that frees the name for a new version.
       db
@@ -168,10 +180,21 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
         )
         .bind(id, stamp, colours),
       db.prepare(`${insertColours(BY_ID)} AND ${wonAt3}`).bind(id, colours, stamp),
+      // Photos are replaced as a list (order matters), only when the form sent them.
+      ...(input.images
+        ? [
+            db.prepare(`DELETE FROM product_images WHERE product_id = ?1 AND ${won}`).bind(id, stamp),
+            db.prepare(`${insertImages(BY_ID)} WHERE ${wonAt3}`).bind(id, JSON.stringify(input.images), stamp),
+          ]
+        : []),
     ]);
   } catch (err) {
     mapUnique(err);
   }
   if (!results[0]?.meta.changes) throw conflict();
+  if (input.images) {
+    const kept = new Set(input.images.map((i) => i.key));
+    await releaseUnused(c, before.images.map((i) => i.key).filter((k) => !kept.has(k)));
+  }
   return c.json<AdminProduct>((await getAdminProduct(db, { id }))!);
 });

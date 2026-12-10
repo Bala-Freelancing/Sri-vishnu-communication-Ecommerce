@@ -93,9 +93,10 @@ describe("brands", () => {
     expect((await get("/brands/Bad_Slug")).status).toBe(404);
   });
 
-  it("shows the brand on product cards and links it from the product page", async () => {
+  it("lists brands beside the products and links the brand from the product page", async () => {
     const list = await (await get("/category/air-conditioners")).text();
-    expect(list).toContain('<p class="card-brand">LG</p>');
+    expect(list).toContain('href="/brands/lg"');
+    expect(list).toContain("LG 1.5 Ton Split AC");
     const page = await (await get(`/products/${lg.slug}`)).text();
     expect(page).toContain('href="/brands/lg"');
     expect(page).toContain("data-add-to-cart");
