@@ -83,12 +83,34 @@ describe("home page spotlight", () => {
     expect(spot).toContain("data-add-to-cart");
     expect(spot).toContain("/static/spotlight.js");
     expect(spot).not.toMatch(/\sstyle=/);
-    expect(html.indexOf('class="hero"')).toBeLessThan(html.indexOf('class="spotlight"'));
+    // The banner opens the page: no picture hero above it, the page title is kept for search engines.
+    expect(html).not.toContain('class="hero"');
+    expect(html).toMatch(/<h1 class="sr-only">/);
+    expect(html.indexOf('class="spotlight"')).toBeLessThan(html.indexOf('class="brands-band"'));
   });
 
-  it("is left out when nothing is in the spotlight", async () => {
+  it("falls back to the newest products with a photo, and to the opening picture when there are none", async () => {
     await ctx.env.DB.prepare("UPDATE products SET spotlight_from = NULL, spotlight_until = NULL").run();
-    expect(await home()).not.toContain('class="spotlight"');
+    const now = Date.now();
+    expect(await spotlightProducts(ctx.env.DB, now)).toEqual([]);
+    const html = await home();
+    expect(html).not.toContain('class="spotlight"');
+    expect(html).toContain('class="hero"');
+
+    const old = await addOk({ name: "Older with photo" });
+    const fresh = await addOk({ name: "Newest with photo" });
+    const hidden = await addOk({ name: "Draft with photo", status: "draft" });
+    await ctx.env.DB.prepare("UPDATE products SET created_at = created_at - 1000 WHERE id = ?1").bind(old.id).run();
+    for (const p of [old, fresh, hidden]) {
+      await ctx.env.DB.prepare("INSERT INTO product_images (product_id, src, alt) VALUES (?1, '/media/x.jpg', '')").bind(p.id).run();
+    }
+    expect((await spotlightProducts(ctx.env.DB, now)).map((i) => i.name)).toEqual(["Newest with photo", "Older with photo"]);
+    expect(await home()).not.toContain('class="hero"');
+
+    // A product the owner picks replaces the fallback.
+    await addOk({ name: "Owner's pick", spotlightFrom: now - HOUR });
+    expect((await spotlightProducts(ctx.env.DB, now)).map((i) => i.name)).toEqual(["Owner's pick"]);
+    await ctx.env.DB.prepare("UPDATE products SET spotlight_from = NULL, spotlight_until = NULL").run();
   });
 
   it("refuses an end before the start, or an end with no start", async () => {
@@ -125,7 +147,7 @@ describe("home page spotlight", () => {
 });
 
 describe("collections", () => {
-  it("groups appliances and gadgets on their own pages", async () => {
+  it("groups home appliances on their own page", async () => {
     await addOk({ name: "A Fridge", categoryId: 5 });
     await addOk({ name: "A Microwave", categoryId: 8 });
     await addOk({ name: "A Tablet", categoryId: 2 });
@@ -137,13 +159,11 @@ describe("collections", () => {
     expect(html).toContain("A Microwave");
     expect(html).not.toContain("A Tablet");
     expect(html).toContain('<link rel="canonical" href="http://localhost/collections/home-appliances"');
-    const gadgets = await (await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).text();
-    expect(gadgets).toContain("A Tablet");
-    expect(gadgets).not.toContain("A Fridge");
   });
 
   it("has no page for a single-category collection or an unknown one", async () => {
     expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(404);
+    expect((await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).status).toBe(404);
     expect((await app.request(`${ORIGIN}/collections/nothing`, {}, ctx.env)).status).toBe(404);
     const xml = await (await app.request(`${ORIGIN}/sitemap.xml`, {}, ctx.env)).text();
     expect(xml).toContain("/collections/home-appliances</loc>");

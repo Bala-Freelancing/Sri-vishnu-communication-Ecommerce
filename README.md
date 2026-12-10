@@ -29,10 +29,11 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 ## Home page controls (in /admin)
 
 - **Spotlight** (top of the home page): open a product, tick *Show this product in the spotlight* and pick
-  From / Until. Up to 6 published products with a price rotate, earliest start first.
-- **Home promo** (under "Explore the showroom"): switch on a *launch* to show a pre-book ad, or a *banner*
+  From / Until. Up to 6 published products with a price rotate, earliest start first. With none picked, the
+  4 newest published products that have a photo fill the banner.
+- **Home promo** (under the showroom photo): switch on a *launch* to show a pre-book ad, or a *banner*
   for your own ad photo. A live launch wins over a banner; with nothing switched on, the space is hidden.
-- **Brands in the showroom** (Shop details): the moving brand strip, separated by commas.
+- **Brands in the showroom** (Shop details): the thin moving brand strip under the banner, separated by commas.
 
 ## Starter catalogue
 

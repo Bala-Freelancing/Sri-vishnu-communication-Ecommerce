@@ -63,11 +63,12 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
 const COLLECTION_PHOTOS: Record<Collection["slug"], { src: string; w: number; h: number }> = {
   mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 1050 },
   "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 934 },
-  "home-appliances": { src: "/static/photos/col-washing.jpg", w: 1200, h: 800 },
-  gadgets: { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
+  "home-appliances": { src: "/static/photos/col-home.jpg", w: 1400, h: 933 },
+  wearables: { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
+  gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1400, h: 933 },
 };
 
-/** Big picture card with the headline on it, like the Sabina template's opening. No banners, no slides. */
+/** Opening picture card, shown only when the store has no product to put in the spotlight banner. */
 const Hero: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="wrap">
     <div class="hero">
@@ -134,12 +135,9 @@ const BrandStrip: FC<{ brands: StripBrand[] }> = ({ brands }) => {
   );
   return (
     <section class="brands-band" aria-labelledby="brands-title">
-      <div class="wrap">
-        <h2 id="brands-title" class="section-title display center">
-          Brands in our showroom
-        </h2>
-        <p class="section-sub center">Every brand you are comparing, under one roof.</p>
-      </div>
+      <h2 id="brands-title" class="sr-only">
+        Brands in our showroom
+      </h2>
       <div class={base.length > 14 ? "brand-strip brand-strip-long" : "brand-strip"}>
         <div class="brand-track">
           {row(false)}
@@ -150,12 +148,12 @@ const BrandStrip: FC<{ brands: StripBrand[] }> = ({ brands }) => {
   );
 };
 
-/** Four tiles: Mobiles tall on the left, the rest beside it. */
+/** Five tiles: Mobiles and Smart TVs wide on top, the other three below. */
 const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
   <section class="section">
     <div class="wrap">
       <h2 class="section-title display center">Explore the showroom</h2>
-      <p class="section-sub center">Phones, TVs, home appliances and gadgets, side by side.</p>
+      <p class="section-sub center">Phones, TVs, home appliances, wearables and gadgets, side by side.</p>
       <ul class="bento">
         {COLLECTIONS.map((col) => {
           const photo = COLLECTION_PHOTOS[col.slug];
@@ -250,7 +248,7 @@ const Spotlight: FC<{ shop: ShopSettings; items: SpotlightProduct[] }> = ({ shop
                   </p>
                 </div>
                 <a class="spot-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
-                  {p.imageSrc && <img src={p.imageSrc} alt="" width={900} height={900} loading={i === 0 ? "eager" : "lazy"} decoding="async" />}
+                  {p.imageSrc && <img src={p.imageSrc} alt="" width={900} height={900} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />}
                   {off > 0 && <span class="spot-badge">{off}% off</span>}
                 </a>
               </article>
@@ -337,9 +335,16 @@ export const HomePage: FC<{
   const tel = telHref(shop.phone);
   return (
     <>
-      <Hero shop={shop} />
+      {spotlight.length > 0 ? (
+        <>
+          <h1 class="sr-only">{shop.tagline || `${shop.shopName}: phones and home appliances${shop.city ? ` in ${shop.city}` : ""}`}</h1>
+          <Spotlight shop={shop} items={spotlight} />
+        </>
+      ) : (
+        <Hero shop={shop} />
+      )}
 
-      <Spotlight shop={shop} items={spotlight} />
+      <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />
 
       {products.length > 0 && (
         <section class="section">
@@ -355,50 +360,51 @@ export const HomePage: FC<{
         </section>
       )}
 
-      <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />
-
       <Collections counts={counts} />
-
-      <Promo promo={promo} />
 
       <section class="section">
         <div class="wrap">
-          <div class="visit">
-            <div>
-              <h2 class="section-title">Visit us{shop.city ? ` in ${shop.city}` : ""}</h2>
-              <p class="section-sub">See the products in person, or order on WhatsApp and pick up from the showroom.</p>
-              <p class="actions">
-                <a class="btn btn-dark" href={mapsLink(shop)} rel="noopener" target="_blank">
-                  Get directions
-                </a>
-                <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
-              </p>
+          <div class="showroom">
+            <img class="showroom-pic" src="/static/photos/hero-store.jpg" alt="" width={2000} height={1125} loading="lazy" decoding="async" />
+            <div class="visit">
+              <div>
+                <h2 class="section-title">Visit us{shop.city ? ` in ${shop.city}` : ""}</h2>
+                <p class="section-sub">See the products in person, or order on WhatsApp and pick up from the showroom.</p>
+                <p class="actions">
+                  <a class="btn btn-dark" href={mapsLink(shop)} rel="noopener" target="_blank">
+                    Get directions
+                  </a>
+                  <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
+                </p>
+              </div>
+              <dl class="visit-facts">
+                {address && (
+                  <div>
+                    <dt>Address</dt>
+                    <dd>{address}</dd>
+                  </div>
+                )}
+                {shop.openingHours && (
+                  <div>
+                    <dt>Open</dt>
+                    <dd>{shop.openingHours}</dd>
+                  </div>
+                )}
+                {tel && (
+                  <div>
+                    <dt>Phone</dt>
+                    <dd>
+                      <a href={tel}>{shop.phone}</a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
-            <dl class="visit-facts">
-              {address && (
-                <div>
-                  <dt>Address</dt>
-                  <dd>{address}</dd>
-                </div>
-              )}
-              {shop.openingHours && (
-                <div>
-                  <dt>Open</dt>
-                  <dd>{shop.openingHours}</dd>
-                </div>
-              )}
-              {tel && (
-                <div>
-                  <dt>Phone</dt>
-                  <dd>
-                    <a href={tel}>{shop.phone}</a>
-                  </dd>
-                </div>
-              )}
-            </dl>
           </div>
         </div>
       </section>
+
+      <Promo promo={promo} />
     </>
   );
 };

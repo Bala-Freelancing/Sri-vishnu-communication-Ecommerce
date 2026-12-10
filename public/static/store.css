@@ -865,6 +865,38 @@ h3 {
   border-radius: 28px;
   background: var(--grey);
 }
+/* The showroom photo with the visit card on it */
+.showroom {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(520px, 52vw, 720px);
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.showroom-pic {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.showroom .visit {
+  grid-template-columns: 1fr;
+  gap: 24px;
+  width: min(100%, 460px);
+  padding: 32px;
+  background: #fff;
+}
+.showroom .visit-facts {
+  gap: 12px;
+}
+.showroom .visit-facts dd {
+  font-size: 16px;
+}
 .visit .actions {
   justify-content: flex-start;
 }
@@ -962,15 +994,14 @@ h3 {
   margin-top: 2px;
 }
 
-/* Brand names drifting across a grey band, like Sabina's logo strip */
+/* A thin band of brand names drifting under the spotlight */
 .brands-band {
-  margin-top: 96px;
-  padding: 80px 0;
-  background: var(--grey);
+  margin-top: 28px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
   overflow: hidden;
 }
 .brand-strip {
-  margin-top: 44px;
   overflow: hidden;
 }
 .brand-track {
@@ -996,17 +1027,28 @@ h3 {
   padding: 0;
   list-style: none;
 }
+.brand-row li {
+  display: flex;
+  align-items: center;
+}
+.brand-row li::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--line);
+}
 .brand-row a,
 .brand-row span {
   display: block;
-  padding: 0 clamp(28px, 4vw, 56px);
+  padding: 4px 28px;
   color: var(--ink);
-  font-size: clamp(28px, 4vw, 52px);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  opacity: 0.82;
+  opacity: 0.75;
   transition: opacity 0.2s;
 }
 .brand-row a:hover,
@@ -1025,21 +1067,21 @@ h3 {
   }
 }
 
-/* Collections bento: tall tile left, wide and square tiles right */
+/* Collections bento: two wide tiles on top, three below */
 .bento {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: clamp(220px, 24vw, 320px);
   gap: 16px;
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
-.bento li:nth-child(1) {
-  grid-row: span 2;
-}
-.bento li:nth-child(2) {
+.bento li {
   grid-column: span 2;
+}
+.bento li:nth-child(-n + 2) {
+  grid-column: span 3;
 }
 .bento a {
   position: relative;
@@ -1368,9 +1410,38 @@ button.btn {
     grid-template-columns: 1fr 1fr;
     grid-auto-rows: 200px;
   }
+  .bento li,
+  .bento li:nth-child(-n + 2) {
+    grid-column: span 1;
+  }
   .bento li:nth-child(1) {
-    grid-row: span 1;
     grid-column: span 2;
+  }
+  .bento-text {
+    left: 10px;
+    top: 10px;
+    max-width: calc(100% - 20px);
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+  .bento-name {
+    font-size: 16px;
+  }
+  .bento-count {
+    font-size: 13px;
+  }
+  .showroom {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: var(--grey);
+  }
+  .showroom-pic {
+    position: static;
+    height: 260px;
+  }
+  .showroom .visit {
+    border-radius: 0;
   }
   .split-pic {
     max-height: 320px;
@@ -1381,8 +1452,13 @@ button.btn {
     object-fit: cover;
   }
   .brands-band {
-    margin-top: 64px;
-    padding: 56px 0;
+    margin-top: 20px;
+    padding: 14px 0;
+  }
+  .brand-row a,
+  .brand-row span {
+    padding: 4px 20px;
+    font-size: 15px;
   }
   .cart-line {
     grid-template-columns: 72px minmax(0, 1fr) auto;
@@ -2081,7 +2157,11 @@ button.btn {
 @media (max-width: 800px) {
   .spot-slide {
     grid-template-columns: 1fr;
+    align-content: start;
     min-height: 0;
+  }
+  .spot-text {
+    justify-content: flex-start;
   }
   .spot-pic {
     order: -1;
