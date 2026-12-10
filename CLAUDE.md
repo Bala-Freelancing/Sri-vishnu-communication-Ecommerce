@@ -1,7 +1,7 @@
 # Sri Vishnu Communications Store — working rules
 
-Online catalogue and WhatsApp ordering site for Sri Vishnu Communications, a Xiaomi
-(Mi) showroom in Thuraiyur, Tiruchirappalli district, Tamil Nadu. Customers browse
+Online catalogue and WhatsApp ordering site for Sri Vishnu Communications, a multi-brand
+mobile and home appliance showroom in Thuraiyur, Tiruchirappalli district, Tamil Nadu. Customers browse
 products and variants, add them to a cart and send the order to the shop on WhatsApp;
 they can also pre-book upcoming launches. The owner manages everything from `/admin`.
 It **goes to production** on the shop's own domain, with real prices and real customer
@@ -23,7 +23,7 @@ details. Treat every change accordingly.
 
 - **Store (public pages):** rendered on the server by the Worker with Hono JSX
   (`worker/store/`), so search engines and WhatsApp link previews see full HTML.
-  Plain progressive-enhancement JavaScript only where needed (cart, banner).
+  Plain progressive-enhancement JavaScript only where needed (cart).
   Pages work without JavaScript wherever possible.
 - **Admin (`/admin`):** React + Vite + Tailwind single-page app (`src/`), owner only.
 - **API:** Cloudflare Worker + Hono (`worker/`), JSON routes under `/api/*`.
@@ -41,8 +41,10 @@ details. Treat every change accordingly.
 Clean, premium and minimal (Apple style): white, Porcelain (#F5F5F2) and Carbon (#141414) text, one
 Steel Blue accent (#52677D) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
 buttons. One font family (Inter). Large product pictures, generous white space. No gradients, glows,
-emoji icons or decorative badges. The home page carries one slow, pausable strip of all products; motion
-is CSS only and stops under reduced motion.
+emoji icons or decorative badges. Layout follows the Sabina template: 3-column header, one static
+rounded hero photo, New arrivals grid, a slow strip of brand names, a collections bento, a features row,
+a pre-book card and a Carbon footer. No banners or sliders on the store. Motion is CSS only and stops
+under reduced motion. Stock photos live in `public/static/photos/` with their sources in `CREDITS.md`.
 
 ## Data rules (non-negotiable)
 
@@ -50,7 +52,7 @@ is CSS only and stops under reduced motion.
 - **Timestamps are integer milliseconds UTC.** Convert to IST only for display.
 - **Multi-row changes go in one `db.batch([...])`** (a single transaction).
 - **Every security- or money-relevant change writes an `audit_log` row** in the same
-  batch (price, stock, offer, product, banner, booking status, sign-in events).
+  batch (price, stock, offer, product, booking status, order status, sign-in events).
   `audit_log` is append-only (enforced by triggers).
 - **Optimistic locking** on admin edits (`updated_at` must match), so two tabs cannot
   silently overwrite each other.

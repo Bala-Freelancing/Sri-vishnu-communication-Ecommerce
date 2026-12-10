@@ -8,6 +8,12 @@ import { Alert, Button, Card, PageHeader, SelectField, Spinner, TextField } from
 import { api, ApiError } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 
+/** Common brands in an Indian mobile and appliance showroom; any other name can be typed. */
+const BRAND_SUGGESTIONS = [
+  "Samsung", "Vivo", "Oppo", "Realme", "Xiaomi", "Redmi", "POCO", "OnePlus", "Apple", "Motorola", "iQOO", "Nothing", "Nokia",
+  "LG", "Sony", "Panasonic", "Whirlpool", "Godrej", "Haier", "Voltas", "Blue Star", "Daikin", "IFB", "Bosch", "Prestige", "Philips", "boAt",
+];
+
 // Rows carry a local key so typing in one never moves focus when another row is added or removed.
 interface VariantRow { key: string; id: number | null; label: string; mrp: string; price: string; stock: string }
 interface ColourRow { key: string; id: number | null; name: string; swatch: string }
@@ -36,7 +42,7 @@ const EMPTY: FormState = {
   slug: "",
   slugEdited: false,
   categoryId: "",
-  brand: "Redmi",
+  brand: "",
   tagline: "",
   description: "",
   highlights: "",
@@ -168,7 +174,7 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
       <Card>
         <h2 className="mb-4 text-lg font-semibold">Basics</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Product name" required maxLength={120} className="sm:col-span-2" value={form.name} errors={errors.name} onChange={(e) => setName(e.target.value)} hint="For example: Redmi Note 14 Pro 5G" />
+          <TextField label="Product name" required maxLength={120} className="sm:col-span-2" value={form.name} errors={errors.name} onChange={(e) => setName(e.target.value)} hint="For example: Galaxy A56 5G or 1.5 Ton 3 Star Split AC" />
           <TextField
             label="Web address"
             className="sm:col-span-2"
@@ -187,7 +193,22 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
               </option>
             ))}
           </SelectField>
-          <TextField label="Brand" required maxLength={40} value={form.brand} errors={errors.brand} onChange={(e) => patch({ brand: e.target.value }, "brand")} />
+          <TextField
+            label="Brand"
+            required
+            maxLength={40}
+            list="brand-suggestions"
+            autoComplete="off"
+            value={form.brand}
+            errors={errors.brand}
+            onChange={(e) => patch({ brand: e.target.value }, "brand")}
+            hint="Spell it the same way every time: the store groups products into brand pages by this name."
+          />
+          <datalist id="brand-suggestions">
+            {BRAND_SUGGESTIONS.map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
           <TextField label="One-line summary" maxLength={160} className="sm:col-span-2" value={form.tagline} errors={errors.tagline} onChange={(e) => patch({ tagline: e.target.value }, "tagline")} hint="Shown under the name and used by Google." />
           <div className="sm:col-span-2">
             <label htmlFor="description" className="block text-[13px] text-neutral-600">

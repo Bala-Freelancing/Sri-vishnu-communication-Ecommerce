@@ -1,6 +1,6 @@
 // WhatsApp orders: types and validation shared by the store, the admin app and the Worker.
 import { z } from "zod";
-import { indianMobile } from "./india";
+import { customerName, customerNote, customerPhone } from "./fields";
 
 export const ORDER_STATUSES = ["new", "confirmed", "ready", "completed", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -35,17 +35,9 @@ export const orderLineSchema = z.object({
 });
 
 export const orderInputSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name").max(80, "Keep your name under 80 characters"),
-  phone: z
-    .string()
-    .trim()
-    .max(20, "Enter a 10-digit mobile number")
-    .transform((v, ctx) => {
-      const ten = indianMobile(v);
-      if (!ten) ctx.addIssue({ code: "custom", message: "Enter a 10-digit mobile number, such as 98765 43210" });
-      return ten ?? "";
-    }),
-  note: z.string().trim().max(300, "Keep the note under 300 characters"),
+  name: customerName,
+  phone: customerPhone,
+  note: customerNote,
   lines: z.array(orderLineSchema).min(1, "Choose something to order").max(MAX_LINES, `At most ${MAX_LINES} items in one order`),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;

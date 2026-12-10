@@ -316,87 +316,19 @@ describe("banner API", () => {
   });
 });
 
-describe("store home page banners", () => {
-  it("shows nothing when there are no banners", async () => {
+describe("store home page", () => {
+  // Module 10: the store has one static opening picture; banners and launches stay in the
+  // database and API (backward-compatible), but the home page never shows them.
+  it("does not show banners or launches, even live ones", async () => {
     await clearBanners();
-    expect(await home()).not.toContain('class="banners"');
-  });
-
-  it("shows live banners in the owner's order and hides hidden, scheduled and ended ones", async () => {
-    await clearBanners();
-    const now = Date.now();
-    const hour = 3_600_000;
-    await createOk({ headline: "Live one" });
-    await createOk({ headline: "Hidden one", isActive: false });
-    await createOk({ headline: "Scheduled one", showFrom: now + hour });
-    await createOk({ headline: "Ended one", showFrom: now - 2 * hour, showUntil: now - hour });
-    await createOk({ headline: "Live two", showFrom: now - hour, showUntil: now + hour });
+    await createOk({ headline: "Live banner text" });
+    await createOk({ kind: "launch", headline: "Live launch text", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
     const html = await home();
-    expect(html).toContain("Live one");
-    expect(html).toContain("Live two");
-    expect(html.indexOf("Live one")).toBeLessThan(html.indexOf("Live two"));
-    for (const hidden of ["Hidden one", "Scheduled one", "Ended one"]) expect(html).not.toContain(hidden);
-    expect(html).toContain('class="banner-dots"');
-  });
-
-  it("shows at most five, and no dots for a single banner", async () => {
-    await clearBanners();
-    for (let i = 1; i <= 7; i++) await createOk({ headline: `Banner number ${i}` });
-    const html = await home();
-    expect((html.match(/<article class="banner /g) ?? []).length).toBe(5);
-    expect(html).not.toContain("Banner number 6");
-    await clearBanners();
-    await createOk({ headline: "Only one" });
-    expect(await home()).not.toContain('class="banner-dots"');
-  });
-
-  it("writes the launch time in India time and a Book now link naming the product", async () => {
-    await clearBanners();
-    const now = Date.now();
-    await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES ('uid-pub-xxxxxx','launch-phone','Launch Phone 5G',1,'published',?1,?1)").bind(now).run();
-    const product = await ctx.env.DB.prepare("SELECT id FROM products WHERE slug = 'launch-phone'").first<{ id: number }>();
-    const key = await uploadKey();
-    await createOk({ kind: "launch", headline: "Launch Phone is coming", productId: product!.id, launchAt: Date.UTC(2030, 11, 12, 5, 30), imageKey: key, imageAlt: "Launch Phone, front" });
-    const html = await home();
-    expect(html).toContain("Launching 12 Dec 2030, 11:00 am");
-    expect(html).toContain('href="/products/launch-phone"');
-    expect(html).toContain(`src="/media/${key}"`);
-    expect(html).toContain('alt="Launch Phone, front"');
-    const link = html.match(/href="(https:\/\/wa\.me\/919876543210\?text=[^"]+)"/)![1]!;
-    const text = decodeURIComponent(link.split("text=")[1]!);
-    expect(text).toContain("Launch Phone 5G");
-    expect(text).toContain("12 Dec 2030, 11:00 am");
-  });
-
-  it("does not link a product that is still a draft, and hides Book now without a WhatsApp number", async () => {
-    await clearBanners();
-    const draft = await ctx.env.DB.prepare("SELECT id FROM products WHERE slug = 'draft-phone'").first<{ id: number }>();
-    await createOk({ headline: "Secret launch", productId: draft!.id });
-    expect(await home()).not.toContain("/products/draft-phone");
-    await ctx.env.DB.prepare("UPDATE shop_settings SET whatsapp_number = '' WHERE id = 1").run();
-    expect(await home()).not.toContain("Book now");
-    await ctx.env.DB.prepare("UPDATE shop_settings SET whatsapp_number = '919876543210' WHERE id = 1").run();
-  });
-
-  it("escapes banner text", async () => {
-    await clearBanners();
-    await createOk({ headline: `<script>alert(1)</script> "Phone"`, subtext: "<img src=x onerror=alert(1)>", imageAlt: `"><script>x</script>` });
-    const html = await home();
-    expect(html).not.toContain("<script>alert(1)</script>");
-    expect(html).not.toContain("<img src=x");
-    expect(html).not.toContain("<script>x</script>");
-  });
-
-  it("deleting a product leaves its banner standing, without the link", async () => {
-    await clearBanners();
-    const now = Date.now();
-    await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES ('uid-gone-xxxxxx','gone-phone','Gone Phone',1,'published',?1,?1)").bind(now).run();
-    const p = await ctx.env.DB.prepare("SELECT id FROM products WHERE slug = 'gone-phone'").first<{ id: number }>();
-    await createOk({ headline: "Orphan banner", productId: p!.id });
-    await ctx.env.DB.prepare("DELETE FROM products WHERE id = ?1").bind(p!.id).run();
-    const html = await home();
-    expect(html).toContain("Orphan banner");
-    expect(html).not.toContain("gone-phone");
+    expect(html).not.toContain("Live banner text");
+    expect(html).not.toContain("Live launch text");
+    expect(html).not.toContain("Book now");
+    expect(html).not.toContain("/static/banner.js");
+    expect(html).toContain('class="hero"');
   });
 });
 
@@ -474,7 +406,7 @@ describe("launch video", () => {
     expect(past.status).toBe(416);
   });
 
-  it("saves a video on a banner, shows it in the store, and removes it with the banner", async () => {
+  it("saves a video on a banner and removes it with the banner", async () => {
     await clearBanners();
     const key = await videoKey();
     const poster = await uploadKey();
@@ -482,15 +414,8 @@ describe("launch video", () => {
     expect(b.videoKey).toBe(key);
     expect((await list())[0]!.videoKey).toBe(key);
 
-    const html = await home();
-    expect(html).toContain(`<video src="/media/${key}"`);
-    expect(html).toContain(`poster="/media/${poster}"`);
-    expect(html).toContain("/static/banner.js");
-    expect(html).not.toContain(`<img src="/media/${poster}"`);
-
     expect((await call(ctx.env, `/api/banners/${b.id}`, { method: "DELETE", cookie })).status).toBe(204);
     expect(await ctx.env.MEDIA.head(key)).toBeNull();
-    expect(await home()).not.toContain("/static/banner.js");
   });
 
   it("removes the old video when it is replaced or taken off, but keeps one another banner uses", async () => {
@@ -567,24 +492,12 @@ describe("new launch is separate from ordinary banners", () => {
     expect((await listKind("banner")).map((x) => x.headline)).toEqual(["Banner B", "Banner A"]);
   });
 
-  it("shows launches first on the home page, Book now only on launches", async () => {
-    await clearBanners();
-    await createOk({ headline: "Everyday offer" });
-    await createOk({ kind: "launch", headline: "Brand new phone", launchAt: Date.UTC(2030, 11, 12, 5, 30) });
-    const html = await home();
-    expect(html.indexOf("Brand new phone")).toBeGreaterThan(-1);
-    expect(html.indexOf("Brand new phone")).toBeLessThan(html.indexOf("Everyday offer"));
-    expect(html.match(/Book now/g)).toHaveLength(1);
-    expect(html.match(/Launching 12 Dec 2030/g)).toHaveLength(1);
-  });
-
-  it("hides a launch when the owner switches it off", async () => {
+  it("switches a launch off", async () => {
     await clearBanners();
     const l = await createOk({ kind: "launch", headline: "Switch me off" });
-    expect(await home()).toContain("Switch me off");
     const off = await call(ctx.env, `/api/banners/${l.id}`, { method: "PUT", cookie, body: { ...body({ headline: "Switch me off", isActive: false }), updatedAt: l.updatedAt } });
     expect(off.status).toBe(200);
-    expect(await home()).not.toContain("Switch me off");
+    expect((await listKind("launch")).find((x) => x.id === l.id)?.isActive).toBe(false);
   });
 });
 
@@ -599,14 +512,14 @@ describe("without picture storage (R2 not switched on)", () => {
     expect((await app.request(`${ORIGIN}/media/0123456789abcdef0123456789abcdef.jpg`, {}, off())).status).toBe(404);
   });
 
-  it("still creates, edits and deletes banners that have no picture, and shows them", async () => {
+  it("still creates, edits and deletes banners that have no picture", async () => {
     await clearBanners();
     const created = await call(off(), "/api/banners", { cookie, body: { ...body({ headline: "No storage yet" }), uid: uid() } });
     expect(created.status).toBe(201);
     const b = (await created.json()) as Banner;
     const edited = await call(off(), `/api/banners/${b.id}`, { method: "PUT", cookie, body: { ...body({ headline: "Still fine" }), updatedAt: b.updatedAt } });
     expect(edited.status).toBe(200);
-    expect(await (await app.request(`${ORIGIN}/`, {}, off())).text()).toContain("Still fine");
+    expect(((await edited.json()) as Banner).headline).toBe("Still fine");
     expect((await call(off(), `/api/banners/${b.id}`, { method: "DELETE", cookie })).status).toBe(204);
   });
 

@@ -3,7 +3,7 @@ import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
   imagesForColour, pickVariant, stockLabel, stockState,
-  type Category, type ProductDetail, type ProductSummary,
+  brandSlug, type Brand, type Category, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
 import type { ShopSettings } from "../../shared/settings";
@@ -42,6 +42,7 @@ export const ProductCard: FC<{ p: ProductSummary }> = ({ p }) => (
     <a class="card-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
       <Picture src={p.imageSrc} alt={p.imageAlt} width={400} height={400} />
     </a>
+    {p.brand && <p class="card-brand">{p.brand}</p>}
     <h3 class="card-name">
       <a href={`/products/${p.slug}`}>{p.name}</a>
     </h3>
@@ -71,15 +72,22 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "price-high", label: "Price: high to low" },
 ];
 
-export const ProductsPage: FC<{
+export interface ProductsPageProps {
   shop: ShopSettings;
   categories: Category[];
-  active: Category | null;
+  brands: Brand[];
+  /** Which list this is: everything, one category, one brand, or search results. */
+  kind: "all" | "category" | "brand" | "search";
+  category: Category | null;
+  brand: Brand | null;
   products: ProductSummary[];
   q: string;
   sort: SortKey;
-}> = ({ shop, categories, active, products, q, sort }) => {
-  const base = active ? `/category/${active.slug}` : "/products";
+  /** Path of this list, kept when the visitor searches or re-sorts. */
+  base: string;
+}
+
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, products, q, sort, base }) => {
   const href = (changes: { q?: string; sort?: SortKey }) => {
     const params = new URLSearchParams();
     const nq = changes.q ?? q;
@@ -89,43 +97,65 @@ export const ProductsPage: FC<{
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
-  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || active?.name.toLowerCase() || "a product"}. Do you have it?`);
+  const title = kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
+  const lead =
+    kind === "category"
+      ? category!.blurb
+      : kind === "brand"
+        ? `${brand!.count === 1 ? "1 product" : `${brand!.count} products`} from ${brand!.name} at ${shop.shopName}.`
+        : kind === "search"
+          ? q
+            ? `${products.length === 1 ? "1 product" : `${products.length} products`} found.`
+            : "Search by product name, model or brand."
+          : "Phones, TVs and home appliances from every brand we stock.";
+  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || category?.name.toLowerCase() || brand?.name || "a product"}. Do you have it?`);
   return (
     <section class="page">
       <div class="wrap">
-        <h1>{active ? active.name : q ? `Search: ${q}` : "All products"}</h1>
-        {active?.blurb && <p class="lead">{active.blurb}</p>}
+        <h1>{title}</h1>
+        {lead && <p class="lead">{lead}</p>}
 
         <nav class="chips" aria-label="Categories">
-          <a href="/products" aria-current={!active ? "page" : undefined}>All</a>
+          <a href="/products" aria-current={kind === "all" ? "page" : undefined}>All</a>
           {categories.map((c) => (
-            <a href={`/category/${c.slug}`} aria-current={active?.id === c.id ? "page" : undefined}>
+            <a href={`/category/${c.slug}`} aria-current={category?.id === c.id ? "page" : undefined}>
               {c.name}
             </a>
           ))}
         </nav>
+        {brands.length > 1 && (
+          <nav class="chips chips-brands" aria-label="Brands">
+            {brands.map((b) => (
+              <a href={`/brands/${b.slug}`} aria-current={brand?.slug === b.slug ? "page" : undefined}>
+                {b.name}
+              </a>
+            ))}
+          </nav>
+        )}
 
-        <form class="tools" method="get" action={base} role="search">
-          <label class="sr" for="q">Search products</label>
-          <input id="q" name="q" type="search" value={q} placeholder="Search products" maxlength={60} autocomplete="off" />
-          {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
-          <button class="btn btn-plain" type="submit">Search</button>
-        </form>
-        <p class="sorts">
-          Sort:{" "}
-          {SORTS.map((s) => (
-            <a href={href({ sort: s.key })} aria-current={s.key === sort ? "true" : undefined}>
-              {s.label}
-            </a>
-          ))}
-        </p>
+        <div class="list-tools">
+          <form class="tools" method="get" action={kind === "all" ? "/search" : base} role="search">
+            <label class="sr" for="q">Search products</label>
+            <input id="q" name="q" type="search" value={q} placeholder={kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
+            {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
+            <button class="btn btn-plain" type="submit">Search</button>
+          </form>
+          <p class="sorts">
+            Sort:{" "}
+            {SORTS.map((s) => (
+              <a href={href({ sort: s.key })} aria-current={s.key === sort ? "true" : undefined} rel="nofollow">
+                {s.label}
+              </a>
+            ))}
+          </p>
+        </div>
 
         {products.length ? (
           <ProductGrid products={products} />
         ) : (
           <div class="empty">
-            <p class="lead">{q ? `Nothing matches "${q}".` : "No products here yet."}</p>
-            {ask && (
+            <p class="lead">{q ? `Nothing matches “${q}”.` : kind === "search" ? "Type what you are looking for above." : "No products here yet."}</p>
+            {ask && (q || kind !== "search") && (
               <p>
                 <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
                   <ChatIcon />
@@ -181,7 +211,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
     <article class="page product">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/products">Products</a> › <a href={`/category/${product.category.slug}`}>{product.category.name}</a>
+          <a href="/products">Products</a> › <a href={`/category/${product.category.slug}`}>{product.category.name}</a> › <span aria-current="page">{product.name}</span>
         </nav>
         <div class="product-grid">
           <div class="gallery">
@@ -200,6 +230,11 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
           </div>
 
           <div class="buy">
+            {product.brand.trim() && brandSlug(product.brand) && (
+              <p class="product-brand">
+                <a href={`/brands/${brandSlug(product.brand)}`}>{product.brand.trim()}</a>
+              </p>
+            )}
             <h1>{product.name}</h1>
             {product.tagline && <p class="lead">{product.tagline}</p>}
 
@@ -238,9 +273,23 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
             {(enquiry || (variant && state !== "out")) && (
               <p class="buy-actions">
                 {variant && state !== "out" && (
-                  <a class="btn btn-primary" href={`/order?variant=${variant.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
-                    Order now
-                  </a>
+                  <>
+                    {/* Shown only when cart.js runs; without JavaScript "Order now" still works. */}
+                    <button
+                      class="btn btn-primary js-only"
+                      type="button"
+                      data-add-to-cart
+                      data-variant={String(variant.id)}
+                      data-colour={colour ? String(colour.id) : ""}
+                      data-max={String(Math.min(variant.stock, 10))}
+                      hidden
+                    >
+                      Add to cart
+                    </button>
+                    <a class="btn btn-dark" href={`/order?variant=${variant.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
+                      Order now
+                    </a>
+                  </>
                 )}
                 {enquiry && (
                 <a class="btn btn-wa" href={enquiry} rel="noopener" target="_blank">
@@ -250,6 +299,9 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                 )}
               </p>
             )}
+            <p class="cart-added" data-cart-added role="status" hidden>
+              Added to your cart. <a href="/cart">View cart</a>
+            </p>
             <p class="note">Price includes GST. Pick up from our showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery.</p>
 
             {product.highlights.length > 0 && (

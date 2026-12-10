@@ -247,7 +247,7 @@ describe("the list", () => {
 
   it("lists the categories for the form", async () => {
     const cats = (await (await call(ctx.env, "/api/products/categories", { cookie })).json()) as { id: number }[];
-    expect(cats.map((c) => c.id)).toEqual([1, 2, 3, 4]);
+    expect(cats.map((c) => c.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });
 

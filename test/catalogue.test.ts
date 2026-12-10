@@ -117,9 +117,10 @@ describe("catalogue helpers", () => {
 });
 
 describe("catalogue schema", () => {
-  it("seeds the four categories", async () => {
-    const { results } = await ctx.env.DB.prepare("SELECT slug FROM categories ORDER BY position").all<{ slug: string }>();
-    expect(results.map((r) => r.slug)).toEqual(["mobiles", "tablets", "smart-tvs", "audio-wearables"]);
+  it("seeds phone and appliance categories, with brand-neutral wording", async () => {
+    const { results } = await ctx.env.DB.prepare("SELECT slug, blurb FROM categories ORDER BY position").all<{ slug: string; blurb: string }>();
+    expect(results.map((r) => r.slug)).toEqual(["mobiles", "tablets", "smart-tvs", "audio-wearables", "refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"]);
+    for (const r of results) expect(r.blurb).not.toMatch(/xiaomi|redmi/i);
   });
   it("refuses a selling price above the MRP, negative stock and unknown status", async () => {
     const id = await addProduct({ slug: "schema-probe", name: "Probe", variants: [{ label: "ok", mrp: 1000, price: 900, stock: 1 }] });
@@ -249,7 +250,7 @@ describe("store catalogue pages", () => {
     expect(html).toContain("?variant=");
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]!) as Record<string, unknown>);
     const types = blocks.map((b) => b["@type"]);
-    expect(types).toContain("MobilePhoneStore");
+    expect(types).toContain("ElectronicsStore");
     expect(types).toContain("Product");
     expect(types).toContain("BreadcrumbList");
     const product = blocks.find((b) => b["@type"] === "Product")!;
@@ -328,24 +329,26 @@ describe("store catalogue pages", () => {
     expect(xml).not.toContain("secret-draft");
   });
 
-  it("shows collection tiles with counts and a moving strip of every published product on the home page", async () => {
+  it("shows new arrivals, collection tiles with counts and a moving strip of brand names on the home page", async () => {
     const html = await (await get("/")).text();
+    expect(html).toContain('class="hero"');
+    expect(html).toContain("New arrivals");
     expect(html).toContain("Our collections");
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
     expect(html).toContain('class="hdr-search"');
+    expect(html).toContain('action="/search"');
     expect(html).not.toContain("Secret Draft");
+    expect(html).not.toContain('class="marquee');
     // The strip: one real list for people and search engines, one hidden copy that makes the loop endless.
-    const strip = html.match(/<section class="marquee [^"]*"[\s\S]*?<\/section>/)![0];
-    const rows = strip.match(/<ul class="marquee-row"[^>]*>[\s\S]*?<\/ul>/g)!;
+    const strip = html.match(/<div class="brand-strip[^"]*"[\s\S]*?<\/section>/)![0];
+    const rows = strip.match(/<ul class="brand-row"[^>]*>[\s\S]*?<\/ul>/g)!;
     expect(rows).toHaveLength(2);
-    expect(rows[0]).not.toContain("aria-hidden");
+    expect(rows[0]).not.toMatch(/^<ul[^>]*aria-hidden/);
     expect(rows[1]).toContain('aria-hidden="true"');
     expect(rows[1]).toContain('tabindex="-1"');
-    expect(strip).toContain('href="/products/redmi-pad-2"');
-    expect(strip).not.toContain("secret-draft");
-    expect(rows[0]!.match(/<li>/g)!.length).toBe(rows[1]!.match(/<li>/g)!.length);
-    // The store CSP has no 'unsafe-inline': nothing in the strip may rely on a style attribute or inline script.
+    expect(strip).toContain('href="/brands/xiaomi"'); // the column default for older rows
+    // The store CSP has no 'unsafe-inline': nothing may rely on a style attribute or inline script.
     expect(strip).not.toMatch(/\sstyle=|<script/);
   });
 

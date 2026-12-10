@@ -1,15 +1,13 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
-import type { Category, ProductSummary } from "../../shared/catalogue";
+import type { Brand, Category, ProductSummary } from "../../shared/catalogue";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { ChatIcon, enquiryText } from "./Layout";
-import type { StoreBanner } from "../services/banners";
-import { Banners } from "./banners";
-import { ProductMarquee } from "./marquee";
+import { ProductGrid } from "./catalogue-pages";
 import { mapsLink } from "./site";
 
-const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
+export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
   const href = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
   if (!href) return null;
   return (
@@ -58,72 +56,198 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-/** Opening card when no launch banner is running: big headline, newest product picture, two actions. */
-const Opening: FC<{ shop: ShopSettings; picture: ProductSummary | undefined }> = ({ shop, picture }) => (
+/** Stock photos for the category tiles (public/static/photos, see CREDITS.md). Others show a product picture. */
+const COLLECTION_PHOTOS: Record<string, { src: string; w: number; h: number }> = {
+  mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 1050 },
+  "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 934 },
+  refrigerators: { src: "/static/photos/col-fridges.jpg", w: 1200, h: 800 },
+  "washing-machines": { src: "/static/photos/col-washing.jpg", w: 1200, h: 800 },
+  "air-conditioners": { src: "/static/photos/col-ac.jpg", w: 1200, h: 800 },
+  "audio-wearables": { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
+};
+
+/** Big picture card with the headline on it, like the Sabina template's opening. No banners, no slides. */
+const Hero: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="wrap">
-    <div class="opening">
-      <div class="opening-text">
-        <h1>{shop.tagline || shop.shopName}</h1>
-        {shop.tagline && <p class="opening-sub">{shop.shopName}</p>}
-        <p class="actions">
-          <a class="btn btn-light" href="/products">
-            Shop collection
-          </a>
-          <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
+    <div class="hero">
+      <img class="hero-pic" src="/static/photos/hero-store.jpg" alt="" width={2000} height={1125} fetchpriority="high" decoding="async" />
+      <div class="hero-text">
+        <h1>{shop.tagline || "Phones and home appliances from top brands"}</h1>
+        <p class="hero-sub">
+          {shop.shopName}
+          {shop.city ? ` · ${shop.city}` : ""}
         </p>
       </div>
-      {picture && (
-        <a class="opening-pic" href={`/products/${picture.slug}`} aria-label={picture.name}>
-          <img src={picture.imageSrc} alt={picture.imageAlt || picture.name} width={640} height={640} fetchpriority="high" decoding="async" />
+      <p class="hero-actions">
+        <a class="btn btn-light" href="/products">
+          Shop collection
         </a>
-      )}
+        <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
+      </p>
     </div>
   </section>
 );
 
-/** One large tile per category, showing a product from it. The first tile is the tall one. */
-const Collections: FC<{ categories: Category[]; counts: Map<string, number>; products: ProductSummary[] }> = ({ categories, counts, products }) => (
+/** Brand names drifting slowly across the page (CSS only; stops for reduced motion and on hover). */
+const BrandStrip: FC<{ brands: Brand[] }> = ({ brands }) => {
+  if (brands.length === 0) return null;
+  // Repeat short lists so one copy is wider than the screen; the second copy makes the loop seamless.
+  const base = brands.length < 6 ? Array.from({ length: Math.ceil(6 / brands.length) }, () => brands).flat() : brands;
+  const row = (copy: boolean) => (
+    <ul class="brand-row" aria-hidden={copy ? "true" : undefined}>
+      {base.map((b, i) => (
+        <li>
+          <a href={`/brands/${b.slug}`} tabindex={copy || i >= brands.length ? -1 : undefined} aria-hidden={!copy && i >= brands.length ? "true" : undefined}>
+            {b.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section class="brands-band" aria-labelledby="brands-title">
+      <div class="wrap">
+        <h2 id="brands-title" class="section-title center">
+          Brands in our showroom
+        </h2>
+        <p class="section-sub center">One shop for every brand you are comparing.</p>
+      </div>
+      <div class={base.length > 12 ? "brand-strip brand-strip-long" : "brand-strip"}>
+        <div class="brand-track">
+          {row(false)}
+          {row(true)}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/** Bento of category tiles with photos: the first is the tall one. */
+const Collections: FC<{ categories: Category[]; counts: Map<string, number>; products: ProductSummary[] }> = ({ categories, counts, products }) => {
+  const withPhoto = categories.filter((c) => COLLECTION_PHOTOS[c.slug]);
+  const others = categories.filter((c) => !COLLECTION_PHOTOS[c.slug]);
+  return (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="section-title center">Our collections</h2>
+        <p class="section-sub center">Mobiles, TVs and home appliances, side by side in one showroom.</p>
+        <ul class="bento">
+          {withPhoto.map((c) => {
+            const photo = COLLECTION_PHOTOS[c.slug]!;
+            const n = counts.get(c.slug) ?? 0;
+            return (
+              <li>
+                <a href={`/category/${c.slug}`}>
+                  <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" decoding="async" />
+                  <span class="bento-text">
+                    <span class="bento-name">{c.name}</span>
+                    <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        {others.length > 0 && (
+          <p class="also">
+            Also in the shop:{" "}
+            {others.map((c, i) => (
+              <>
+                {i > 0 && " · "}
+                <a href={`/category/${c.slug}`}>{c.name}</a>
+              </>
+            ))}
+          </p>
+        )}
+        {withPhoto.length === 0 && products.length === 0 && <p class="also">Products are being added. Message us for anything you need.</p>}
+      </div>
+    </section>
+  );
+};
+
+const Icon: FC<{ d: string }> = ({ d }) => (
+  <svg class="feature-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+/** Four plain promises, each one the shop can keep. */
+const Features: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="section">
     <div class="wrap">
-      <h2 class="section-title center">Our collections</h2>
-      <p class="section-sub center">Phones, tablets, TVs and accessories from Xiaomi.</p>
-      <ul class="collections">
-        {categories.map((c, i) => {
-          const pic = products.find((p) => p.categorySlug === c.slug && p.imageSrc);
-          return (
-            <li class={i === 0 ? "coll-first" : undefined}>
-              <a href={`/category/${c.slug}`}>
-                <span class="coll-name">{c.name}</span>
-                <span class="coll-count">{counts.get(c.slug) ?? 0} products</span>
-                {pic && <img src={pic.imageSrc} alt="" width={480} height={480} loading="lazy" decoding="async" />}
-              </a>
-            </li>
-          );
-        })}
+      <ul class="features">
+        <li>
+          <Icon d="M4 7h16M4 12h16M4 17h10" />
+          <h3>Many brands, one shop</h3>
+          <p>Compare phones, TVs and appliances from different brands in one visit.</p>
+        </li>
+        <li>
+          <Icon d="M12 3v18M8 7h6a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7" />
+          <h3>Prices include GST</h3>
+          <p>The price on the page is the price you pay at the counter.</p>
+        </li>
+        <li>
+          <Icon d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z" />
+          <h3>Order on WhatsApp</h3>
+          <p>Fill your cart, send the order, and the shop confirms it with you.</p>
+        </li>
+        <li>
+          <Icon d="M3 10.5 12 4l9 6.5V20H3zM9 20v-6h6v6" />
+          <h3>Pick up or delivery</h3>
+          <p>Collect from the showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery near you.</p>
+        </li>
       </ul>
     </div>
   </section>
 );
 
-export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; products: ProductSummary[]; banners: StoreBanner[]; now: number }> = ({ shop, categories, counts, products, banners, now }) => {
+const PreBookCard: FC = () => (
+  <section class="section">
+    <div class="wrap">
+      <div class="split">
+        <div class="split-text">
+          <h2 class="section-title">Pre-book an upcoming launch</h2>
+          <p class="section-sub">Tell us the phone or appliance you are waiting for. We call you when it arrives and keep one aside for you.</p>
+          <p class="actions">
+            <a class="btn btn-dark" href="/pre-book">
+              Pre-book now
+            </a>
+          </p>
+        </div>
+        <img class="split-pic" src="/static/photos/about-store.jpg" alt="" width={1400} height={2100} loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+);
+
+export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: Map<string, number>; products: ProductSummary[]; brands: Brand[] }> = ({ shop, categories, counts, products, brands }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
   return (
     <>
-      {banners.length > 0 ? (
-        <>
-          <h1 class="sr-only">{shop.shopName}</h1>
+      <Hero shop={shop} />
+
+      {products.length > 0 && (
+        <section class="section">
           <div class="wrap">
-            <Banners banners={banners} shop={shop} now={now} />
+            <div class="section-head">
+              <h2 class="section-title">New arrivals</h2>
+              <a class="head-link" href="/products">
+                All products
+              </a>
+            </div>
+            <ProductGrid products={products} />
           </div>
-        </>
-      ) : (
-        <Opening shop={shop} picture={products.find((p) => p.imageSrc)} />
+        </section>
       )}
 
-      <ProductMarquee products={products} />
+      <BrandStrip brands={brands} />
 
       {categories.length > 0 && <Collections categories={categories} counts={counts} products={products} />}
+
+      <Features shop={shop} />
+
+      <PreBookCard />
 
       <section class="section">
         <div class="wrap">
@@ -166,6 +290,77 @@ export const HomePage: FC<{ shop: ShopSettings; categories: Category[]; counts: 
     </>
   );
 };
+
+export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands: Brand[] }> = ({ shop, categories, brands }) => (
+  <>
+    <section class="page about">
+      <div class="wrap">
+        <div class="about-grid">
+          <div>
+            <h1>About {shop.shopName}</h1>
+            <p class="lead">
+              A {categories.length > 4 ? "phone and home appliance" : "phone and electronics"} showroom{shop.city ? ` in ${shop.city}` : ""}
+              {shop.district && shop.district !== shop.city ? `, ${shop.district} district` : ""}. Come in to see and compare the products, or browse here and order on WhatsApp.
+            </p>
+            <h2>What we sell</h2>
+            <ul class="plain-list">
+              {categories.map((c) => (
+                <li>
+                  <a href={`/category/${c.slug}`}>{c.name}</a>
+                  {c.blurb && <span> — {c.blurb}</span>}
+                </li>
+              ))}
+            </ul>
+            {brands.length > 0 && (
+              <>
+                <h2>Brands</h2>
+                <p class="brand-links">
+                  {brands.map((b) => (
+                    <a href={`/brands/${b.slug}`}>{b.name}</a>
+                  ))}
+                </p>
+              </>
+            )}
+            <h2>How ordering works</h2>
+            <ol class="plain-list">
+              <li>Add the products you want to your cart, or tap “Order now” on a product.</li>
+              <li>Enter your name and mobile number. We save the order and open WhatsApp with the details filled in.</li>
+              <li>The shop confirms price, stock and pickup or delivery with you. You pay at the showroom or on delivery.</li>
+            </ol>
+            <p class="actions">
+              <a class="btn btn-dark" href="/products">
+                Browse products
+              </a>
+              <a class="btn btn-plain" href="/contact">
+                Contact &amp; directions
+              </a>
+            </p>
+          </div>
+          <img class="about-pic" src="/static/photos/about-store.jpg" alt="" width={1400} height={2100} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </section>
+  </>
+);
+
+/** A plain text page (privacy, terms, delivery). Sections are fixed text written for this shop. */
+export const InfoPage: FC<{ title: string; intro: string; updated: string; sections: { heading: string; paras: string[] }[] }> = ({ title, intro, updated, sections }) => (
+  <section class="page info">
+    <div class="wrap narrow-text">
+      <h1>{title}</h1>
+      <p class="lead">{intro}</p>
+      <p class="note">Last updated {updated}</p>
+      {sections.map((s) => (
+        <section class="info-block">
+          <h2>{s.heading}</h2>
+          {s.paras.map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      ))}
+    </div>
+  </section>
+);
 
 export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="page">

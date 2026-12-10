@@ -1,4 +1,5 @@
-import type { Category, Colour, ProductDetail, ProductImage, ProductSummary, SpecRow, Variant } from "../../shared/catalogue";
+import { brandSlug } from "../../shared/catalogue";
+import type { Brand, Category, Colour, ProductDetail, ProductImage, ProductSummary, SpecRow, Variant } from "../../shared/catalogue";
 import { likePattern } from "../lib/db";
 
 /** Most products one list page ever loads. The shop has about 50 to 100. */
@@ -8,6 +9,8 @@ export type SortKey = "new" | "price-low" | "price-high";
 
 export interface ListOptions {
   categorySlug?: string | undefined;
+  /** Brand page: every spelling of the brand that has this slug (see brandNames). */
+  brandNames?: string[] | undefined;
   /** Search words matched against name and tagline. */
   q?: string;
   sort?: SortKey;
@@ -24,6 +27,7 @@ interface SummaryRow {
   slug: string;
   name: string;
   tagline: string;
+  brand: string;
   category_slug: string;
   category_name: string;
 }
@@ -58,14 +62,18 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
     where.push("c.slug = ?");
     binds.push(opts.categorySlug);
   }
+  if (opts.brandNames) {
+    where.push("p.brand IN (SELECT value FROM json_each(?))");
+    binds.push(JSON.stringify(opts.brandNames));
+  }
   const words = (opts.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
   for (const w of words) {
-    where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\')");
-    binds.push(likePattern(w), likePattern(w));
+    where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')");
+    binds.push(likePattern(w), likePattern(w), likePattern(w));
   }
   const { results: products } = await db
     .prepare(
-      `SELECT p.id, p.slug, p.name, p.tagline, c.slug AS category_slug, c.name AS category_name
+      `SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name
        FROM products p JOIN categories c ON c.id = p.category_id
        WHERE ${where.join(" AND ")}
        ORDER BY p.created_at DESC, p.id DESC LIMIT ?`,
@@ -98,6 +106,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
       tagline: p.tagline,
       categorySlug: p.category_slug,
       categoryName: p.category_name,
+      brand: p.brand.trim(),
       imageSrc: img?.src ?? "",
       imageAlt: img?.alt || p.name,
       variantCount: variants.length,
@@ -125,6 +134,44 @@ function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
     else m.set(k, [r]);
   }
   return m;
+}
+
+interface BrandGroup extends Brand {
+  /** Every spelling in the database that maps to this slug. */
+  names: string[];
+}
+
+async function brandGroups(db: D1Database): Promise<BrandGroup[]> {
+  const { results } = await db
+    .prepare("SELECT brand, COUNT(*) AS n FROM products WHERE status = 'published' GROUP BY brand")
+    .all<{ brand: string; n: number }>();
+  const groups = new Map<string, BrandGroup & { best: number }>();
+  for (const r of results) {
+    const slug = brandSlug(r.brand);
+    if (!slug) continue;
+    const g = groups.get(slug);
+    if (!g) groups.set(slug, { slug, name: r.brand.trim(), count: r.n, names: [r.brand], best: r.n });
+    else {
+      g.count += r.n;
+      g.names.push(r.brand);
+      // The most common spelling is the one shown.
+      if (r.n > g.best) {
+        g.best = r.n;
+        g.name = r.brand.trim();
+      }
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/** Brands that have published products, biggest first. */
+export async function listBrands(db: D1Database): Promise<Brand[]> {
+  return (await brandGroups(db)).map(({ slug, name, count }) => ({ slug, name, count }));
+}
+
+/** The brand with this slug and every spelling of it, or null when no published product has it. */
+export async function findBrand(db: D1Database, slug: string): Promise<(Brand & { names: string[] }) | null> {
+  return (await brandGroups(db)).find((g) => g.slug === slug) ?? null;
 }
 
 /** Number of published products per category slug, for the category tiles. */
