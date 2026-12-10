@@ -131,7 +131,9 @@ describe("starter catalogue", () => {
       .filter(Boolean);
     for (const st of statements) await ctx.env.DB.prepare(st).run();
   }
-  const catalogue = JSON.parse(readFileSync(path.join(ROOT, "seed", "catalogue", "catalogue.json"), "utf8")) as { products: { slug: string; images: [string, string][] }[] };
+  const catalogue = JSON.parse(readFileSync(path.join(ROOT, "seed", "catalogue", "catalogue.json"), "utf8")) as {
+    products: { slug: string; images: [string, string][]; versions: { label: string; mrp: number; price: number }[] }[];
+  };
 
   it("has a photo file for every entry, with names the media route accepts", () => {
     const text = sql();
@@ -139,30 +141,55 @@ describe("starter catalogue", () => {
     for (const p of catalogue.products) for (const [file] of p.images) expect(readFileSync(path.join(ROOT, "seed", "catalogue", "images", file)).byteLength).toBeGreaterThan(10_000);
   });
 
-  it("adds every product as a draft with no price, once, and never touches the owner's products", async () => {
+  it("adds every product with one priced version and publishes it, once, and never touches the owner's products", async () => {
     // The owner already has a product with one of the catalogue's web addresses.
     await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES ('owner-own-xxxxxx','jbl-flip-6','My own JBL listing',4,'published',1,1)").run();
+    // An earlier run left two starter drafts: one the owner has since edited, one untouched.
+    const cat = await ctx.env.DB.prepare("SELECT id FROM categories WHERE slug = 'mobiles'").first<{ id: number }>();
+    for (const [slug, updated] of [["oneplus-13r", 2], ["vivo-v50", 1]] as const) {
+      await ctx.env.DB.prepare("INSERT INTO products (uid, slug, name, category_id, status, created_at, updated_at) VALUES (?1, ?2, ?2, ?3, 'draft', 1, ?4)")
+        .bind(`starter-${slug}`, slug, cat!.id, updated)
+        .run();
+    }
     const text = sql();
     await run(text);
     await run(text);
-    const starter = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, SUM(status = 'draft') AS drafts FROM products WHERE uid LIKE 'starter-%'").first<{ n: number; drafts: number }>();
-    expect(starter).toEqual({ n: catalogue.products.length - 1, drafts: catalogue.products.length - 1 });
-    expect(await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.uid LIKE 'starter-%'").first<{ n: number }>()).toEqual({ n: 0 });
+    const starter = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, SUM(status = 'published') AS live FROM products WHERE uid LIKE 'starter-%'").first<{ n: number; live: number }>();
+    expect(starter).toEqual({ n: catalogue.products.length - 1, live: catalogue.products.length - 2 });
+    // The edited draft is left alone: no version, still a draft.
+    expect(await ctx.env.DB.prepare("SELECT p.status, COUNT(v.id) AS versions FROM products p LEFT JOIN product_variants v ON v.product_id = p.id WHERE p.slug = 'oneplus-13r'").first()).toEqual({ status: "draft", versions: 0 });
+    // The untouched draft from the earlier run got its price and went live.
+    expect(await ctx.env.DB.prepare("SELECT status FROM products WHERE slug = 'vivo-v50'").first()).toEqual({ status: "published" });
+    // One version each, priced from the catalogue in paise, stock 5.
+    const versions = await ctx.env.DB.prepare("SELECT COUNT(*) AS n, MIN(stock) AS lo, MAX(stock) AS hi, SUM(price_paise > mrp_paise) AS bad FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.uid LIKE 'starter-%'").first();
+    expect(versions).toEqual({ n: catalogue.products.length - 2, lo: 5, hi: 5, bad: 0 });
+    const s25 = catalogue.products.find((p) => p.slug === "samsung-galaxy-s25-ultra")!;
+    expect(await ctx.env.DB.prepare("SELECT label, mrp_paise, price_paise FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'samsung-galaxy-s25-ultra'").first()).toEqual({
+      label: s25.versions[0]!.label,
+      mrp_paise: s25.versions[0]!.mrp * 100,
+      price_paise: s25.versions[0]!.price * 100,
+    });
     const own = await ctx.env.DB.prepare("SELECT name, status FROM products WHERE slug = 'jbl-flip-6'").first();
     expect(own).toEqual({ name: "My own JBL listing", status: "published" });
     const images = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM product_images i JOIN products p ON p.id = i.product_id WHERE p.uid LIKE 'starter-%'").first<{ n: number }>();
     const expected = catalogue.products.filter((p) => p.slug !== "jbl-flip-6").reduce((sum, p) => sum + p.images.length, 0);
     expect(images!.n).toBe(expected);
-    const audits = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE details LIKE '%starter-catalogue%'").first<{ n: number }>();
-    expect(audits!.n).toBe(catalogue.products.length - 1);
-    // Drafts are not in the store.
-    expect((await app.request(`${ORIGIN}/products/samsung-galaxy-s25-ultra`, {}, ctx.env)).status).toBe(404);
+    // Audit: one "created" per new product, one "priced and published" per product that went live.
+    const created = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'product.created' AND details LIKE '%starter-catalogue%'").first<{ n: number }>();
+    expect(created!.n).toBe(catalogue.products.length - 3);
+    const priced = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'product.updated' AND details LIKE '%starter-catalogue%'").first<{ n: number }>();
+    expect(priced!.n).toBe(catalogue.products.length - 2);
+    // Live in the store with its price.
+    const page = await app.request(`${ORIGIN}/products/samsung-galaxy-s25-ultra`, {}, ctx.env);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("₹94,999");
   });
 
   it("opens the catalogue products in the admin with their photos", async () => {
     const row = await ctx.env.DB.prepare("SELECT id FROM products WHERE uid = 'starter-samsung-galaxy-s25-ultra'").first<{ id: number }>();
     const p = (await (await call(ctx.env, `/api/products/${row!.id}`, { cookie })).json()) as AdminProduct;
-    expect(p.status).toBe("draft");
+    expect(p.status).toBe("published");
+    expect(p.variants).toHaveLength(1);
     expect(p.images).toHaveLength(2);
     expect(p.specs.length).toBeGreaterThan(0);
   });

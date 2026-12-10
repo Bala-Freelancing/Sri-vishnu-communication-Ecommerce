@@ -1,5 +1,5 @@
 {
-  "_note": "Starter catalogue. Every product is added as a DRAFT with no versions, so nothing shows in the store and no price is shown until the owner adds versions (price, MRP, stock) in /admin and publishes. Specifications are the main published ones for each model; the owner should check them against the box before publishing. Photos are free-licence stock pictures of the same kind of product, not always the exact model (see CREDITS.md).",
+  "_note": "Starter catalogue. Every product comes with one version (price, MRP and stock) and is published. Prices are typical Indian online prices researched in December 2026 and stock is set to 5: the owner should check both in /admin. Products the owner has already edited, published or priced are never changed. Specifications are the main published ones for each model; photos are free-licence stock pictures of the same kind of product, not always the exact model (see CREDITS.md).",
   "products": [
     {
       "slug": "samsung-galaxy-s25-ultra",
@@ -10,7 +10,8 @@
       "description": "The top Galaxy phone: a large, bright display, Samsung's most capable camera system and the S Pen tucked into the body for notes and editing.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
       "highlights": ["6.9-inch Dynamic AMOLED 2X display", "Snapdragon 8 Elite for Galaxy", "200 MP main camera", "5000 mAh battery", "Built-in S Pen"],
       "specs": [["Display", "6.9-inch QHD+ Dynamic AMOLED 2X, 120 Hz"], ["Processor", "Snapdragon 8 Elite for Galaxy"], ["Main camera", "200 MP"], ["Battery", "5000 mAh"], ["Software", "Android with One UI"]],
-      "images": [["phone-galaxy-s25-ultra-1.jpg", "Samsung Galaxy S25 Ultra, back"], ["phone-galaxy-s25-ultra-2.jpg", "Samsung Galaxy S25 Ultra, standing"]]
+      "images": [["phone-galaxy-s25-ultra-1.jpg", "Samsung Galaxy S25 Ultra, back"], ["phone-galaxy-s25-ultra-2.jpg", "Samsung Galaxy S25 Ultra, standing"]],
+      "versions": [{"label": "12 GB + 256 GB", "mrp": 129999, "price": 94999}]
     },
     {
       "slug": "apple-iphone-16",
@@ -21,7 +22,8 @@
       "description": "The iPhone 16 brings Apple's A18 chip, a 48 MP main camera and a dedicated Camera Control button for quick photos and video.\n\nAsk us on WhatsApp for storage options, colours and current offers.",
       "highlights": ["6.1-inch Super Retina XDR display", "A18 chip", "48 MP Fusion camera", "Camera Control and Action button"],
       "specs": [["Display", "6.1-inch Super Retina XDR"], ["Chip", "A18"], ["Main camera", "48 MP Fusion"], ["Software", "iOS"]],
-      "images": [["phone-iphone-16.jpg", "Apple iPhone, back"]]
+      "images": [["phone-iphone-16.jpg", "Apple iPhone, back"]],
+      "versions": [{"label": "128 GB", "mrp": 89900, "price": 69900}]
     },
     {
       "slug": "oneplus-13r",
@@ -32,7 +34,8 @@
       "description": "Fast, smooth and long-lasting: the OnePlus 13R pairs a Snapdragon 8 Gen 3 chip with a large battery and a bright AMOLED screen.\n\nAsk us on WhatsApp for versions, colours and today's price.",
       "highlights": ["6.78-inch AMOLED display", "Snapdragon 8 Gen 3", "50 MP main camera", "6000 mAh battery"],
       "specs": [["Display", "6.78-inch AMOLED"], ["Processor", "Snapdragon 8 Gen 3"], ["Main camera", "50 MP"], ["Battery", "6000 mAh"], ["Software", "Android with OxygenOS"]],
-      "images": [["phone-oneplus-13r.jpg", "OnePlus phone, back"]]
+      "images": [["phone-oneplus-13r.jpg", "OnePlus phone, back"]],
+      "versions": [{"label": "12 GB + 256 GB", "mrp": 42999, "price": 39999}]
     },
     {
       "slug": "nothing-phone-2a",
@@ -43,7 +46,8 @@
       "description": "A clean, playful design with the Glyph Interface lights on the back, dual 50 MP cameras and a smooth, uncluttered Nothing OS.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["6.7-inch AMOLED display", "MediaTek Dimensity 7200 Pro", "Dual 50 MP rear cameras", "5000 mAh battery", "Glyph Interface"],
       "specs": [["Display", "6.7-inch AMOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 7200 Pro"], ["Rear cameras", "50 MP + 50 MP"], ["Battery", "5000 mAh"]],
-      "images": [["phone-nothing-2a.jpg", "Nothing Phone, back"]]
+      "images": [["phone-nothing-2a.jpg", "Nothing Phone, back"]],
+      "versions": [{"label": "8 GB + 128 GB", "mrp": 25999, "price": 17999}]
     },
     {
       "slug": "redmi-note-14-pro-5g",
@@ -54,7 +58,8 @@
       "description": "A well-rounded mid-range phone with a sharp AMOLED screen, a stabilised 50 MP camera and a big battery.\n\nAsk us on WhatsApp for versions, colours and today's price.",
       "highlights": ["6.67-inch 1.5K AMOLED display", "MediaTek Dimensity 7300-Ultra", "50 MP main camera with OIS", "5500 mAh battery"],
       "specs": [["Display", "6.67-inch 1.5K AMOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 7300-Ultra"], ["Main camera", "50 MP with OIS"], ["Battery", "5500 mAh"]],
-      "images": [["phone-redmi-note-14-pro.jpg", "Redmi phones, back"]]
+      "images": [["phone-redmi-note-14-pro.jpg", "Redmi phones, back"]],
+      "versions": [{"label": "8 GB + 128 GB", "mrp": 28999, "price": 21899}]
     },
     {
       "slug": "vivo-v50",
@@ -65,7 +70,8 @@
       "description": "Made for portraits: ZEISS-tuned cameras front and back, a large curved AMOLED display and a big battery in a slim design.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["6.77-inch AMOLED display", "Snapdragon 7 Gen 3", "50 MP ZEISS main camera", "6000 mAh battery"],
       "specs": [["Display", "6.77-inch AMOLED, 120 Hz"], ["Processor", "Snapdragon 7 Gen 3"], ["Main camera", "50 MP ZEISS"], ["Battery", "6000 mAh"]],
-      "images": [["phone-vivo-v50.jpg", "Vivo phone, camera close-up"]]
+      "images": [["phone-vivo-v50.jpg", "Vivo phone, camera close-up"]],
+      "versions": [{"label": "8 GB + 128 GB", "mrp": 39999, "price": 29999}]
     },
     {
       "slug": "apple-ipad-a16",
@@ -76,7 +82,8 @@
       "description": "Great for study, work and entertainment, with an 11-inch Liquid Retina display and the A16 chip.\n\nAsk us on WhatsApp for Wi-Fi and cellular versions, storage and colours.",
       "highlights": ["11-inch Liquid Retina display", "A16 chip", "12 MP front and back cameras", "Touch ID"],
       "specs": [["Display", "11-inch Liquid Retina"], ["Chip", "A16"], ["Cameras", "12 MP front, 12 MP back"], ["Software", "iPadOS"]],
-      "images": [["tablet-ipad.jpg", "Apple iPad, front"]]
+      "images": [["tablet-ipad.jpg", "Apple iPad, front"]],
+      "versions": [{"label": "128 GB, Wi-Fi", "mrp": 34900, "price": 32900}]
     },
     {
       "slug": "redmi-pad-pro",
@@ -87,7 +94,8 @@
       "description": "A large, sharp screen for films, classes and work, with a battery that lasts for days of normal use.\n\nAsk us on WhatsApp for versions and today's price.",
       "highlights": ["12.1-inch 2.5K display, 120 Hz", "Snapdragon 7s Gen 2", "10000 mAh battery"],
       "specs": [["Display", "12.1-inch 2.5K, 120 Hz"], ["Processor", "Snapdragon 7s Gen 2"], ["Battery", "10000 mAh"]],
-      "images": [["tablet-redmi-pad-pro.jpg", "Redmi tablet, front"]]
+      "images": [["tablet-redmi-pad-pro.jpg", "Redmi tablet, front"]],
+      "versions": [{"label": "8 GB + 128 GB", "mrp": 26999, "price": 23999}]
     },
     {
       "slug": "samsung-galaxy-tab-a9-plus",
@@ -98,7 +106,8 @@
       "description": "An easy, affordable tablet with a smooth 11-inch screen and quad speakers for videos and online classes.\n\nAsk us on WhatsApp for Wi-Fi and 5G versions.",
       "highlights": ["11-inch display, 90 Hz", "Quad speakers with Dolby Atmos", "7040 mAh battery"],
       "specs": [["Display", "11-inch, 90 Hz"], ["Speakers", "Quad speakers, Dolby Atmos"], ["Battery", "7040 mAh"]],
-      "images": [["tablet-galaxy-tab-a9.jpg", "Samsung tablet, front"]]
+      "images": [["tablet-galaxy-tab-a9.jpg", "Samsung tablet, front"]],
+      "versions": [{"label": "8 GB + 128 GB, Wi-Fi", "mrp": 27999, "price": 19999}]
     },
     {
       "slug": "sony-bravia-55-4k-google-tv",
@@ -109,7 +118,8 @@
       "description": "A 55-inch 4K television with Sony's picture processing and Google TV for all your apps in one place.\n\nAsk us about wall mounting, installation and today's price.",
       "highlights": ["55-inch 4K Ultra HD (3840 × 2160)", "Google TV with voice search", "HDR support"],
       "specs": [["Screen size", "55 inch"], ["Resolution", "4K Ultra HD (3840 × 2160)"], ["Smart platform", "Google TV"]],
-      "images": [["tv-sony-bravia-55.jpg", "55 inch TV on a wall"]]
+      "images": [["tv-sony-bravia-55.jpg", "55 inch TV on a wall"]],
+      "versions": [{"label": "55 inch", "mrp": 99900, "price": 57990}]
     },
     {
       "slug": "lg-43-4k-uhd-smart-tv",
@@ -120,7 +130,8 @@
       "description": "A compact 4K smart TV for bedrooms and smaller living rooms, with LG's webOS for streaming apps.\n\nAsk us about installation and today's price.",
       "highlights": ["43-inch 4K Ultra HD", "webOS smart platform", "HDR10 support"],
       "specs": [["Screen size", "43 inch"], ["Resolution", "4K Ultra HD (3840 × 2160)"], ["Smart platform", "webOS"]],
-      "images": [["tv-lg-43.jpg", "43 inch smart TV on a wall"]]
+      "images": [["tv-lg-43.jpg", "43 inch smart TV on a wall"]],
+      "versions": [{"label": "43 inch", "mrp": 49990, "price": 32490}]
     },
     {
       "slug": "samsung-43-crystal-4k-smart-tv",
@@ -131,7 +142,8 @@
       "description": "A popular 43-inch 4K TV with Samsung's Crystal Processor 4K and Tizen for streaming apps.\n\nAsk us about installation and today's price.",
       "highlights": ["43-inch Crystal 4K UHD", "Crystal Processor 4K", "Tizen smart platform"],
       "specs": [["Screen size", "43 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Smart platform", "Tizen"]],
-      "images": [["tv-samsung-crystal-43.jpg", "43 inch smart TV on a wall"]]
+      "images": [["tv-samsung-crystal-43.jpg", "43 inch smart TV on a wall"]],
+      "versions": [{"label": "43 inch", "mrp": 47900, "price": 31990}]
     },
     {
       "slug": "jbl-flip-6",
@@ -142,7 +154,8 @@
       "description": "A rugged, portable speaker for home, travel and the terrace, with JBL Pro Sound and up to 12 hours of play.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["IP67 waterproof and dustproof", "Up to 12 hours of playtime", "PartyBoost to pair two speakers"],
       "specs": [["Water resistance", "IP67"], ["Battery life", "Up to 12 hours"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-jbl-flip-6.jpg", "JBL Flip portable speaker"]]
+      "images": [["audio-jbl-flip-6.jpg", "JBL Flip portable speaker"]],
+      "versions": [{"label": "Flip 6", "mrp": 13999, "price": 8999}]
     },
     {
       "slug": "jbl-clip-5",
@@ -153,7 +166,8 @@
       "description": "Small enough to clip on a bag, loud enough for a room, with an integrated carabiner and IP67 protection.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["Integrated carabiner", "IP67 waterproof and dustproof", "Up to 12 hours of playtime"],
       "specs": [["Water resistance", "IP67"], ["Battery life", "Up to 12 hours"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-jbl-clip-5.jpg", "JBL Clip portable speaker"]]
+      "images": [["audio-jbl-clip-5.jpg", "JBL Clip portable speaker"]],
+      "versions": [{"label": "Clip 5", "mrp": 6999, "price": 4999}]
     },
     {
       "slug": "samsung-galaxy-buds-fe",
@@ -164,7 +178,8 @@
       "description": "Everyday wireless earbuds with active noise cancellation and a secure wing-tip fit, made to work smoothly with Galaxy phones.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["Active noise cancellation", "Secure wing-tip fit", "Galaxy Wearable app support"],
       "specs": [["Type", "True wireless earbuds"], ["Noise cancellation", "Active (ANC)"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-galaxy-buds-fe.jpg", "Samsung Galaxy Buds charging case"]]
+      "images": [["audio-galaxy-buds-fe.jpg", "Samsung Galaxy Buds charging case"]],
+      "versions": [{"label": "Galaxy Buds FE", "mrp": 9999, "price": 5999}]
     },
     {
       "slug": "boat-airdopes-141",
@@ -175,7 +190,8 @@
       "description": "Popular, affordable earbuds with long playback from the charging case, clear calls and a low-latency mode for games.\n\nAsk us on WhatsApp for colours and today's price.",
       "highlights": ["Up to 42 hours playback with the case", "ENx noise reduction for calls", "BEAST mode low latency"],
       "specs": [["Type", "True wireless earbuds"], ["Playback", "Up to 42 hours with case"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-boat-airdopes.jpg", "True wireless earbuds in an open case"]]
+      "images": [["audio-boat-airdopes.jpg", "True wireless earbuds in an open case"]],
+      "versions": [{"label": "Airdopes 141", "mrp": 4490, "price": 999}]
     },
     {
       "slug": "apple-watch-se-40mm",
@@ -186,7 +202,8 @@
       "description": "Fitness tracking, notifications and safety features like Crash Detection, in a light aluminium case.\n\nAsk us on WhatsApp for sizes, colours and today's price.",
       "highlights": ["Retina display", "Crash Detection and Fall Detection", "Heart-rate notifications", "Water resistant to 50 m"],
       "specs": [["Case size", "40 mm"], ["Water resistance", "50 m"], ["Works with", "iPhone"]],
-      "images": [["wear-apple-watch-se.jpg", "Apple Watch with a black band"]]
+      "images": [["wear-apple-watch-se.jpg", "Apple Watch with a black band"]],
+      "versions": [{"label": "40 mm, GPS", "mrp": 24900, "price": 21999}]
     },
     {
       "slug": "samsung-653l-side-by-side-refrigerator",
@@ -197,7 +214,8 @@
       "description": "Plenty of room for a big family, with fridge and freezer side by side and Samsung's quiet, efficient Digital Inverter compressor.\n\nAsk us about delivery, installation and today's price.",
       "highlights": ["653 litre capacity", "Frost free", "Digital Inverter compressor"],
       "specs": [["Capacity", "653 litres"], ["Type", "Side-by-side, frost free"], ["Compressor", "Digital Inverter"]],
-      "images": [["fridge-lg-sbs.jpg", "Stainless steel side-by-side refrigerator"]]
+      "images": [["fridge-lg-sbs.jpg", "Stainless steel side-by-side refrigerator"]],
+      "versions": [{"label": "653 L", "mrp": 112990, "price": 79990}]
     },
     {
       "slug": "lg-french-door-refrigerator",
@@ -208,7 +226,8 @@
       "description": "Wide fridge shelves at eye level behind two doors, with the freezer drawer below and LG's Inverter Linear Compressor.\n\nAsk us for available capacities, delivery and today's price.",
       "highlights": ["French door with bottom freezer", "Frost free", "Inverter Linear Compressor"],
       "specs": [["Type", "French door, frost free"], ["Compressor", "Inverter Linear"]],
-      "images": [["fridge-samsung-sbs.jpg", "Stainless steel French door refrigerator in a kitchen"]]
+      "images": [["fridge-samsung-sbs.jpg", "Stainless steel French door refrigerator in a kitchen"]],
+      "versions": [{"label": "Standard", "mrp": 129990, "price": 94990}]
     },
     {
       "slug": "godrej-180l-single-door-refrigerator",
@@ -219,7 +238,8 @@
       "description": "Simple, reliable cooling for small kitchens and families, with a compact single door design.\n\nAsk us about colours, delivery and today's price.",
       "highlights": ["180 litre capacity", "Direct cool", "Single door"],
       "specs": [["Capacity", "180 litres"], ["Type", "Single door, direct cool"]],
-      "images": [["fridge-godrej-single.jpg", "White single door refrigerator in a kitchen"]]
+      "images": [["fridge-godrej-single.jpg", "White single door refrigerator in a kitchen"]],
+      "versions": [{"label": "180 L", "mrp": 16990, "price": 12990}]
     },
     {
       "slug": "ifb-7kg-5-star-front-load-washing-machine",
@@ -230,7 +250,8 @@
       "description": "A fully automatic front loader that is gentle on clothes and easy on water and power.\n\nAsk us about delivery, installation and today's price.",
       "highlights": ["7 kg capacity", "5 star energy rating", "Fully automatic front load"],
       "specs": [["Capacity", "7 kg"], ["Energy rating", "5 star"], ["Type", "Fully automatic, front load"]],
-      "images": [["wash-ifb-front-load.jpg", "White front load washing machine"]]
+      "images": [["wash-ifb-front-load.jpg", "White front load washing machine"]],
+      "versions": [{"label": "7 kg", "mrp": 42350, "price": 36790}]
     },
     {
       "slug": "lg-8kg-5-star-front-load-washing-machine",
@@ -241,7 +262,8 @@
       "description": "An 8 kg front loader for larger families, with LG's quiet Direct Drive inverter motor.\n\nAsk us about delivery, installation and today's price.",
       "highlights": ["8 kg capacity", "5 star energy rating", "Direct Drive inverter motor"],
       "specs": [["Capacity", "8 kg"], ["Energy rating", "5 star"], ["Motor", "Inverter Direct Drive"]],
-      "images": [["wash-lg-front-load.jpg", "White front load washing machine in a laundry room"]]
+      "images": [["wash-lg-front-load.jpg", "White front load washing machine in a laundry room"]],
+      "versions": [{"label": "8 kg", "mrp": 52990, "price": 39090}]
     },
     {
       "slug": "samsung-7kg-5-star-front-load-washing-machine",
@@ -252,7 +274,8 @@
       "description": "A quiet, efficient front loader with Samsung's Digital Inverter motor and a Hygiene Steam cycle.\n\nAsk us about delivery, installation and today's price.",
       "highlights": ["7 kg capacity", "5 star energy rating", "Digital Inverter motor", "Hygiene Steam"],
       "specs": [["Capacity", "7 kg"], ["Energy rating", "5 star"], ["Motor", "Digital Inverter"]],
-      "images": [["wash-samsung-front-load.jpg", "Front load washing machine under a counter"]]
+      "images": [["wash-samsung-front-load.jpg", "Front load washing machine under a counter"]],
+      "versions": [{"label": "7 kg", "mrp": 37900, "price": 29990}]
     },
     {
       "slug": "lg-1-5-ton-5-star-dual-inverter-split-ac",
@@ -263,7 +286,8 @@
       "description": "A 5 star split AC for medium rooms, with LG's DUAL Inverter compressor and copper condenser.\n\nAsk us about installation, stabilisers and today's price.",
       "highlights": ["1.5 ton capacity", "5 star energy rating", "DUAL Inverter compressor", "Copper condenser"],
       "specs": [["Capacity", "1.5 ton"], ["Energy rating", "5 star"], ["Type", "Split, inverter"], ["Condenser", "Copper"]],
-      "images": [["ac-lg-split.jpg", "LG split air conditioner indoor unit"]]
+      "images": [["ac-lg-split.jpg", "LG split air conditioner indoor unit"]],
+      "versions": [{"label": "1.5 Ton", "mrp": 83990, "price": 49800}]
     },
     {
       "slug": "daikin-1-ton-3-star-inverter-split-ac",
@@ -274,7 +298,8 @@
       "description": "A 1 ton inverter split AC, ideal for bedrooms and small offices.\n\nAsk us about installation and today's price.",
       "highlights": ["1 ton capacity", "3 star energy rating", "Inverter compressor"],
       "specs": [["Capacity", "1 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter"]],
-      "images": [["ac-daikin-split.jpg", "Split air conditioner in a bright room"]]
+      "images": [["ac-daikin-split.jpg", "Split air conditioner in a bright room"]],
+      "versions": [{"label": "1 Ton", "mrp": 44800, "price": 32990}]
     },
     {
       "slug": "voltas-1-5-ton-3-star-window-ac",
@@ -285,7 +310,8 @@
       "description": "A window AC that fits in one opening with no outdoor unit, easy to install and service.\n\nAsk us about installation and today's price.",
       "highlights": ["1.5 ton capacity", "3 star energy rating", "Copper condenser"],
       "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Window"]],
-      "images": [["ac-voltas-window.jpg", "Window air conditioner"]]
+      "images": [["ac-voltas-window.jpg", "Window air conditioner"]],
+      "versions": [{"label": "1.5 Ton", "mrp": 51990, "price": 33990}]
     },
     {
       "slug": "blue-star-1-5-ton-3-star-inverter-split-ac",
@@ -296,7 +322,8 @@
       "description": "Reliable inverter cooling for living rooms and bedrooms.\n\nAsk us about installation and today's price.",
       "highlights": ["1.5 ton capacity", "3 star energy rating", "Inverter compressor"],
       "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter"]],
-      "images": [["ac-bluestar-split.jpg", "Split air conditioner above a living area"]]
+      "images": [["ac-bluestar-split.jpg", "Split air conditioner above a living area"]],
+      "versions": [{"label": "1.5 Ton", "mrp": 58000, "price": 36740}]
     },
     {
       "slug": "samsung-28l-convection-microwave-oven",
@@ -307,7 +334,8 @@
       "description": "A convection microwave for baking, grilling and everyday reheating, with an easy-clean ceramic enamel cavity.\n\nAsk us on WhatsApp for today's price.",
       "highlights": ["28 litre capacity", "Convection, grill and microwave", "Ceramic enamel cavity"],
       "specs": [["Capacity", "28 litres"], ["Type", "Convection"]],
-      "images": [["kitchen-samsung-microwave.jpg", "Samsung microwave oven on a counter"]]
+      "images": [["kitchen-samsung-microwave.jpg", "Samsung microwave oven on a counter"]],
+      "versions": [{"label": "28 L", "mrp": 18990, "price": 14370}]
     },
     {
       "slug": "ifb-20l-solo-microwave-oven",
@@ -318,7 +346,8 @@
       "description": "A simple solo microwave for reheating, defrosting and quick cooking.\n\nAsk us on WhatsApp for today's price.",
       "highlights": ["20 litre capacity", "Solo microwave"],
       "specs": [["Capacity", "20 litres"], ["Type", "Solo"]],
-      "images": [["kitchen-ifb-microwave.jpg", "White microwave oven in a kitchen"]]
+      "images": [["kitchen-ifb-microwave.jpg", "White microwave oven in a kitchen"]],
+      "versions": [{"label": "20 L", "mrp": 9190, "price": 6990}]
     },
     {
       "slug": "philips-daily-collection-blender",
@@ -329,7 +358,200 @@
       "description": "An easy everyday blender with a large jar for smoothies, shakes and purees.\n\nAsk us on WhatsApp for today's price.",
       "highlights": ["Large blending jar", "Simple speed control"],
       "specs": [["Type", "Jar blender"]],
-      "images": [["kitchen-philips-blender.jpg", "White jar blender with a smoothie"]]
+      "images": [["kitchen-philips-blender.jpg", "White jar blender with a smoothie"]],
+      "versions": [{"label": "Standard", "mrp": 3995, "price": 2799}]
+    },
+    {
+      "slug": "apple-iphone-17",
+      "name": "Apple iPhone 17",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "A 120 Hz ProMotion display, the A19 chip and two 48 MP cameras",
+      "description": "Apple's 2025 iPhone brings the smooth 120 Hz ProMotion display to the standard model, with the A19 chip and a 48 MP ultra wide camera alongside the 48 MP main camera.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["6.3-inch Super Retina XDR with ProMotion", "A19 chip", "48 MP main and 48 MP ultra wide cameras", "18 MP Center Stage front camera", "256 GB storage to start"],
+      "specs": [["Display", "6.3-inch Super Retina XDR, ProMotion up to 120 Hz"], ["Chip", "A19"], ["Rear cameras", "48 MP Fusion main + 48 MP ultra wide"], ["Front camera", "18 MP Center Stage"], ["Storage", "256 GB"]],
+      "images": [["phone-iphone-17.jpg", "Apple iPhone, front"]],
+      "versions": [{"label": "256 GB", "mrp": 82900, "price": 79900}]
+    },
+    {
+      "slug": "motorola-edge-60-pro",
+      "name": "Motorola Edge 60 Pro",
+      "brand": "Motorola",
+      "category": "mobiles",
+      "tagline": "Curved pOLED display, three 50 MP-class cameras and IP68/IP69",
+      "description": "A slim curved-screen phone with a large 6000 mAh battery, fast 90 W charging and a 3x telephoto camera, built to IP68 and IP69 water and dust protection.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["6.7-inch 1.5K curved pOLED, 120 Hz", "MediaTek Dimensity 8350 Extreme", "50 MP main, 50 MP ultra wide, 10 MP 3x telephoto", "6000 mAh battery, 90 W charging", "IP68 and IP69 rated"],
+      "specs": [["Display", "6.7-inch 1.5K pOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 8350 Extreme"], ["Rear cameras", "50 MP + 50 MP ultra wide + 10 MP 3x telephoto"], ["Battery", "6000 mAh, 90 W TurboPower"], ["Protection", "IP68 / IP69"]],
+      "images": [["phone-moto-edge-60-pro.jpg", "Motorola smartphone, side view"]],
+      "versions": [{"label": "8 GB + 256 GB", "mrp": 33999, "price": 29999}]
+    },
+    {
+      "slug": "samsung-galaxy-tab-s10-lite",
+      "name": "Samsung Galaxy Tab S10 Lite",
+      "brand": "Samsung",
+      "category": "tablets",
+      "tagline": "A 10.9-inch Galaxy tablet with the S Pen in the box",
+      "description": "An easy everyday tablet for study, notes and streaming, with the S Pen included and a long-lasting 8000 mAh battery.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["10.9-inch display", "S Pen included", "Exynos 1380 processor", "8000 mAh battery"],
+      "specs": [["Display", "10.9-inch"], ["Processor", "Exynos 1380"], ["Stylus", "S Pen in the box"], ["Battery", "8000 mAh"], ["Connectivity", "Wi-Fi"]],
+      "images": [["tablet-galaxy-tab-s10-lite.jpg", "Tablet with a stylus on a desk"]],
+      "versions": [{"label": "6 GB + 128 GB, Wi-Fi", "mrp": 39999, "price": 34999}]
+    },
+    {
+      "slug": "oneplus-pad-3",
+      "name": "OnePlus Pad 3",
+      "brand": "OnePlus",
+      "category": "tablets",
+      "tagline": "A 13.2-inch 3.4K tablet with Snapdragon 8 Elite",
+      "description": "A big-screen tablet for work and entertainment: a sharp 13.2-inch 144 Hz display, flagship Snapdragon 8 Elite performance and a 12,140 mAh battery with 80 W charging.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["13.2-inch 3.4K display, 144 Hz", "Snapdragon 8 Elite", "12,140 mAh battery", "80 W SUPERVOOC charging"],
+      "specs": [["Display", "13.2-inch 3.4K, 144 Hz"], ["Processor", "Snapdragon 8 Elite"], ["Battery", "12,140 mAh"], ["Charging", "80 W SUPERVOOC"], ["Memory", "12 GB RAM, 256 GB storage"]],
+      "images": [["tablet-oneplus-pad-3.jpg", "Tablet being used with a stylus"]],
+      "versions": [{"label": "12 GB + 256 GB", "mrp": 49999, "price": 49999}]
+    },
+    {
+      "slug": "samsung-55-crystal-uhd-4k-vision-ai-tv",
+      "name": "Samsung 55 inch Crystal UHD 4K Vision AI Smart TV",
+      "brand": "Samsung",
+      "category": "smart-tvs",
+      "tagline": "A 55-inch 4K Samsung TV with Crystal Processor 4K",
+      "description": "A 55-inch 4K Smart TV for the living room, with Samsung's Crystal Processor 4K to upscale everyday content and the Tizen smart TV platform for streaming apps.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["55-inch 4K Ultra HD screen", "Crystal Processor 4K", "Vision AI features", "Tizen smart TV with popular apps"],
+      "specs": [["Screen size", "55 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Processor", "Crystal Processor 4K"], ["Smart platform", "Tizen"]],
+      "images": [["tv-samsung-55-crystal.jpg", "Flat-screen TV"]],
+      "versions": [{"label": "55 inch", "mrp": 54900, "price": 48990}]
+    },
+    {
+      "slug": "lg-55-ua82-4k-smart-tv",
+      "name": "LG 55 inch UA82 4K Ultra HD Smart TV",
+      "brand": "LG",
+      "category": "smart-tvs",
+      "tagline": "A 55-inch 4K LG TV with webOS",
+      "description": "A 55-inch 4K Smart TV from LG with the webOS platform for streaming apps, a good fit for a large living room.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["55-inch 4K Ultra HD screen", "webOS smart TV", "HDR10 support", "60 Hz panel"],
+      "specs": [["Screen size", "55 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Smart platform", "webOS"], ["Refresh rate", "60 Hz"], ["Model", "55UA82006LA"]],
+      "images": [["tv-lg-55-ua82.jpg", "Flat-screen TV"]],
+      "versions": [{"label": "55 inch", "mrp": 64990, "price": 40590}]
+    },
+    {
+      "slug": "apple-airpods-4",
+      "name": "Apple AirPods 4",
+      "brand": "Apple",
+      "category": "audio-wearables",
+      "tagline": "Open-fit AirPods with the H2 chip and a USB-C case",
+      "description": "Apple's open-fit earbuds with the H2 chip, Personalised Spatial Audio and a compact USB-C charging case.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["H2 chip", "Personalised Spatial Audio", "USB-C charging case", "Dust, sweat and water resistant (IP54)"],
+      "specs": [["Type", "Open-fit wireless earbuds"], ["Chip", "H2"], ["Charging", "USB-C case"], ["Water resistance", "IP54"]],
+      "images": [["audio-airpods-4.jpg", "White wireless earbuds in a charging case"]],
+      "versions": [{"label": "AirPods 4", "mrp": 12900, "price": 11999}]
+    },
+    {
+      "slug": "samsung-galaxy-watch8-40mm",
+      "name": "Samsung Galaxy Watch8 40 mm",
+      "brand": "Samsung",
+      "category": "audio-wearables",
+      "tagline": "A slim Galaxy smartwatch with advanced health tracking",
+      "description": "Samsung's 2025 smartwatch with a bright AMOLED display, Wear OS and detailed sleep, heart and fitness tracking. Works best with a Samsung Galaxy phone.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["40 mm case with AMOLED display", "Wear OS with One UI 8 Watch", "Sleep, heart rate and fitness tracking", "Bluetooth model"],
+      "specs": [["Case size", "40 mm"], ["Display", "Super AMOLED"], ["Software", "Wear OS with One UI 8 Watch"], ["Connectivity", "Bluetooth"]],
+      "images": [["watch-galaxy-watch8.jpg", "Smartwatch with a dark strap"]],
+      "versions": [{"label": "40 mm, Bluetooth", "mrp": 32999, "price": 21999}]
+    },
+    {
+      "slug": "whirlpool-467l-frost-free-double-door-refrigerator",
+      "name": "Whirlpool 467 L Frost Free Double Door Refrigerator",
+      "brand": "Whirlpool",
+      "category": "refrigerators",
+      "tagline": "A large convertible double door fridge with an inverter compressor",
+      "description": "A roomy frost free double door refrigerator for bigger families, with a convertible freezer and an inverter compressor for quieter, efficient running.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["467 litres", "Frost free, double door", "Convertible freezer", "Inverter compressor"],
+      "specs": [["Capacity", "467 litres"], ["Type", "Double door, frost free"], ["Energy rating", "2 star"], ["Compressor", "Inverter"], ["Model", "IF INV CNV 515"]],
+      "images": [["fridge-whirlpool-double.jpg", "Double door refrigerator with doors open"]],
+      "versions": [{"label": "467 L", "mrp": 58600, "price": 42730}]
+    },
+    {
+      "slug": "haier-596l-side-by-side-refrigerator",
+      "name": "Haier 596 L Side by Side Refrigerator",
+      "brand": "Haier",
+      "category": "refrigerators",
+      "tagline": "A 596-litre side-by-side fridge for big families",
+      "description": "A spacious side-by-side refrigerator with frost free cooling and plenty of door and shelf space for a large household.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["596 litres", "Side-by-side, frost free", "Inverter compressor", "Large door shelves"],
+      "specs": [["Capacity", "596 litres"], ["Type", "Side-by-side, frost free"], ["Compressor", "Inverter"], ["Model", "HRS-682WUSU1"]],
+      "images": [["fridge-haier-sbs.jpg", "Stainless steel refrigerator in a kitchen"]],
+      "versions": [{"label": "596 L", "mrp": 107000, "price": 78990}]
+    },
+    {
+      "slug": "whirlpool-stainwash-pro-7-5kg-top-load-washing-machine",
+      "name": "Whirlpool Stainwash Pro 7.5 kg Top Load Washing Machine",
+      "brand": "Whirlpool",
+      "category": "washing-machines",
+      "tagline": "A fully automatic top loader with a stain wash programme",
+      "description": "An easy-to-use fully automatic top load washing machine with Whirlpool's Stainwash programme for tough everyday stains.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["7.5 kg capacity", "Fully automatic top load", "Stainwash programme", "Grey finish"],
+      "specs": [["Capacity", "7.5 kg"], ["Type", "Fully automatic, top load"], ["Colour", "Grey"]],
+      "images": [["wash-whirlpool-top.jpg", "Top load washing machine in a laundry room"]],
+      "versions": [{"label": "7.5 kg", "mrp": 21970, "price": 18390}]
+    },
+    {
+      "slug": "haier-9kg-front-load-washing-machine",
+      "name": "Haier 9 kg Front Load Washing Machine",
+      "brand": "Haier",
+      "category": "washing-machines",
+      "tagline": "A 9 kg front loader with a Direct Motion motor",
+      "description": "A large-capacity front load washing machine with a quiet Direct Motion motor, suited to bigger families and bulky loads.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["9 kg capacity", "Fully automatic front load", "Direct Motion motor", "Black finish"],
+      "specs": [["Capacity", "9 kg"], ["Type", "Fully automatic, front load"], ["Motor", "Direct Motion"], ["Model", "HW90-DM14959CBKU1"]],
+      "images": [["wash-haier-front.jpg", "Front load washing machine"]],
+      "versions": [{"label": "9 kg", "mrp": 56990, "price": 42470}]
+    },
+    {
+      "slug": "panasonic-1-5-ton-5-star-inverter-split-ac",
+      "name": "Panasonic 1.5 Ton 5 Star Inverter Split AC",
+      "brand": "Panasonic",
+      "category": "air-conditioners",
+      "tagline": "An efficient 5 star inverter AC for medium rooms",
+      "description": "A 1.5 ton 5 star inverter split AC for medium-sized rooms, built for low running costs through long summers.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["1.5 ton, for medium rooms", "5 star energy rating", "Inverter compressor"],
+      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "5 star"], ["Type", "Split, inverter"], ["Model", "CS/CU-NU18BKY5WX"]],
+      "images": [["ac-panasonic-split.jpg", "Wall-mounted split AC"]],
+      "versions": [{"label": "1.5 Ton", "mrp": 63400, "price": 47990}]
+    },
+    {
+      "slug": "godrej-1-5-ton-3-star-inverter-split-ac",
+      "name": "Godrej 1.5 Ton 3 Star 5-in-1 Convertible Inverter Split AC",
+      "brand": "Godrej",
+      "category": "air-conditioners",
+      "tagline": "A convertible inverter AC that cools even at 52°C outside",
+      "description": "A 1.5 ton inverter split AC with 5-in-1 convertible cooling, so you can run it at lower capacity on milder days and save power.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["1.5 ton, 3 star", "5-in-1 convertible cooling", "Cools at 52°C outside", "Self clean"],
+      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter, 5-in-1 convertible"], ["Model", "18Q3TH WA"]],
+      "images": [["ac-godrej-split.jpg", "Outdoor unit of a split AC"]],
+      "versions": [{"label": "1.5 Ton", "mrp": 45300, "price": 31990}]
+    },
+    {
+      "slug": "prestige-grace-750w-mixer-grinder",
+      "name": "Prestige Grace 750 W Mixer Grinder",
+      "brand": "Prestige",
+      "category": "kitchen-appliances",
+      "tagline": "A 750 W mixer grinder with four jars for Indian cooking",
+      "description": "A strong 750 W mixer grinder with four jars for wet grinding, dry masalas, chutneys and juices.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["750 W motor", "4 jars", "Dome-shaped lids"],
+      "specs": [["Power", "750 W"], ["Jars", "4"], ["Type", "Mixer grinder"]],
+      "images": [["kitchen-prestige-mixer.jpg", "Blender jar on a motor base"]],
+      "versions": [{"label": "750 W, 4 jars", "mrp": 4890, "price": 3499}]
+    },
+    {
+      "slug": "philips-2000-series-6-2l-air-fryer",
+      "name": "Philips 2000 Series 6.2 L Digital Air Fryer",
+      "brand": "Philips",
+      "category": "kitchen-appliances",
+      "tagline": "A family-size air fryer with Rapid Air technology",
+      "description": "A 6.2-litre digital air fryer for crisp snacks and meals with little or no oil, big enough for a family.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "highlights": ["6.2 litre capacity", "1700 W", "Rapid Air technology", "Digital controls"],
+      "specs": [["Capacity", "6.2 litres"], ["Power", "1700 W"], ["Technology", "Rapid Air"], ["Controls", "Digital"]],
+      "images": [["kitchen-philips-airfryer.jpg", "Black air fryer on a kitchen counter"]],
+      "versions": [{"label": "6.2 L", "mrp": 11995, "price": 9499}]
     }
   ]
 }
