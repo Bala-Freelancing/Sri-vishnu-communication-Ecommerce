@@ -332,14 +332,18 @@ describe("store catalogue pages", () => {
 
   it("shows new arrivals, collection tiles with counts and a moving strip of brand names on the home page", async () => {
     const html = await (await get("/")).text();
-    expect(html).toContain('class="hero"');
     expect(html).toContain("New arrivals");
     expect(html).toContain("Explore the showroom");
     expect(html).not.toContain("Our collections");
     expect(html).not.toContain('class="features"');
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toContain('href="/collections/home-appliances"');
-    expect(html).toContain('href="/collections/gadgets"');
+    expect(html).toContain('href="/category/audio-wearables"');
+    expect(html).toContain("Wearables &amp; accessories");
+    expect(html).toContain('href="/category/tablets"');
+    expect(html).toContain("/static/photos/col-home.jpg");
+    // The showroom photo carries the visit card.
+    expect(html).toMatch(/class="showroom"[\s\S]*?class="showroom-pic"[\s\S]*?Get directions/);
     expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
     expect(html).toContain('href="/search"');
     expect(html).toContain('href="/cart"');

@@ -1,5 +1,5 @@
 import {
-  brandSlug, SPOTLIGHT_MAX,
+  brandSlug, SPOTLIGHT_MAX, SPOTLIGHT_FALLBACK,
   type Brand, type Category, type Colour, type ProductDetail, type ProductImage, type ProductSummary, type SpecRow, type SpotlightProduct, type Variant,
 } from "../../shared/catalogue";
 import { likePattern } from "../lib/db";
@@ -255,17 +255,27 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
 }
 
 /**
- * Published products whose spotlight window is open now, earliest start first. Each comes with
- * its best version (in stock first, then cheapest) and main photo; one with no active version is left out.
+ * Published products whose spotlight window is open now, earliest start first. When the owner has
+ * picked none, the newest published products with a photo fill the banner instead, so the home page
+ * always opens on products. Each comes with its best version (in stock first, then cheapest) and
+ * main photo; one with no active version is left out.
  */
 export async function spotlightProducts(db: D1Database, now: number): Promise<SpotlightProduct[]> {
   const { results } = await db
     .prepare(
-      `WITH s AS (
-         SELECT id, slug, name, brand, tagline, highlights, spotlight_from FROM products
+      `WITH picked AS (
+         SELECT id, spotlight_from AS k FROM products
           WHERE status = 'published' AND spotlight_from IS NOT NULL AND spotlight_from <= ?1
             AND (spotlight_until IS NULL OR spotlight_until > ?1)
           ORDER BY spotlight_from, id LIMIT ?2),
+       newest AS (
+         SELECT id, -created_at AS k FROM products p
+          WHERE status = 'published' AND NOT EXISTS (SELECT 1 FROM picked)
+            AND EXISTS (SELECT 1 FROM product_images WHERE product_id = p.id)
+          ORDER BY created_at DESC, id DESC LIMIT ?3),
+       s AS (
+         SELECT p.id, p.slug, p.name, p.brand, p.tagline, p.highlights, ids.k
+           FROM (SELECT * FROM picked UNION ALL SELECT * FROM newest) ids JOIN products p ON p.id = ids.id),
        v AS (
          SELECT product_id, id, price_paise, mrp_paise, stock,
                 ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY stock > 0 DESC, price_paise, position, id) AS rn
@@ -274,9 +284,9 @@ export async function spotlightProducts(db: D1Database, now: number): Promise<Sp
               (SELECT src FROM product_images WHERE product_id = s.id ORDER BY colour_id IS NOT NULL, position, id LIMIT 1) AS image_src,
               (SELECT alt FROM product_images WHERE product_id = s.id ORDER BY colour_id IS NOT NULL, position, id LIMIT 1) AS image_alt
          FROM s JOIN v ON v.product_id = s.id AND v.rn = 1
-        ORDER BY s.spotlight_from, s.id`,
+        ORDER BY s.k, s.id`,
     )
-    .bind(now, SPOTLIGHT_MAX)
+    .bind(now, SPOTLIGHT_MAX, SPOTLIGHT_FALLBACK)
     .all<{
       id: number; slug: string; name: string; brand: string; tagline: string; highlights: string; variant_id: number;
       price_paise: number; mrp_paise: number; stock: number; image_src: string | null; image_alt: string | null;

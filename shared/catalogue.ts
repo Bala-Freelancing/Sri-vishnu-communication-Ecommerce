@@ -145,7 +145,8 @@ export const COLLECTIONS = [
   { slug: "mobiles", name: "Mobiles", categories: ["mobiles"] },
   { slug: "smart-tvs", name: "Smart TVs", categories: ["smart-tvs"] },
   { slug: "home-appliances", name: "Home Appliances", categories: ["refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"] },
-  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets", "audio-wearables"] },
+  { slug: "wearables", name: "Wearables & accessories", categories: ["audio-wearables"] },
+  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets"] },
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
@@ -168,3 +169,5 @@ export interface SpotlightProduct {
 
 /** Most products the spotlight shows at once. */
 export const SPOTLIGHT_MAX = 6;
+/** How many of the newest products fill the spotlight when the owner has picked none. */
+export const SPOTLIGHT_FALLBACK = 4;
