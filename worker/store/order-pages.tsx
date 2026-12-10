@@ -22,7 +22,7 @@ export interface OrderFormProps {
   errors: Record<string, string>;
 }
 
-const Field: FC<{ id: string; label: string; error?: string | undefined; hint?: string | undefined; children: unknown }> = ({ id, label, error, hint, children }) => (
+export const Field: FC<{ id: string; label: string; error?: string | undefined; hint?: string | undefined; children: unknown }> = ({ id, label, error, hint, children }) => (
   <div class="field">
     <label for={id}>{label}</label>
     {children}
@@ -114,7 +114,8 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
 export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, order }) => {
   const href = whatsAppLink(shop.whatsappNumber, orderMessage(shop.shopName, order));
   return (
-    <section class="page order">
+    // cart.js removes these items from the browser's cart: they have been ordered.
+    <section class="page order" data-ordered={order.items.map((i) => i.variantId).join(",")}>
       <div class="wrap narrow">
         <h1>Order #{order.number} saved</h1>
         <p class="lead">Thank you, {order.customerName}. One last step: send the order to {shop.shopName} on WhatsApp so the shop can confirm it.</p>

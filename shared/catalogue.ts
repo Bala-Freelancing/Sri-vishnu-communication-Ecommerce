@@ -42,6 +42,7 @@ export interface ProductSummary {
   tagline: string;
   categorySlug: string;
   categoryName: string;
+  brand: string;
   imageSrc: string;
   imageAlt: string;
   variantCount: number;
@@ -66,6 +67,22 @@ export interface ProductDetail {
   colours: Colour[];
   images: ProductImage[];
   updatedAt: number;
+}
+
+/** A brand as the store lists it: "Redmi", "redmi" and "REDMI " are one brand. */
+export interface Brand {
+  slug: string;
+  name: string;
+  count: number;
+}
+
+/** URL form of a brand name, e.g. "LG Electronics" -> "lg-electronics". Empty for names with no letters or digits. */
+export function brandSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export type StockState = "in_stock" | "low" | "out";

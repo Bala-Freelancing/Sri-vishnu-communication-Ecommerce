@@ -48,7 +48,7 @@ export function jsonLdText(data: unknown): string {
 export function localBusinessJsonLd(shop: ShopSettings, origin: string): Record<string, unknown> {
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "MobilePhoneStore",
+    "@type": "ElectronicsStore",
     "@id": `${origin}/#store`,
     name: shop.shopName,
     url: `${origin}/`,

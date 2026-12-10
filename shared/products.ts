@@ -4,7 +4,16 @@ import type { SpecRow } from "./catalogue";
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const LIMITS = { variants: 20, colours: 12, highlights: 12, specs: 40 } as const;
+export const LIMITS = { variants: 20, colours: 12, highlights: 12, specs: 40, images: 8 } as const;
+
+/** A product photo's storage name: 32 hex characters and a picture extension (no video). */
+export const IMAGE_KEY = /^[0-9a-f]{32}\.(jpg|png|webp)$/;
+
+/** A product photo as the admin edits it. The first one is the main photo. */
+export interface AdminImage {
+  key: string;
+  alt: string;
+}
 
 export interface AdminVariant {
   id: number;
@@ -34,6 +43,7 @@ export interface AdminProduct {
   status: "draft" | "published";
   variants: AdminVariant[];
   colours: AdminColour[];
+  images: AdminImage[];
   createdAt: number;
   updatedAt: number;
 }
@@ -97,6 +107,17 @@ export const productInputSchema = z.object({
     .array(colourInputSchema)
     .max(LIMITS.colours, `At most ${LIMITS.colours} colours`)
     .refine((v) => !duplicates(v.map((x) => x.name)), "Each colour needs a different name"),
+  /** Left out by admin pages older than photo support: then the saved photos stay as they are. */
+  images: z
+    .array(
+      z.object({
+        key: z.string().regex(IMAGE_KEY, "Upload the photo again"),
+        alt: z.string().trim().max(120, "Keep the description under 120 characters"),
+      }),
+    )
+    .max(LIMITS.images, `At most ${LIMITS.images} photos`)
+    .refine((v) => !duplicates(v.map((x) => x.key)), "The same photo is added twice")
+    .optional(),
 });
 export type ProductInput = z.infer<typeof productInputSchema>;
 

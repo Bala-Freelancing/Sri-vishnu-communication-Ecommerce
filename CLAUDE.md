@@ -1,7 +1,7 @@
 # Sri Vishnu Communications Store — working rules
 
-Online catalogue and WhatsApp ordering site for Sri Vishnu Communications, a Xiaomi
-(Mi) showroom in Thuraiyur, Tiruchirappalli district, Tamil Nadu. Customers browse
+Online catalogue and WhatsApp ordering site for Sri Vishnu Communications, a multi-brand
+mobile and home appliance showroom in Thuraiyur, Tiruchirappalli district, Tamil Nadu. Customers browse
 products and variants, add them to a cart and send the order to the shop on WhatsApp;
 they can also pre-book upcoming launches. The owner manages everything from `/admin`.
 It **goes to production** on the shop's own domain, with real prices and real customer
@@ -23,7 +23,7 @@ details. Treat every change accordingly.
 
 - **Store (public pages):** rendered on the server by the Worker with Hono JSX
   (`worker/store/`), so search engines and WhatsApp link previews see full HTML.
-  Plain progressive-enhancement JavaScript only where needed (cart, banner).
+  Plain progressive-enhancement JavaScript only where needed (cart).
   Pages work without JavaScript wherever possible.
 - **Admin (`/admin`):** React + Vite + Tailwind single-page app (`src/`), owner only.
 - **API:** Cloudflare Worker + Hono (`worker/`), JSON routes under `/api/*`.
@@ -38,10 +38,17 @@ details. Treat every change accordingly.
 
 ## Look
 
-Clean and minimal: white, light grey (#F5F5F7) and near-black (#1D1D1F) text, one blue
-accent (#0071E3) for links and primary buttons, WhatsApp green (#25D366) only on WhatsApp
-buttons. One font family (Inter). Large product pictures, generous white space. No
-gradients, glows, emoji icons or decorative badges.
+Copy of the Sabina template's look (owner's request): white pages, Porcelain (#F5F5F2) bands, light grey
+(#F2F2F2) photo tiles, Carbon (#141414) text and **black** primary buttons, beige (#D8C4B0) for the selected
+version or colour, green (#1F8A43) only for "in stock", WhatsApp green (#25D366) only on WhatsApp buttons.
+Inter for text; the shop name is set in a system serif (no font download), like the Sabina wordmark.
+No gradients, glows, emoji icons or decorative badges. Layout follows Sabina: 3-column header (Shop / About /
+Contact, centred name, search and cart icons), one static rounded hero photo, New arrivals grid, a slow strip
+of brand names, a collections bento, a features row, a pre-book card and a Carbon footer; product lists have a
+grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
+quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS
+only and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+`seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)
 
@@ -49,7 +56,7 @@ gradients, glows, emoji icons or decorative badges.
 - **Timestamps are integer milliseconds UTC.** Convert to IST only for display.
 - **Multi-row changes go in one `db.batch([...])`** (a single transaction).
 - **Every security- or money-relevant change writes an `audit_log` row** in the same
-  batch (price, stock, offer, product, banner, booking status, sign-in events).
+  batch (price, stock, offer, product, booking status, order status, sign-in events).
   `audit_log` is append-only (enforced by triggers).
 - **Optimistic locking** on admin edits (`updated_at` must match), so two tabs cannot
   silently overwrite each other.

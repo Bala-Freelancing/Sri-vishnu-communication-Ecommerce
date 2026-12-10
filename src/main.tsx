@@ -10,6 +10,8 @@ import { BannerFormPage } from "./pages/BannerFormPage";
 import { BannersPage } from "./pages/BannersPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { OrdersPage } from "./pages/OrdersPage";
+import { BookingDetailPage } from "./pages/BookingDetailPage";
+import { BookingsPage } from "./pages/BookingsPage";
 import { NotFoundPage, RouteErrorPage } from "./pages/ErrorPages";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
@@ -40,6 +42,8 @@ const router = createBrowserRouter(
                 { path: "/products/:id", element: <ProductFormPage /> },
                 { path: "/orders", element: <OrdersPage /> },
                 { path: "/orders/:id", element: <OrderDetailPage /> },
+                { path: "/bookings", element: <BookingsPage /> },
+                { path: "/bookings/:id", element: <BookingDetailPage /> },
                 { path: "/stock", element: <StockPage /> },
                 { path: "/banners", element: <BannersPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },

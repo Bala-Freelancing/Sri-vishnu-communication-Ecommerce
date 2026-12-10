@@ -2,8 +2,8 @@
 import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
-  imagesForColour, pickVariant, stockLabel, stockState,
-  type Category, type ProductDetail, type ProductSummary,
+  imagesForColour, pickVariant, stockState,
+  brandSlug, type Brand, type Category, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
 import type { ShopSettings } from "../../shared/settings";
@@ -45,7 +45,6 @@ export const ProductCard: FC<{ p: ProductSummary }> = ({ p }) => (
     <h3 class="card-name">
       <a href={`/products/${p.slug}`}>{p.name}</a>
     </h3>
-    {p.tagline && <p class="card-tag">{p.tagline}</p>}
     {p.fromPricePaise > 0 ? (
       <Price pricePaise={p.fromPricePaise} mrpPaise={p.fromMrpPaise} prefix={p.variantCount > 1 ? "From" : undefined} />
     ) : (
@@ -71,15 +70,22 @@ const SORTS: { key: SortKey; label: string }[] = [
   { key: "price-high", label: "Price: high to low" },
 ];
 
-export const ProductsPage: FC<{
+export interface ProductsPageProps {
   shop: ShopSettings;
   categories: Category[];
-  active: Category | null;
+  brands: Brand[];
+  /** Which list this is: everything, one category, one brand, or search results. */
+  kind: "all" | "category" | "brand" | "search";
+  category: Category | null;
+  brand: Brand | null;
   products: ProductSummary[];
   q: string;
   sort: SortKey;
-}> = ({ shop, categories, active, products, q, sort }) => {
-  const base = active ? `/category/${active.slug}` : "/products";
+  /** Path of this list, kept when the visitor searches or re-sorts. */
+  base: string;
+}
+
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, products, q, sort, base }) => {
   const href = (changes: { q?: string; sort?: SortKey }) => {
     const params = new URLSearchParams();
     const nq = changes.q ?? q;
@@ -89,54 +95,105 @@ export const ProductsPage: FC<{
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
-  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || active?.name.toLowerCase() || "a product"}. Do you have it?`);
+  const title = kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
+  const lead =
+    kind === "category"
+      ? category!.blurb
+      : kind === "brand"
+        ? `${brand!.count === 1 ? "1 product" : `${brand!.count} products`} from ${brand!.name} at ${shop.shopName}.`
+        : kind === "search"
+          ? q
+            ? `${products.length === 1 ? "1 product" : `${products.length} products`} found.`
+            : "Search by product name, model or brand."
+          : "Phones, TVs and home appliances from every brand we stock.";
+  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || category?.name.toLowerCase() || brand?.name || "a product"}. Do you have it?`);
+  const Dot: FC<{ on: boolean }> = ({ on }) => <span class={on ? "radio on" : "radio"} aria-hidden="true" />;
   return (
-    <section class="page">
-      <div class="wrap">
-        <h1>{active ? active.name : q ? `Search: ${q}` : "All products"}</h1>
-        {active?.blurb && <p class="lead">{active.blurb}</p>}
-
-        <nav class="chips" aria-label="Categories">
-          <a href="/products" aria-current={!active ? "page" : undefined}>All</a>
-          {categories.map((c) => (
-            <a href={`/category/${c.slug}`} aria-current={active?.id === c.id ? "page" : undefined}>
-              {c.name}
-            </a>
-          ))}
-        </nav>
-
-        <form class="tools" method="get" action={base} role="search">
-          <label class="sr" for="q">Search products</label>
-          <input id="q" name="q" type="search" value={q} placeholder="Search products" maxlength={60} autocomplete="off" />
-          {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
-          <button class="btn btn-plain" type="submit">Search</button>
-        </form>
-        <p class="sorts">
-          Sort:{" "}
-          {SORTS.map((s) => (
-            <a href={href({ sort: s.key })} aria-current={s.key === sort ? "true" : undefined}>
-              {s.label}
-            </a>
-          ))}
-        </p>
-
-        {products.length ? (
-          <ProductGrid products={products} />
-        ) : (
-          <div class="empty">
-            <p class="lead">{q ? `Nothing matches "${q}".` : "No products here yet."}</p>
-            {ask && (
-              <p>
-                <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
-                  <ChatIcon />
-                  Ask us on WhatsApp
+    <>
+      <section class="list-band">
+        <div class="wrap">
+          <h1>{title}</h1>
+          {lead && <p>{lead}</p>}
+        </div>
+      </section>
+      <section class="wrap list-layout">
+        <aside class="filters">
+          <h2>{kind === "brand" ? "Brands" : kind === "search" ? "Search" : "All products"}</h2>
+          <p class="filters-sub">Shop by category or brand. Prices include GST.</p>
+          <form class="filter-search" method="get" action={kind === "all" || kind === "search" ? "/search" : base} role="search">
+            <label class="sr" for="q">Search products</label>
+            <input id="q" name="q" type="search" value={q} placeholder={kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
+            {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
+          </form>
+          <nav aria-label="Categories">
+            <ul class="radio-list">
+              <li>
+                <a href="/products" aria-current={kind === "all" ? "page" : undefined}>
+                  <Dot on={kind === "all"} />
+                  All products
                 </a>
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
+              </li>
+              {categories.map((c) => (
+                <li>
+                  <a href={`/category/${c.slug}`} aria-current={category?.id === c.id ? "page" : undefined}>
+                    <Dot on={category?.id === c.id} />
+                    {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {brands.length > 0 && (
+            <nav aria-label="Brands">
+              <h3>Brands</h3>
+              <ul class="radio-list">
+                {brands.map((b) => (
+                  <li>
+                    <a href={`/brands/${b.slug}`} aria-current={brand?.slug === b.slug ? "page" : undefined}>
+                      <Dot on={brand?.slug === b.slug} />
+                      {b.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          {products.length > 1 && (
+            <nav aria-label="Sort">
+              <h3>Sort by</h3>
+              <ul class="radio-list">
+                {SORTS.map((x) => (
+                  <li>
+                    <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
+                      <Dot on={x.key === sort} />
+                      {x.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </aside>
+
+        <div class="list-main">
+          {products.length ? (
+            <ProductGrid products={products} />
+          ) : (
+            <div class="empty">
+              <p class="lead">{q ? `Nothing matches “${q}”.` : kind === "search" ? "Type what you are looking for." : "No products here yet."}</p>
+              {ask && (q || kind !== "search") && (
+                <p>
+                  <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
+                    <ChatIcon />
+                    Ask us on WhatsApp
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </>
   );
 };
 
@@ -160,6 +217,13 @@ export function productWhatsAppText(shopName: string, product: ProductDetail, va
   ].join("\n");
 }
 
+const LineIcon: FC<{ d: string }> = ({ d }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+/** Product page laid out like the Sabina template: thumbnails, big picture, buy column, accordions. */
 export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantId, colourId }) => {
   const variant = pickVariant(product.variants, variantId);
   const colour = product.colours.find((c) => c.id === colourId) ?? product.colours[0];
@@ -176,114 +240,167 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
     shop.whatsappNumber,
     productWhatsAppText(shop.shopName, product, variant?.label, colour?.name, variant ? formatRupees(variant.pricePaise) : undefined, url),
   );
+  const canBuy = variant !== undefined && state !== "out";
+  const maxQty = variant ? Math.max(1, Math.min(variant.stock, 10)) : 1;
+  const stockText = !variant ? "Ask us for availability" : state === "out" ? "Out of stock" : state === "low" ? `Only ${variant.stock} left` : `${variant.stock} in stock`;
 
   return (
     <article class="page product">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="/products">Products</a> › <a href={`/category/${product.category.slug}`}>{product.category.name}</a>
+          <a href="/">Home</a> <span aria-hidden="true">›</span> <a href="/products">Products</a> <span aria-hidden="true">›</span>{" "}
+          <a href={`/category/${product.category.slug}`}>{product.category.name}</a> <span aria-hidden="true">›</span> <span aria-current="page">{product.name}</span>
         </nav>
         <div class="product-grid">
-          <div class="gallery">
-            <div class="gallery-main">
-              <Picture src={pictures[0]?.src ?? ""} alt={pictures[0]?.alt || product.name} width={800} height={800} eager />
-            </div>
+          <div class={pictures.length > 1 ? "gallery has-thumbs" : "gallery"}>
             {pictures.length > 1 && (
-              <ul class="gallery-more">
-                {pictures.slice(1, 7).map((i) => (
+              <ul class="thumbs" aria-label="More photos">
+                {pictures.slice(0, 8).map((img, i) => (
                   <li>
-                    <img src={i.src} alt={i.alt || product.name} width={160} height={160} loading="lazy" decoding="async" />
+                    {/* Without JavaScript each thumbnail opens the full photo; cart.js swaps the big picture instead. */}
+                    <a href={img.src} data-thumb={img.src} data-alt={img.alt || product.name} aria-current={i === 0 ? "true" : undefined} aria-label={`Photo ${i + 1}: ${img.alt || product.name}`}>
+                      <img src={img.src} alt="" width={96} height={96} loading="lazy" decoding="async" />
+                    </a>
                   </li>
                 ))}
               </ul>
             )}
+            <div class="gallery-main">
+              {pictures[0] ? (
+                <img src={pictures[0].src} alt={pictures[0].alt || product.name} width={900} height={900} data-main-photo fetchpriority="high" decoding="async" />
+              ) : (
+                <Picture src="" alt={product.name} width={900} height={900} eager />
+              )}
+            </div>
           </div>
 
           <div class="buy">
+            <p class="buy-meta">
+              <span class={`stock stock-${state}`}>{stockText}</span>
+              {brandSlug(product.brand) && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <a href={`/brands/${brandSlug(product.brand)}`}>{product.brand.trim()}</a>
+                </>
+              )}
+            </p>
             <h1>{product.name}</h1>
-            {product.tagline && <p class="lead">{product.tagline}</p>}
-
             {variant ? <Price pricePaise={variant.pricePaise} mrpPaise={variant.mrpPaise} /> : <p class="price">Ask for price</p>}
-            <p class={`stock stock-${state}`}>{variant ? stockLabel[state] : "Ask us for availability"}</p>
+            {product.tagline && <p class="buy-tagline">{product.tagline}</p>}
 
             {product.variants.length > 1 && (
               <fieldset class="choices">
-                <legend>Choose a version</legend>
+                <legend>Version</legend>
                 {product.variants.map((v) => (
-                  <a href={pageHref(v.id, colour?.id)} aria-current={v.id === variant?.id ? "true" : undefined} rel="nofollow">
-                    <span>{v.label}</span>
-                    <small>{formatRupees(v.pricePaise)}{v.stock <= 0 ? " · out of stock" : ""}</small>
+                  <a href={pageHref(v.id, colour?.id)} aria-current={v.id === variant?.id ? "true" : undefined} rel="nofollow" class={v.stock <= 0 ? "is-out" : undefined}>
+                    {v.label}
+                    {v.stock <= 0 && <span class="sr-only"> (out of stock)</span>}
                   </a>
                 ))}
               </fieldset>
             )}
 
             {product.colours.length > 1 && (
-              <fieldset class="choices colours">
-                <legend>Colour: {colour?.name}</legend>
+              <fieldset class="choices">
+                <legend>Colour</legend>
                 {product.colours.map((c) => (
                   <a href={pageHref(variant?.id, c.id)} aria-current={c.id === colour?.id ? "true" : undefined} rel="nofollow">
-                    {c.swatch && (
-                      // SVG fill, not a style attribute: the store CSP forbids inline styles.
-                      <svg class="swatch" viewBox="0 0 10 10" aria-hidden="true">
-                        <circle cx="5" cy="5" r="4.5" fill={c.swatch} />
-                      </svg>
-                    )}
-                    <span>{c.name}</span>
+                    {c.name}
                   </a>
                 ))}
               </fieldset>
             )}
 
-            {(enquiry || (variant && state !== "out")) && (
-              <p class="buy-actions">
-                {variant && state !== "out" && (
-                  <a class="btn btn-primary" href={`/order?variant=${variant.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
-                    Order now
-                  </a>
-                )}
-                {enquiry && (
-                <a class="btn btn-wa" href={enquiry} rel="noopener" target="_blank">
-                  <ChatIcon />
-                  {state === "out" ? "Ask when it's back" : "Enquire on WhatsApp"}
+            {canBuy && (
+              <div class="buy-box">
+                {/* The stepper and Add to cart need cart.js; without it, Order now still works. */}
+                <div class="qty js-only" hidden data-qty>
+                  <button type="button" data-qty-step="-1" aria-label="One less">
+                    −
+                  </button>
+                  <input type="number" inputmode="numeric" min="1" max={String(maxQty)} value="1" aria-label="Quantity" data-qty-input />
+                  <button type="button" data-qty-step="1" aria-label="One more">
+                    +
+                  </button>
+                </div>
+                <button class="btn btn-dark btn-block js-only" type="button" data-add-to-cart data-variant={String(variant!.id)} data-colour={colour ? String(colour.id) : ""} data-max={String(maxQty)} hidden>
+                  Add to cart
+                </button>
+                <a class="btn btn-outline btn-block" href={`/order?variant=${variant!.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
+                  Order now
                 </a>
-                )}
+                <p class="cart-added" data-cart-added role="status" hidden>
+                  Added to your cart. <a href="/cart">View cart</a>
+                </p>
+              </div>
+            )}
+            {enquiry && (
+              <p class="buy-wa">
+                <a class="btn btn-wa btn-block" href={enquiry} rel="noopener" target="_blank">
+                  <ChatIcon />
+                  {state === "out" ? "Ask when it's back" : "Ask on WhatsApp"}
+                </a>
               </p>
             )}
-            <p class="note">Price includes GST. Pick up from our showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery.</p>
 
-            {product.highlights.length > 0 && (
-              <ul class="highlights">
-                {product.highlights.map((h) => (
-                  <li>{h}</li>
-                ))}
-              </ul>
-            )}
+            <ul class="perks">
+              <li>
+                <LineIcon d="M12 3v18M8 7h6a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7" />
+                Price includes GST
+              </li>
+              <li>
+                <LineIcon d="M3 10.5 12 4l9 6.5V20H3zM9 20v-6h6v6" />
+                Pick up from our showroom{shop.city ? ` in ${shop.city}` : ""}
+              </li>
+              <li>
+                <LineIcon d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" />
+                Manufacturer warranty
+              </li>
+            </ul>
+
+            <div class="accordion">
+              {(product.description || product.highlights.length > 0) && (
+                <details open>
+                  <summary>About this product</summary>
+                  {product.highlights.length > 0 && (
+                    <ul class="highlights">
+                      {product.highlights.map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {product.description.split(/\n{2,}/).filter(Boolean).map((para) => (
+                    <p>{para}</p>
+                  ))}
+                </details>
+              )}
+              {product.specs.length > 0 && (
+                <details>
+                  <summary>Specifications</summary>
+                  <dl class="specs">
+                    {product.specs.map((sp) => (
+                      <div>
+                        <dt>{sp.label}</dt>
+                        <dd>{sp.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              )}
+              <details>
+                <summary>Delivery &amp; pickup</summary>
+                <p>
+                  Order here or on WhatsApp and the shop confirms stock and price with you. Collect it from the showroom{shop.city ? ` in ${shop.city}` : ""}, or ask us about delivery
+                  and installation near you. <a href="/shipping">More about delivery</a>
+                </p>
+              </details>
+              <details>
+                <summary>Payment</summary>
+                <p>Nothing is charged on this website. You pay at the showroom or on delivery.</p>
+              </details>
+            </div>
           </div>
         </div>
-
-        {product.description && (
-          <section class="block">
-            <h2>About this product</h2>
-            {product.description.split(/\n{2,}/).map((para) => (
-              <p>{para}</p>
-            ))}
-          </section>
-        )}
-
-        {product.specs.length > 0 && (
-          <section class="block">
-            <h2>Specifications</h2>
-            <dl class="specs">
-              {product.specs.map((s) => (
-                <div>
-                  <dt>{s.label}</dt>
-                  <dd>{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
       </div>
     </article>
   );

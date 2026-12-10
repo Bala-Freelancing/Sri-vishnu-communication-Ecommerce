@@ -1,9 +1,9 @@
 # Sri Vishnu Communications — Online Store
 
-Website for Sri Vishnu Communications, Xiaomi showroom in Thuraiyur (Tiruchirappalli).
-Customers browse phones, TVs and accessories with prices, add them to a cart and send
-the order to the shop on WhatsApp. New launches can be pre-booked from the home page
-banner. The owner manages products, prices, stock, banners and bookings from `/admin`.
+Website for Sri Vishnu Communications, a multi-brand mobile and home appliance showroom in
+Thuraiyur (Tiruchirappalli). Customers browse phones, TVs and appliances by category or brand,
+add them to a cart and send the order to the shop on WhatsApp, or pre-book an upcoming launch.
+The owner manages products, prices, stock, orders and pre-bookings from `/admin`.
 
 Runs entirely on Cloudflare (Workers + D1 + R2) and is designed to stay on the free plan.
 
@@ -19,12 +19,23 @@ Project rules for contributors (and for Claude) are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Status
 
-- [x] **Module 1 — Foundation**: owner sign-in for `/admin`, shop details, store shell (home, contact, SEO basics, robots.txt, sitemap)
-- [ ] Module 2 — Products admin: products, variants, photos, prices, stock
-- [ ] Module 3 — Store pages: home banner, product list with filters, product page
-- [ ] Module 4 — Cart and WhatsApp order
-- [ ] Module 5 — New launches: banner pre-booking, bookings admin
-- [ ] Module 6 — Stock report and essential pages
+- [x] Foundation: owner sign-in, shop details, store shell, SEO basics
+- [x] Products admin: products, variants, colours, photos, prices, stock
+- [x] Store pages: Sabina-style home, category, brand and search pages, product page
+- [x] Cart and WhatsApp orders (several items per order), orders admin
+- [x] Pre-booking for upcoming launches, pre-bookings admin
+- [x] About, Privacy, Terms and Delivery pages (owner to review the text before launch)
+
+## Starter catalogue
+
+`seed/catalogue/` holds about 30 popular phones and appliances (names, specifications and free-licence
+studio photos). Load them once into the live shop from GitHub: **Actions → Starter catalogue → Run
+workflow** and type `add drafts`. Run it after a Deploy with picture storage (R2) switched on.
+
+Every product goes in as a **draft with no price**, so nothing shows in the store until you open it in
+**/admin → Products**, add versions (MRP, price, stock), check the details and set it to Published.
+Running it again adds nothing twice and never changes products you already have. Locally:
+`node scripts/seed-catalogue.mjs --local`.
 
 ## Run it on your computer
 

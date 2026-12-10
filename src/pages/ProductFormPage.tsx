@@ -1,17 +1,26 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import type { Category } from "../../shared/catalogue";
 import { slugify } from "../../shared/catalogue";
 import { discountPercent, parseRupees, rupeesDecimal } from "../../shared/money";
+import type { UploadedImage } from "../../shared/banners";
 import { createProductSchema, LIMITS, productInputSchema, type AdminProduct } from "../../shared/products";
+import { resizeImage } from "../lib/resizeImage";
 import { Alert, Button, Card, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
+
+/** Common brands in an Indian mobile and appliance showroom; any other name can be typed. */
+const BRAND_SUGGESTIONS = [
+  "Samsung", "Vivo", "Oppo", "Realme", "Xiaomi", "Redmi", "POCO", "OnePlus", "Apple", "Motorola", "iQOO", "Nothing", "Nokia",
+  "LG", "Sony", "Panasonic", "Whirlpool", "Godrej", "Haier", "Voltas", "Blue Star", "Daikin", "IFB", "Bosch", "Prestige", "Philips", "boAt",
+];
 
 // Rows carry a local key so typing in one never moves focus when another row is added or removed.
 interface VariantRow { key: string; id: number | null; label: string; mrp: string; price: string; stock: string }
 interface ColourRow { key: string; id: number | null; name: string; swatch: string }
 interface SpecRow { key: string; label: string; value: string }
+interface PhotoRow { key: string; alt: string }
 interface FormState {
   name: string;
   slug: string;
@@ -25,6 +34,7 @@ interface FormState {
   status: "draft" | "published";
   variants: VariantRow[];
   colours: ColourRow[];
+  images: PhotoRow[];
 }
 
 const key = () => crypto.randomUUID();
@@ -36,7 +46,7 @@ const EMPTY: FormState = {
   slug: "",
   slugEdited: false,
   categoryId: "",
-  brand: "Redmi",
+  brand: "",
   tagline: "",
   description: "",
   highlights: "",
@@ -44,6 +54,7 @@ const EMPTY: FormState = {
   status: "draft",
   variants: [newVariant()],
   colours: [],
+  images: [],
 };
 
 const toForm = (p: AdminProduct): FormState => ({
@@ -59,6 +70,7 @@ const toForm = (p: AdminProduct): FormState => ({
   status: p.status,
   variants: p.variants.map((v) => ({ key: key(), id: v.id, label: v.label, mrp: rupeesDecimal(v.mrpPaise), price: rupeesDecimal(v.pricePaise), stock: String(v.stock) })),
   colours: p.colours.map((c) => ({ key: key(), id: c.id, name: c.name, swatch: c.swatch || "#1d1d1f" })),
+  images: p.images.map((i) => ({ key: i.key, alt: i.alt })),
 });
 
 export function ProductFormPage() {
@@ -96,6 +108,37 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
   const updateSpec = (i: number, p: Partial<SpecRow>) => patch({ specs: form.specs.map((s, n) => (n === i ? { ...s, ...p } : s)) }, `specs.${i}`);
   const rowErrors = (path: string) => errors[path];
 
+  // Photos: each file is shrunk in the browser, uploaded at once, and kept when the product is saved.
+  const [uploading, setUploading] = useState(0);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  async function addPhotos(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+    setPhotoError(null);
+    const room = LIMITS.images - form.images.length;
+    if (files.length > room) setPhotoError(`At most ${LIMITS.images} photos. Only the first ${Math.max(room, 0)} were added.`);
+    for (const file of files.slice(0, Math.max(room, 0))) {
+      setUploading((n) => n + 1);
+      try {
+        const uploaded = await api<UploadedImage>("/media", { method: "POST", body: await resizeImage(file) });
+        setForm((f) => ({ ...f, images: [...f.images, { key: uploaded.key, alt: "" }] }));
+        setErrors((er) => Object.fromEntries(Object.entries(er).filter(([k]) => !k.startsWith("images"))));
+      } catch (err) {
+        setPhotoError(err instanceof Error ? err.message : "The photo could not be uploaded. Please try again.");
+      } finally {
+        setUploading((n) => n - 1);
+      }
+    }
+  }
+  const movePhoto = (i: number, by: -1 | 1) => {
+    const list = [...form.images];
+    const j = i + by;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j]!, list[i]!];
+    patch({ images: list }, "images");
+  };
+
   async function save(e: FormEvent) {
     e.preventDefault();
     setMessage(null);
@@ -122,6 +165,7 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
       status: form.status,
       variants,
       colours: form.colours.map((c) => ({ id: c.id, name: c.name, swatch: c.swatch })),
+      images: form.images.map(({ key, alt }) => ({ key, alt })),
     };
     const parsed = productInputSchema.safeParse(base);
     if (!parsed.success) {
@@ -168,7 +212,7 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
       <Card>
         <h2 className="mb-4 text-lg font-semibold">Basics</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Product name" required maxLength={120} className="sm:col-span-2" value={form.name} errors={errors.name} onChange={(e) => setName(e.target.value)} hint="For example: Redmi Note 14 Pro 5G" />
+          <TextField label="Product name" required maxLength={120} className="sm:col-span-2" value={form.name} errors={errors.name} onChange={(e) => setName(e.target.value)} hint="For example: Galaxy A56 5G or 1.5 Ton 3 Star Split AC" />
           <TextField
             label="Web address"
             className="sm:col-span-2"
@@ -187,7 +231,22 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
               </option>
             ))}
           </SelectField>
-          <TextField label="Brand" required maxLength={40} value={form.brand} errors={errors.brand} onChange={(e) => patch({ brand: e.target.value }, "brand")} />
+          <TextField
+            label="Brand"
+            required
+            maxLength={40}
+            list="brand-suggestions"
+            autoComplete="off"
+            value={form.brand}
+            errors={errors.brand}
+            onChange={(e) => patch({ brand: e.target.value }, "brand")}
+            hint="Spell it the same way every time: the store groups products into brand pages by this name."
+          />
+          <datalist id="brand-suggestions">
+            {BRAND_SUGGESTIONS.map((b) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
           <TextField label="One-line summary" maxLength={160} className="sm:col-span-2" value={form.tagline} errors={errors.tagline} onChange={(e) => patch({ tagline: e.target.value }, "tagline")} hint="Shown under the name and used by Google." />
           <div className="sm:col-span-2">
             <label htmlFor="description" className="block text-[13px] text-neutral-600">
@@ -318,7 +377,47 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
 
       <Card>
         <h2 className="mb-1 text-lg font-semibold">Photos</h2>
-        <p className="text-sm text-neutral-500">Photo upload arrives once picture storage is switched on. Until then the store shows a plain placeholder for this product.</p>
+        <p className="mb-4 text-sm text-neutral-500">
+          The first photo is the main one in the shop. Square photos on a plain light background look best. Up to {LIMITS.images} photos; large files are shrunk before upload.
+        </p>
+        {form.images.length > 0 && (
+          <ul className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {form.images.map((img, i) => (
+              <li key={img.key} className="rounded-lg ring-1 ring-neutral-200">
+                <div className="aspect-square overflow-hidden rounded-t-lg bg-neutral-100">
+                  <img src={`/media/${img.key}`} alt="" className="h-full w-full object-contain" />
+                </div>
+                <div className="space-y-2 p-3">
+                  <TextField
+                    label={i === 0 ? "Description (main photo)" : "Description"}
+                    value={img.alt}
+                    maxLength={120}
+                    placeholder="e.g. Front, in black"
+                    errors={rowErrors(`images.${i}.alt`)}
+                    onChange={(e) => patch({ images: form.images.map((x, n) => (n === i ? { ...x, alt: e.target.value } : x)) }, `images.${i}`)}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" type="button" disabled={i === 0} aria-label={`Move photo ${i + 1} earlier`} onClick={() => movePhoto(i, -1)}>
+                      ←
+                    </Button>
+                    <Button variant="secondary" type="button" disabled={i === form.images.length - 1} aria-label={`Move photo ${i + 1} later`} onClick={() => movePhoto(i, 1)}>
+                      →
+                    </Button>
+                    <Button variant="secondary" type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => patch({ images: form.images.filter((_, n) => n !== i) }, "images")}>
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className={`inline-flex cursor-pointer items-center rounded-md px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-neutral-300 hover:bg-neutral-50 ${form.images.length >= LIMITS.images ? "pointer-events-none opacity-50" : ""}`}>
+          {uploading > 0 ? `Uploading ${uploading}…` : "Add photos"}
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => void addPhotos(e)} disabled={form.images.length >= LIMITS.images} />
+        </label>
+        {(photoError || errors.images?.[0]) && <p className="mt-2 text-sm text-red-700">{photoError ?? errors.images?.[0]}</p>}
+        {form.images.length > 0 && <p className="mt-2 text-xs text-neutral-500">Photo changes are kept when you save the product.</p>}
       </Card>
 
       {message && (
@@ -335,7 +434,7 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
         <Button variant="secondary" type="button" onClick={() => navigate("/products")}>
           Cancel
         </Button>
-        <Button type="submit" loading={saving}>
+        <Button type="submit" loading={saving} disabled={uploading > 0}>
           Save product
         </Button>
       </div>

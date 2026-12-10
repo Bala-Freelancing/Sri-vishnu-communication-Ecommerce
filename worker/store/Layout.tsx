@@ -1,14 +1,15 @@
 /** @jsxImportSource hono/jsx */
 import type { Child, FC } from "hono/jsx";
 import { raw } from "hono/html";
+import type { Category } from "../../shared/catalogue";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "5";
+export const STORE_ASSET_VERSION = "9";
 
-export type NavKey = "home" | "products" | "contact";
+export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
 export interface PageMeta {
   title: string;
@@ -24,9 +25,10 @@ export interface PageMeta {
   jsonLd?: Record<string, unknown>[];
 }
 
+// The shop name (top centre) is the link home.
 const NAV: { key: NavKey; label: string; href: string }[] = [
-  { key: "home", label: "Home", href: "/" },
-  { key: "products", label: "Products", href: "/products" },
+  { key: "products", label: "Shop", href: "/products" },
+  { key: "about", label: "About", href: "/about" },
   { key: "contact", label: "Contact", href: "/contact" },
 ];
 
@@ -44,10 +46,12 @@ interface LayoutProps {
   shop: ShopSettings;
   site: SiteInfo;
   active: NavKey | null;
+  /** Categories for the footer's Shop column. */
+  categories: Category[];
   children: Child;
 }
 
-export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) => {
+export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, children }) => {
   const canonical = `${site.origin}${meta.path}`;
   const noindex = site.noindex || meta.noindex === true;
   const whatsapp = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
@@ -77,6 +81,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href={`/static/store.css?v=${STORE_ASSET_VERSION}`} />
+          <script src={`/static/cart.js?v=${STORE_ASSET_VERSION}`} defer />
           {[localBusinessJsonLd(shop, site.origin), ...(meta.jsonLd ?? [])].map((data) => (
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(data) }} />
           ))}
@@ -84,8 +89,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
         <body>
           <a class="skip" href="#main">Skip to content</a>
           <header class="hdr">
-            <div class="wrap hdr-in">
-              <a class="brand" href="/">{shop.shopName}</a>
+            <div class="hdr-in">
               <nav aria-label="Main" class="nav">
                 {NAV.map((n) => (
                   <a href={n.href} aria-current={n.key === active ? "page" : undefined}>
@@ -93,29 +97,80 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, children }) 
                   </a>
                 ))}
               </nav>
+              <a class="brand" href="/" aria-current={active === "home" ? "page" : undefined}>
+                {shop.shopName}
+              </a>
+              <div class="hdr-tools">
+                <a class="hdr-icon hdr-search" href="/search" aria-label="Search products">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </a>
+                {/* The count is filled in by cart.js from this browser's saved cart. */}
+                <a class="hdr-icon hdr-cart" href="/cart" aria-label="Cart" aria-current={active === "cart" ? "page" : undefined}>
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 4h2l2.2 11h11.3L21 7H6.3" />
+                    <circle cx="9" cy="19.5" r="1.3" />
+                    <circle cx="17" cy="19.5" r="1.3" />
+                  </svg>
+                  <span class="cart-count" data-cart-count hidden></span>
+                </a>
+              </div>
             </div>
           </header>
 
           <main id="main">{children}</main>
 
           <footer class="ftr">
-            <div class="wrap ftr-in">
-              <div>
+            <div class="ftr-in">
+              <div class="ftr-brand">
                 <p class="ftr-name">{shop.shopName}</p>
+                <p>{shop.tagline || "Phones and home appliances from leading brands."}</p>
+              </div>
+              <nav aria-label="Shop" class="ftr-col">
+                <h2>Shop</h2>
+                <a href="/products">All products</a>
+                {categories.slice(0, 5).map((c) => (
+                  <a href={`/category/${c.slug}`}>{c.name}</a>
+                ))}
+                <a href="/pre-book">Pre-book a launch</a>
+              </nav>
+              <nav aria-label="Information" class="ftr-col">
+                <h2>Information</h2>
+                <a href="/about">About us</a>
+                <a href="/shipping">Delivery &amp; pickup</a>
+                <a href="/privacy">Privacy</a>
+                <a href="/terms">Terms</a>
+                <a href="/contact">Contact &amp; directions</a>
+              </nav>
+              <div class="ftr-col">
+                <h2>Visit</h2>
                 {address && <p>{address}</p>}
                 {shop.openingHours && <p>Open {shop.openingHours}</p>}
               </div>
-              <nav aria-label="Footer" class="ftr-links">
-                <a href="/contact">Contact &amp; directions</a>
-                {tel && <a href={tel}>Call {shop.phone}</a>}
+              <div class="ftr-col">
+                <h2>Talk to us</h2>
+                {tel && <a href={tel}>{shop.phone}</a>}
                 {whatsapp && (
                   <a href={whatsapp} rel="noopener" target="_blank">
                     WhatsApp
                   </a>
                 )}
-              </nav>
+                {shop.email && <a href={`mailto:${shop.email}`}>{shop.email}</a>}
+                {shop.instagramUrl && (
+                  <a href={shop.instagramUrl} rel="noopener" target="_blank">
+                    Instagram
+                  </a>
+                )}
+                {shop.facebookUrl && (
+                  <a href={shop.facebookUrl} rel="noopener" target="_blank">
+                    Facebook
+                  </a>
+                )}
+              </div>
             </div>
-            <div class="wrap ftr-base">
+            <div class="ftr-base">
               © {year} {shop.shopName}
             </div>
           </footer>

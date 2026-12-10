@@ -1,0 +1,65 @@
+name: Starter catalogue
+
+# One-off: adds the starter catalogue (about 30 phones and appliances with photos) to the
+# live shop as DRAFTS. Nothing appears in the store until the owner adds prices and stock
+# in /admin and publishes each product. Safe to run again: existing products are skipped.
+# Run it from GitHub: Actions → Starter catalogue → Run workflow, after the Deploy that
+# switches picture storage on.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "add drafts" to add the starter catalogue to the live shop'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check confirmation
+        if: inputs.confirm != 'add drafts'
+        run: |
+          echo "::error::Type exactly: add drafts"
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Resolve production database
+        run: node scripts/ci-resolve-d1.mjs
+
+      # The bucket is created by Deploy; stop with a clear message if storage is still off.
+      - name: Check picture storage
+        run: |
+          if ! npx wrangler r2 bucket list 2>&1 | grep -q 'sri-vishnu-store-media'; then
+            echo "::error::Picture storage is not ready. Switch R2 on, give the API token Workers R2 Storage: Edit, run Deploy, then run this again."
+            exit 1
+          fi
+
+      - name: Add draft products and photos
+        run: node scripts/seed-catalogue.mjs --remote
+
+      - name: Summary
+        run: |
+          {
+            echo "### Starter catalogue added as drafts"
+            echo ""
+            echo "Open **/admin → Products**. For each product: add versions with MRP, price and stock, check the details, then set it to Published."
+          } >> "$GITHUB_STEP_SUMMARY"

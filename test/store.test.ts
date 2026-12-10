@@ -35,13 +35,13 @@ describe("store pages", () => {
     expect(res.headers.get("content-security-policy")).toContain("default-src 'self'");
     const html = await res.text();
     expect(html.startsWith("<!doctype html>")).toBe(true);
-    expect(html).toContain("<title>Sri Vishnu Communications — Xiaomi showroom in Thuraiyur, Tiruchirappalli</title>");
+    expect(html).toContain("<title>Sri Vishnu Communications — mobiles &amp; home appliances in Thuraiyur, Tiruchirappalli</title>");
     expect(html).toContain('<link rel="canonical" href="http://localhost/"');
     expect(html).toContain('property="og:title"');
     expect(html).toContain("https://wa.me/919876543210?text=");
     expect(html).toContain('href="tel:04327222333"');
     const ld = jsonLd(html);
-    expect(ld["@type"]).toBe("MobilePhoneStore");
+    expect(ld["@type"]).toBe("ElectronicsStore");
     expect((ld.address as Record<string, string>).postalCode).toBe("621010");
   });
 
@@ -60,7 +60,7 @@ describe("store pages", () => {
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
     expect(jsonLd(html).name).toBe(evil);
-    await setShop({ shop_name: "Sri Vishnu Communications", tagline: "Xiaomi phones, TVs and accessories in Thuraiyur" });
+    await setShop({ shop_name: "Sri Vishnu Communications", tagline: "Mobiles and home appliances in Thuraiyur" });
   });
 
   it("renders the contact page", async () => {

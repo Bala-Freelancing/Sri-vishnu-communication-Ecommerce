@@ -18,7 +18,9 @@ export type AuditAction =
   | "product.updated"
   | "stock.updated"
   | "order.created"
-  | "order.status_changed";
+  | "order.status_changed"
+  | "booking.created"
+  | "booking.status_changed";
 
 export interface AuditEntry {
   action: AuditAction;
