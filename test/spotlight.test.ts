@@ -196,3 +196,19 @@ describe("brands in the showroom", () => {
     expect(html).not.toContain("<span>Whirlpool</span>");
   });
 });
+
+describe("store header", () => {
+  it("shows the logo, the shop name and both shop numbers once each", async () => {
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '99407 97694', whatsapp_number = '919943697694' WHERE id = 1").run();
+    let html = await home();
+    expect(html).toContain('src="/static/logo-eagle.png"');
+    expect(html).toMatch(/class="brand-name">[^<]+</);
+    expect(html).toContain("Call us: <a href=\"tel:");
+    expect(html).toContain("99407 97694, 99436 97694");
+    // The same number for calls and WhatsApp is listed once.
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '+91 99436 97694' WHERE id = 1").run();
+    html = await home();
+    expect(html).not.toContain(", 99436 97694");
+    expect(html).toContain("+91 99436 97694");
+  });
+});

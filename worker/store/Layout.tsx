@@ -2,12 +2,12 @@
 import type { Child, FC } from "hono/jsx";
 import { raw } from "hono/html";
 import type { Category } from "../../shared/catalogue";
-import { telHref, whatsAppLink } from "../../shared/india";
+import { telHref, whatsAppLink, whatsAppNumber } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "11";
+export const STORE_ASSET_VERSION = "12";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -57,6 +57,10 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
   const whatsapp = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
   const tel = telHref(shop.phone);
   const address = formatAddress(shop);
+  // Both shop numbers in the top strip; the WhatsApp one only when it differs from the phone.
+  const waTen = whatsAppNumber(shop.whatsappNumber)?.slice(2) ?? "";
+  const waShown = waTen && !shop.phone.replace(/\D/g, "").endsWith(waTen) ? `${waTen.slice(0, 5)} ${waTen.slice(5)}` : "";
+  const numbers = [shop.phone, waShown].filter(Boolean).join(", ");
   const year = new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear(); // IST
 
   return (
@@ -77,9 +81,10 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
           <meta property="og:url" content={canonical} />
           {meta.image && <meta property="og:image" content={meta.image} />}
           <meta name="twitter:card" content={meta.image ? "summary_large_image" : "summary"} />
-          <meta name="theme-color" content="#ffffff" />
+          <meta name="theme-color" content="#003f63" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+          <link rel="preload" href="/static/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="stylesheet" href={`/static/store.css?v=${STORE_ASSET_VERSION}`} />
           <script src={`/static/cart.js?v=${STORE_ASSET_VERSION}`} defer />
           {[localBusinessJsonLd(shop, site.origin), ...(meta.jsonLd ?? [])].map((data) => (
@@ -88,6 +93,24 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
         </head>
         <body>
           <a class="skip" href="#main">Skip to content</a>
+          <div class="topbar">
+            <div class="topbar-in">
+              {numbers ? (
+                <p>
+                  Call us: {tel ? <a href={tel}>{numbers}</a> : numbers}
+                </p>
+              ) : (
+                <p>{shop.openingHours ? `Open ${shop.openingHours}` : shop.shopName}</p>
+              )}
+              <a href="/contact">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                  <circle cx="12" cy="9.5" r="2.5" />
+                </svg>
+                Our showroom
+              </a>
+            </div>
+          </div>
           <header class="hdr">
             <div class="hdr-in">
               <nav aria-label="Main" class="nav">
@@ -98,7 +121,11 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
                 ))}
               </nav>
               <a class="brand" href="/" aria-current={active === "home" ? "page" : undefined}>
-                {shop.shopName}
+                <img src="/static/logo-eagle.png" alt="" width={57} height={36} />
+                <span class="brand-text">
+                  <span class="brand-name">{shop.shopName}</span>
+                  <span class="brand-promise">A brand is a promise</span>
+                </span>
               </a>
               <div class="hdr-tools">
                 <a class="hdr-icon hdr-search" href="/search" aria-label="Search products">

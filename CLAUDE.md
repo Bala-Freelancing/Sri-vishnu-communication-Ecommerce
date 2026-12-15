@@ -38,12 +38,15 @@ details. Treat every change accordingly.
 
 ## Look
 
-Copy of the Sabina template's look (owner's request): white pages, Porcelain (#F5F5F2) bands, light grey
-(#F2F2F2) photo tiles, Carbon (#141414) text and **black** primary buttons, beige (#D8C4B0) for the selected
-version or colour, green (#1F8A43) only for "in stock", WhatsApp green (#25D366) only on WhatsApp buttons.
-Inter for text; the shop name and the big home page titles are set in a system serif (no font download), like the
-Sabina wordmark.
-No gradients, glows, emoji icons or decorative badges. Layout follows Sabina: 3-column header (Shop / About /
+Sabina template layout in the shop's own colours (owner's request): white pages, Porcelain (#F5F5F2) bands,
+light grey (#F2F2F2) photo tiles, Carbon (#141414) text, **Sri Vishnu blue (#003F63)** for the header, footer and
+primary buttons, logo gold (#D9A520) as a small accent (logo, active nav, the banner's eyebrow and buttons),
+beige (#D8C4B0) for the selected version or colour, green (#1F8A43) only for "in stock", WhatsApp green
+(#25D366) only on WhatsApp buttons. Inter for text; the shop name and the banner headline in self-hosted
+Cinzel (like the logo's capitals); other big titles in a system serif. The header carries the gold eagle from the
+logo (`public/static/logo-eagle.png`) and "A brand is a promise"; a thin strip above it shows the shop numbers.
+The first screen is a full-width royal-blue banner (the only gradient on the store). No glows, emoji icons or
+decorative badges. Layout follows Sabina: 3-column header (Shop / About /
 Contact, centred name, search and cart icons), the product spotlight banner first (a carousel of products the
 owner picks in admin → Banners for a time window, else the newest products with a photo; the static hero photo only when there are
 none), a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
