@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AdminProduct } from "../shared/products";
 import type { ShopSettings } from "../shared/settings";
@@ -81,21 +83,42 @@ describe("home page spotlight", () => {
     expect(spot).toContain("You save ₹3,000");
     expect(spot).toContain("20% off");
     expect(spot).toContain("data-add-to-cart");
-    expect(spot).toContain("/static/spotlight.js");
+    expect(html).toContain("/static/spotlight.js");
     expect(spot).not.toMatch(/\sstyle=/);
-    // The banner opens the page: no picture hero above it, the page title is kept for search engines.
-    expect(html).not.toContain('class="hero"');
     expect(html).toMatch(/<h1 class="sr-only">/);
+    // The category banners open the page; the product spotlight follows, then the brand strip.
+    expect(html.indexOf('class="cat-hero"')).toBeLessThan(html.indexOf('class="spotlight"'));
     expect(html.indexOf('class="spotlight"')).toBeLessThan(html.indexOf('class="brands-band"'));
   });
 
-  it("falls back to the newest products with a photo, and to the opening picture when there are none", async () => {
+  it("opens the home page with the nine category banners, also shown lower down as cards", async () => {
+    const html = await home();
+    const hero = html.match(/<section class="cat-hero"[\s\S]*?<\/section>/)![0];
+    expect(hero).toContain('aria-roledescription="carousel"');
+    expect(hero.match(/class="cat-slide"/g)).toHaveLength(9);
+    expect(hero).not.toMatch(/\sstyle=/);
+    for (const href of ["/category/mobiles", "/category/smart-tvs", "/category/air-conditioners", "/category/washing-machines", "/category/tablets"]) {
+      expect(hero).toContain(`href="${href}"`);
+    }
+    // A tall picture on phones, the wide one elsewhere; only the first loads straight away.
+    expect(hero).toContain('media="(max-width: 700px)" srcset="/static/banners/smartphones-tall.jpg"');
+    expect(hero.match(/loading="eager"/g)).toHaveLength(1);
+    expect(html.match(/<script src="\/static\/spotlight\.js/g)).toHaveLength(1);
+    const strip = html.match(/<ul class="cat-strip">[\s\S]*?<\/ul>/)![0];
+    expect(strip.match(/<li>/g)).toHaveLength(9);
+    // Every banner picture ships with the store.
+    for (const src of new Set((hero + strip).match(/\/static\/banners\/[a-z]+-(?:wide|tall)\.jpg/g))) {
+      expect(statSync(path.join(__dirname, "..", "public", src)).size).toBeGreaterThan(20_000);
+    }
+  });
+
+  it("falls back to the newest products with a photo, and to nothing when there are none", async () => {
     await ctx.env.DB.prepare("UPDATE products SET spotlight_from = NULL, spotlight_until = NULL").run();
     const now = Date.now();
     expect(await spotlightProducts(ctx.env.DB, now)).toEqual([]);
     const html = await home();
     expect(html).not.toContain('class="spotlight"');
-    expect(html).toContain('class="hero"');
+    expect(html).toContain('class="cat-hero"');
 
     const old = await addOk({ name: "Older with photo" });
     const fresh = await addOk({ name: "Newest with photo" });
@@ -105,7 +128,7 @@ describe("home page spotlight", () => {
       await ctx.env.DB.prepare("INSERT INTO product_images (product_id, src, alt) VALUES (?1, '/media/x.jpg', '')").bind(p.id).run();
     }
     expect((await spotlightProducts(ctx.env.DB, now)).map((i) => i.name)).toEqual(["Newest with photo", "Older with photo"]);
-    expect(await home()).not.toContain('class="hero"');
+    expect(await home()).toContain('class="spotlight"');
 
     // A product the owner picks replaces the fallback.
     await addOk({ name: "Owner's pick", spotlightFrom: now - HOUR });

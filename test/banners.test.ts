@@ -334,7 +334,6 @@ describe("store home page promo", () => {
     expect(html).toContain(`href="/pre-book?item=${encodeURIComponent("Galaxy S26 <launch>").replace(/&/g, "&amp;")}"`);
     expect(html).toContain("Pre-book now");
     expect(html).not.toContain("/static/banner.js");
-    expect(html).toContain('class="hero"');
     await clearBanners();
   });
 });

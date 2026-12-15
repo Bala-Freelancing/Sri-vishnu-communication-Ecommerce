@@ -1,12 +1,11 @@
-// Home page spotlight: turns the swipeable row of products into a carousel with auto-play,
-// arrows, tabs and a counter, plays each slide's entrance as it arrives, and fades the home
-// page sections in as they scroll into view. Without this file the row still scrolls and
-// swipes and everything is simply shown.
-(() => {
+// Home page carousels (the category banners and the product spotlight): turns each swipeable
+// row into a carousel with auto-play, arrows, tabs and a counter, plays each slide's entrance as
+// it arrives, and fades the home page sections in as they scroll into view. Without this file
+// the rows still scroll and swipe and everything is simply shown.
+document.querySelectorAll("[data-spotlight]").forEach((root) => {
   "use strict";
-  const root = document.querySelector("[data-spotlight]");
-  const track = root?.querySelector("[data-spot-track]");
-  if (!root || !track) return;
+  const track = root.querySelector("[data-spot-track]");
+  if (!track) return;
   const slides = Array.from(track.children);
   const n = slides.length;
   const tabs = Array.from(root.querySelectorAll("[data-spot-tab]"));
@@ -96,13 +95,13 @@
   // Two frames later, so the first slide's hidden start state is painted and its entrance plays.
   requestAnimationFrame(() => requestAnimationFrame(() => activate(index)));
   restart();
-})();
+});
 
 // Sections below the banner rise into place as they scroll into view.
 (() => {
   "use strict";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const items = document.querySelectorAll("main > section:not(.spotlight), main > .section");
+  const items = document.querySelectorAll("main > section:not(.spotlight):not(.cat-hero), main > .section");
   const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
