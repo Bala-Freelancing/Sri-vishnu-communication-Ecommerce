@@ -2284,3 +2284,137 @@ button.btn {
     display: none;
   }
 }
+
+/* Banner and home page motion. Only with motion allowed, and only once spotlight.js has
+   started (.spot-ready / .reveal), so without JavaScript everything is simply shown. */
+@media (prefers-reduced-motion: no-preference) {
+  .spot-ready .spot-text > * {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .spot-ready .is-active .spot-text > * {
+    opacity: 1;
+    transform: none;
+  }
+  .spot-ready .is-active .spot-text > :nth-child(2) {
+    transition-delay: 0.08s;
+  }
+  .spot-ready .is-active .spot-text > :nth-child(3) {
+    transition-delay: 0.16s;
+  }
+  .spot-ready .is-active .spot-text > :nth-child(4) {
+    transition-delay: 0.24s;
+  }
+  .spot-ready .is-active .spot-text > :nth-child(5) {
+    transition-delay: 0.32s;
+  }
+  .spot-ready .is-active .spot-text > :nth-child(n + 6) {
+    transition-delay: 0.4s;
+  }
+  /* The product glides in from the right, then floats gently while it is on show. */
+  .spot-ready .spot-pic {
+    opacity: 0;
+    transform: translateX(48px) scale(0.94);
+    transition:
+      opacity 0.7s ease,
+      transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .spot-ready .is-active .spot-pic {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.1s;
+  }
+  .spot-ready .is-active .spot-pic img {
+    animation: spot-float 5s ease-in-out 1.1s infinite alternate;
+  }
+  .spot-ready .spot-badge {
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .spot-ready .is-active .spot-badge {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.7s;
+  }
+  /* Gold progress line under the tab of the slide on show. */
+  .spot-tabs a {
+    position: relative;
+    overflow: hidden;
+  }
+  .spot-tabs a.is-timing::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--navy-deep);
+    opacity: 0.45;
+    transform-origin: left;
+    animation: spot-progress var(--spot-ms, 6000ms) linear forwards;
+  }
+  .is-paused .spot-tabs a.is-timing::after,
+  .is-paused .is-active .spot-pic img {
+    animation-play-state: paused;
+  }
+  /* Sections below rise into place once, as they come into view. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal .grid > *,
+  .reveal .bento > li {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-in .grid > *,
+  .reveal.is-in .bento > li {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal.is-in .grid > :nth-child(2),
+  .reveal.is-in .bento > li:nth-child(2) {
+    transition-delay: 0.08s;
+  }
+  .reveal.is-in .grid > :nth-child(3),
+  .reveal.is-in .bento > li:nth-child(3) {
+    transition-delay: 0.16s;
+  }
+  .reveal.is-in .grid > :nth-child(4),
+  .reveal.is-in .bento > li:nth-child(4) {
+    transition-delay: 0.24s;
+  }
+  .reveal.is-in .grid > :nth-child(n + 5),
+  .reveal.is-in .bento > li:nth-child(n + 5) {
+    transition-delay: 0.32s;
+  }
+}
+@keyframes spot-float {
+  to {
+    transform: translateY(-12px) scale(1.02);
+  }
+}
+@keyframes spot-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

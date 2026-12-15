@@ -1,5 +1,7 @@
 // Home page spotlight: turns the swipeable row of products into a carousel with auto-play,
-// arrows, tabs and a counter. Without this file the row still scrolls and swipes.
+// arrows, tabs and a counter, plays each slide's entrance as it arrives, and fades the home
+// page sections in as they scroll into view. Without this file the row still scrolls and
+// swipes and everything is simply shown.
 (() => {
   "use strict";
   const root = document.querySelector("[data-spotlight]");
@@ -10,12 +12,24 @@
   const tabs = Array.from(root.querySelectorAll("[data-spot-tab]"));
   const count = root.querySelector("[data-spot-count]");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DELAY = 6000;
   let index = 0;
   let timer = 0;
   let paused = false;
 
+  // CSS animates the slide carrying .is-active; the tab's progress bar runs for DELAY ms.
+  root.style.setProperty("--spot-ms", `${DELAY}ms`);
+  const activate = (i) => {
+    slides.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    tabs.forEach((t) => t.classList.remove("is-timing"));
+    if (!calm && n > 1 && tabs[i]) {
+      void tabs[i].offsetWidth; // restart the progress animation
+      tabs[i].classList.add("is-timing");
+    }
+  };
   const mark = (i) => {
     index = i;
+    activate(i);
     tabs.forEach((t, k) => (k === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")));
     if (count) count.textContent = `${i + 1} / ${n}`;
     // Keep the active tab visible in its own scrolling row, without moving the page.
@@ -33,7 +47,7 @@
     if (calm || n < 2) return;
     timer = window.setInterval(() => {
       if (!paused && !document.hidden) go(index + 1);
-    }, 6000);
+    }, DELAY);
   };
 
   root.querySelectorAll(".js-only").forEach((el) => (el.hidden = false));
@@ -67,10 +81,40 @@
     restart();
   });
   // Stop moving while the visitor is reading or using it.
-  root.addEventListener("mouseenter", () => (paused = true));
-  root.addEventListener("mouseleave", () => (paused = false));
-  root.addEventListener("focusin", () => (paused = true));
-  root.addEventListener("focusout", () => (paused = false));
-  root.addEventListener("touchstart", () => (paused = true), { passive: true });
+  const pause = (on) => {
+    paused = on;
+    root.classList.toggle("is-paused", on);
+    if (!on) restart(); // a fresh full interval, matching the restarted progress bar
+    if (!on) activate(index);
+  };
+  root.addEventListener("mouseenter", () => pause(true));
+  root.addEventListener("mouseleave", () => pause(false));
+  root.addEventListener("focusin", () => pause(true));
+  root.addEventListener("focusout", () => pause(false));
+  root.addEventListener("touchstart", () => pause(true), { passive: true });
+  root.classList.add("spot-ready");
+  // Two frames later, so the first slide's hidden start state is painted and its entrance plays.
+  requestAnimationFrame(() => requestAnimationFrame(() => activate(index)));
   restart();
+})();
+
+// Sections below the banner rise into place as they scroll into view.
+(() => {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const items = document.querySelectorAll("main > section:not(.spotlight), main > .section");
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("is-in");
+        seen.unobserve(e.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  items.forEach((el) => {
+    el.classList.add("reveal");
+    seen.observe(el);
+  });
 })();
