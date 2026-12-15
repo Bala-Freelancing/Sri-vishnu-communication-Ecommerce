@@ -1,5 +1,5 @@
 {
-  "_note": "Starter catalogue. Every product comes with one version (price, MRP and stock) and is published. Prices are typical Indian online prices researched in December 2026 and stock is set to 5: the owner should check both in /admin. Products the owner has already edited, published or priced are never changed. Specifications are the main published ones for each model; photos are free-licence stock pictures of the same kind of product, not always the exact model (see CREDITS.md).",
+  "_note": "Starter catalogue. Every product comes with one version (price, MRP and stock) and is published. Prices are typical Indian online prices as researched for this catalogue (December 2026) and stock is set to 5: the owner should check both in /admin. Products the owner has already edited, published or priced are never changed. Most photos are studio pictures generated for the shop (Google Flow) to show each model; a few products keep free-licence stock pictures (see CREDITS.md). retiredImages lists the earlier starter photos a product's new photos replace, only while the owner has not added photos of their own.",
   "products": [
     {
       "slug": "samsung-galaxy-s25-ultra",
@@ -8,10 +8,56 @@
       "category": "mobiles",
       "tagline": "Samsung's flagship with a 200 MP camera and built-in S Pen",
       "description": "The top Galaxy phone: a large, bright display, Samsung's most capable camera system and the S Pen tucked into the body for notes and editing.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
-      "highlights": ["6.9-inch Dynamic AMOLED 2X display", "Snapdragon 8 Elite for Galaxy", "200 MP main camera", "5000 mAh battery", "Built-in S Pen"],
-      "specs": [["Display", "6.9-inch QHD+ Dynamic AMOLED 2X, 120 Hz"], ["Processor", "Snapdragon 8 Elite for Galaxy"], ["Main camera", "200 MP"], ["Battery", "5000 mAh"], ["Software", "Android with One UI"]],
-      "images": [["phone-galaxy-s25-ultra-1.jpg", "Samsung Galaxy S25 Ultra, back"], ["phone-galaxy-s25-ultra-2.jpg", "Samsung Galaxy S25 Ultra, standing"]],
-      "versions": [{"label": "12 GB + 256 GB", "mrp": 129999, "price": 94999}]
+      "highlights": [
+        "6.9-inch Dynamic AMOLED 2X display",
+        "Snapdragon 8 Elite for Galaxy",
+        "200 MP main camera",
+        "5000 mAh battery",
+        "Built-in S Pen"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.9-inch QHD+ Dynamic AMOLED 2X, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite for Galaxy"
+        ],
+        [
+          "Main camera",
+          "200 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh"
+        ],
+        [
+          "Software",
+          "Android with One UI"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-s25-ultra-1.jpg",
+          "Samsung Galaxy S25 Ultra"
+        ],
+        [
+          "phone-samsung-galaxy-s25-ultra-2.jpg",
+          "Samsung Galaxy S25 Ultra, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 129999,
+          "price": 94999
+        }
+      ],
+      "retiredImages": [
+        "/media/b9c5c1fde8311e6d60c0e044682c4bb0.jpg",
+        "/media/fc82a6093e37b26dae827e97e28ce105.jpg"
+      ]
     },
     {
       "slug": "apple-iphone-16",
@@ -20,10 +66,50 @@
       "category": "mobiles",
       "tagline": "A18 chip, 48 MP Fusion camera and the new Camera Control",
       "description": "The iPhone 16 brings Apple's A18 chip, a 48 MP main camera and a dedicated Camera Control button for quick photos and video.\n\nAsk us on WhatsApp for storage options, colours and current offers.",
-      "highlights": ["6.1-inch Super Retina XDR display", "A18 chip", "48 MP Fusion camera", "Camera Control and Action button"],
-      "specs": [["Display", "6.1-inch Super Retina XDR"], ["Chip", "A18"], ["Main camera", "48 MP Fusion"], ["Software", "iOS"]],
-      "images": [["phone-iphone-16.jpg", "Apple iPhone, back"]],
-      "versions": [{"label": "128 GB", "mrp": 89900, "price": 69900}]
+      "highlights": [
+        "6.1-inch Super Retina XDR display",
+        "A18 chip",
+        "48 MP Fusion camera",
+        "Camera Control and Action button"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.1-inch Super Retina XDR"
+        ],
+        [
+          "Chip",
+          "A18"
+        ],
+        [
+          "Main camera",
+          "48 MP Fusion"
+        ],
+        [
+          "Software",
+          "iOS"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-16-1.jpg",
+          "Apple iPhone 16"
+        ],
+        [
+          "phone-apple-iphone-16-2.jpg",
+          "Apple iPhone 16, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 89900,
+          "price": 69900
+        }
+      ],
+      "retiredImages": [
+        "/media/7a2ed9621c4342e85710bb9de1e773e9.jpg"
+      ]
     },
     {
       "slug": "oneplus-13r",
@@ -32,10 +118,54 @@
       "category": "mobiles",
       "tagline": "Flagship speed and a 6000 mAh battery",
       "description": "Fast, smooth and long-lasting: the OnePlus 13R pairs a Snapdragon 8 Gen 3 chip with a large battery and a bright AMOLED screen.\n\nAsk us on WhatsApp for versions, colours and today's price.",
-      "highlights": ["6.78-inch AMOLED display", "Snapdragon 8 Gen 3", "50 MP main camera", "6000 mAh battery"],
-      "specs": [["Display", "6.78-inch AMOLED"], ["Processor", "Snapdragon 8 Gen 3"], ["Main camera", "50 MP"], ["Battery", "6000 mAh"], ["Software", "Android with OxygenOS"]],
-      "images": [["phone-oneplus-13r.jpg", "OnePlus phone, back"]],
-      "versions": [{"label": "12 GB + 256 GB", "mrp": 42999, "price": 39999}]
+      "highlights": [
+        "6.78-inch AMOLED display",
+        "Snapdragon 8 Gen 3",
+        "50 MP main camera",
+        "6000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.78-inch AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Gen 3"
+        ],
+        [
+          "Main camera",
+          "50 MP"
+        ],
+        [
+          "Battery",
+          "6000 mAh"
+        ],
+        [
+          "Software",
+          "Android with OxygenOS"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oneplus-13r-1.jpg",
+          "OnePlus 13R"
+        ],
+        [
+          "phone-oneplus-13r-2.jpg",
+          "OnePlus 13R, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 42999,
+          "price": 39999
+        }
+      ],
+      "retiredImages": [
+        "/media/3d50217a4cfa477e1761da8047a10304.jpg"
+      ]
     },
     {
       "slug": "nothing-phone-2a",
@@ -44,10 +174,51 @@
       "category": "mobiles",
       "tagline": "Distinctive transparent design with Glyph lights",
       "description": "A clean, playful design with the Glyph Interface lights on the back, dual 50 MP cameras and a smooth, uncluttered Nothing OS.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["6.7-inch AMOLED display", "MediaTek Dimensity 7200 Pro", "Dual 50 MP rear cameras", "5000 mAh battery", "Glyph Interface"],
-      "specs": [["Display", "6.7-inch AMOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 7200 Pro"], ["Rear cameras", "50 MP + 50 MP"], ["Battery", "5000 mAh"]],
-      "images": [["phone-nothing-2a.jpg", "Nothing Phone, back"]],
-      "versions": [{"label": "8 GB + 128 GB", "mrp": 25999, "price": 17999}]
+      "highlights": [
+        "6.7-inch AMOLED display",
+        "MediaTek Dimensity 7200 Pro",
+        "Dual 50 MP rear cameras",
+        "5000 mAh battery",
+        "Glyph Interface"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 7200 Pro"
+        ],
+        [
+          "Rear cameras",
+          "50 MP + 50 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-nothing-phone-2a-1.jpg",
+          "Nothing Phone (2a)"
+        ],
+        [
+          "phone-nothing-phone-2a-2.jpg",
+          "Nothing Phone (2a), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 25999,
+          "price": 17999
+        }
+      ],
+      "retiredImages": [
+        "/media/06d40f2b3a1c5555012ff4175d49821d.jpg"
+      ]
     },
     {
       "slug": "redmi-note-14-pro-5g",
@@ -56,10 +227,50 @@
       "category": "mobiles",
       "tagline": "1.5K AMOLED display and a 50 MP camera with OIS",
       "description": "A well-rounded mid-range phone with a sharp AMOLED screen, a stabilised 50 MP camera and a big battery.\n\nAsk us on WhatsApp for versions, colours and today's price.",
-      "highlights": ["6.67-inch 1.5K AMOLED display", "MediaTek Dimensity 7300-Ultra", "50 MP main camera with OIS", "5500 mAh battery"],
-      "specs": [["Display", "6.67-inch 1.5K AMOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 7300-Ultra"], ["Main camera", "50 MP with OIS"], ["Battery", "5500 mAh"]],
-      "images": [["phone-redmi-note-14-pro.jpg", "Redmi phones, back"]],
-      "versions": [{"label": "8 GB + 128 GB", "mrp": 28999, "price": 21899}]
+      "highlights": [
+        "6.67-inch 1.5K AMOLED display",
+        "MediaTek Dimensity 7300-Ultra",
+        "50 MP main camera with OIS",
+        "5500 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.67-inch 1.5K AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 7300-Ultra"
+        ],
+        [
+          "Main camera",
+          "50 MP with OIS"
+        ],
+        [
+          "Battery",
+          "5500 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-redmi-note-14-pro-5g-1.jpg",
+          "Redmi Note 14 Pro 5G"
+        ],
+        [
+          "phone-redmi-note-14-pro-5g-2.jpg",
+          "Redmi Note 14 Pro 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 28999,
+          "price": 21899
+        }
+      ],
+      "retiredImages": [
+        "/media/ccadc15bdc9bbfd341cca86ba5221a71.jpg"
+      ]
     },
     {
       "slug": "vivo-v50",
@@ -68,10 +279,50 @@
       "category": "mobiles",
       "tagline": "ZEISS portrait cameras in a slim body with a 6000 mAh battery",
       "description": "Made for portraits: ZEISS-tuned cameras front and back, a large curved AMOLED display and a big battery in a slim design.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["6.77-inch AMOLED display", "Snapdragon 7 Gen 3", "50 MP ZEISS main camera", "6000 mAh battery"],
-      "specs": [["Display", "6.77-inch AMOLED, 120 Hz"], ["Processor", "Snapdragon 7 Gen 3"], ["Main camera", "50 MP ZEISS"], ["Battery", "6000 mAh"]],
-      "images": [["phone-vivo-v50.jpg", "Vivo phone, camera close-up"]],
-      "versions": [{"label": "8 GB + 128 GB", "mrp": 39999, "price": 29999}]
+      "highlights": [
+        "6.77-inch AMOLED display",
+        "Snapdragon 7 Gen 3",
+        "50 MP ZEISS main camera",
+        "6000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.77-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7 Gen 3"
+        ],
+        [
+          "Main camera",
+          "50 MP ZEISS"
+        ],
+        [
+          "Battery",
+          "6000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-vivo-v50-1.jpg",
+          "Vivo V50"
+        ],
+        [
+          "phone-vivo-v50-2.jpg",
+          "Vivo V50, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 39999,
+          "price": 29999
+        }
+      ],
+      "retiredImages": [
+        "/media/ae87a1116cd840a2ca180e7570f68bce.jpg"
+      ]
     },
     {
       "slug": "apple-ipad-a16",
@@ -80,10 +331,50 @@
       "category": "tablets",
       "tagline": "The everyday iPad, now with the A16 chip",
       "description": "Great for study, work and entertainment, with an 11-inch Liquid Retina display and the A16 chip.\n\nAsk us on WhatsApp for Wi-Fi and cellular versions, storage and colours.",
-      "highlights": ["11-inch Liquid Retina display", "A16 chip", "12 MP front and back cameras", "Touch ID"],
-      "specs": [["Display", "11-inch Liquid Retina"], ["Chip", "A16"], ["Cameras", "12 MP front, 12 MP back"], ["Software", "iPadOS"]],
-      "images": [["tablet-ipad.jpg", "Apple iPad, front"]],
-      "versions": [{"label": "128 GB, Wi-Fi", "mrp": 34900, "price": 32900}]
+      "highlights": [
+        "11-inch Liquid Retina display",
+        "A16 chip",
+        "12 MP front and back cameras",
+        "Touch ID"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11-inch Liquid Retina"
+        ],
+        [
+          "Chip",
+          "A16"
+        ],
+        [
+          "Cameras",
+          "12 MP front, 12 MP back"
+        ],
+        [
+          "Software",
+          "iPadOS"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-apple-ipad-a16-1.jpg",
+          "Apple iPad (A16) 11-inch"
+        ],
+        [
+          "tablet-apple-ipad-a16-2.jpg",
+          "Apple iPad (A16) 11-inch, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB, Wi-Fi",
+          "mrp": 34900,
+          "price": 32900
+        }
+      ],
+      "retiredImages": [
+        "/media/b09d3e9d9fd8323b1fe1c136a2720f9e.jpg"
+      ]
     },
     {
       "slug": "redmi-pad-pro",
@@ -92,10 +383,45 @@
       "category": "tablets",
       "tagline": "Big 12.1-inch 2.5K screen and a 10000 mAh battery",
       "description": "A large, sharp screen for films, classes and work, with a battery that lasts for days of normal use.\n\nAsk us on WhatsApp for versions and today's price.",
-      "highlights": ["12.1-inch 2.5K display, 120 Hz", "Snapdragon 7s Gen 2", "10000 mAh battery"],
-      "specs": [["Display", "12.1-inch 2.5K, 120 Hz"], ["Processor", "Snapdragon 7s Gen 2"], ["Battery", "10000 mAh"]],
-      "images": [["tablet-redmi-pad-pro.jpg", "Redmi tablet, front"]],
-      "versions": [{"label": "8 GB + 128 GB", "mrp": 26999, "price": 23999}]
+      "highlights": [
+        "12.1-inch 2.5K display, 120 Hz",
+        "Snapdragon 7s Gen 2",
+        "10000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "12.1-inch 2.5K, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7s Gen 2"
+        ],
+        [
+          "Battery",
+          "10000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-redmi-pad-pro-1.jpg",
+          "Redmi Pad Pro"
+        ],
+        [
+          "tablet-redmi-pad-pro-2.jpg",
+          "Redmi Pad Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 26999,
+          "price": 23999
+        }
+      ],
+      "retiredImages": [
+        "/media/0e131fc6389819ed9fa4d13975e85adb.jpg"
+      ]
     },
     {
       "slug": "samsung-galaxy-tab-a9-plus",
@@ -104,10 +430,45 @@
       "category": "tablets",
       "tagline": "An 11-inch Galaxy tablet for the whole family",
       "description": "An easy, affordable tablet with a smooth 11-inch screen and quad speakers for videos and online classes.\n\nAsk us on WhatsApp for Wi-Fi and 5G versions.",
-      "highlights": ["11-inch display, 90 Hz", "Quad speakers with Dolby Atmos", "7040 mAh battery"],
-      "specs": [["Display", "11-inch, 90 Hz"], ["Speakers", "Quad speakers, Dolby Atmos"], ["Battery", "7040 mAh"]],
-      "images": [["tablet-galaxy-tab-a9.jpg", "Samsung tablet, front"]],
-      "versions": [{"label": "8 GB + 128 GB, Wi-Fi", "mrp": 27999, "price": 19999}]
+      "highlights": [
+        "11-inch display, 90 Hz",
+        "Quad speakers with Dolby Atmos",
+        "7040 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11-inch, 90 Hz"
+        ],
+        [
+          "Speakers",
+          "Quad speakers, Dolby Atmos"
+        ],
+        [
+          "Battery",
+          "7040 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-samsung-galaxy-tab-a9-plus-1.jpg",
+          "Samsung Galaxy Tab A9+"
+        ],
+        [
+          "tablet-samsung-galaxy-tab-a9-plus-2.jpg",
+          "Samsung Galaxy Tab A9+, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB, Wi-Fi",
+          "mrp": 27999,
+          "price": 19999
+        }
+      ],
+      "retiredImages": [
+        "/media/9d43e1fa28b2db15ec698f335e87b7dc.jpg"
+      ]
     },
     {
       "slug": "sony-bravia-55-4k-google-tv",
@@ -116,10 +477,45 @@
       "category": "smart-tvs",
       "tagline": "Sony picture quality with Google TV built in",
       "description": "A 55-inch 4K television with Sony's picture processing and Google TV for all your apps in one place.\n\nAsk us about wall mounting, installation and today's price.",
-      "highlights": ["55-inch 4K Ultra HD (3840 × 2160)", "Google TV with voice search", "HDR support"],
-      "specs": [["Screen size", "55 inch"], ["Resolution", "4K Ultra HD (3840 × 2160)"], ["Smart platform", "Google TV"]],
-      "images": [["tv-sony-bravia-55.jpg", "55 inch TV on a wall"]],
-      "versions": [{"label": "55 inch", "mrp": 99900, "price": 57990}]
+      "highlights": [
+        "55-inch 4K Ultra HD (3840 × 2160)",
+        "Google TV with voice search",
+        "HDR support"
+      ],
+      "specs": [
+        [
+          "Screen size",
+          "55 inch"
+        ],
+        [
+          "Resolution",
+          "4K Ultra HD (3840 × 2160)"
+        ],
+        [
+          "Smart platform",
+          "Google TV"
+        ]
+      ],
+      "images": [
+        [
+          "tv-sony-bravia-55-4k-google-tv-1.jpg",
+          "Sony Bravia 55 inch 4K Ultra HD Smart Google TV"
+        ],
+        [
+          "tv-sony-bravia-55-4k-google-tv-2.jpg",
+          "Sony Bravia 55 inch 4K Ultra HD Smart Google TV, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "55 inch",
+          "mrp": 99900,
+          "price": 57990
+        }
+      ],
+      "retiredImages": [
+        "/media/73cb44102539d58f47d41f146660c0e1.jpg"
+      ]
     },
     {
       "slug": "lg-43-4k-uhd-smart-tv",
@@ -128,10 +524,45 @@
       "category": "smart-tvs",
       "tagline": "4K picture and LG webOS apps in a 43-inch size",
       "description": "A compact 4K smart TV for bedrooms and smaller living rooms, with LG's webOS for streaming apps.\n\nAsk us about installation and today's price.",
-      "highlights": ["43-inch 4K Ultra HD", "webOS smart platform", "HDR10 support"],
-      "specs": [["Screen size", "43 inch"], ["Resolution", "4K Ultra HD (3840 × 2160)"], ["Smart platform", "webOS"]],
-      "images": [["tv-lg-43.jpg", "43 inch smart TV on a wall"]],
-      "versions": [{"label": "43 inch", "mrp": 49990, "price": 32490}]
+      "highlights": [
+        "43-inch 4K Ultra HD",
+        "webOS smart platform",
+        "HDR10 support"
+      ],
+      "specs": [
+        [
+          "Screen size",
+          "43 inch"
+        ],
+        [
+          "Resolution",
+          "4K Ultra HD (3840 × 2160)"
+        ],
+        [
+          "Smart platform",
+          "webOS"
+        ]
+      ],
+      "images": [
+        [
+          "tv-lg-43-4k-uhd-smart-tv-1.jpg",
+          "LG 43 inch 4K Ultra HD Smart TV"
+        ],
+        [
+          "tv-lg-43-4k-uhd-smart-tv-2.jpg",
+          "LG 43 inch 4K Ultra HD Smart TV, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "43 inch",
+          "mrp": 49990,
+          "price": 32490
+        }
+      ],
+      "retiredImages": [
+        "/media/a51a2ee9421e002bf82ecf3f9c63246e.jpg"
+      ]
     },
     {
       "slug": "samsung-43-crystal-4k-smart-tv",
@@ -140,10 +571,45 @@
       "category": "smart-tvs",
       "tagline": "Crystal-clear 4K with Samsung's Tizen smart platform",
       "description": "A popular 43-inch 4K TV with Samsung's Crystal Processor 4K and Tizen for streaming apps.\n\nAsk us about installation and today's price.",
-      "highlights": ["43-inch Crystal 4K UHD", "Crystal Processor 4K", "Tizen smart platform"],
-      "specs": [["Screen size", "43 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Smart platform", "Tizen"]],
-      "images": [["tv-samsung-crystal-43.jpg", "43 inch smart TV on a wall"]],
-      "versions": [{"label": "43 inch", "mrp": 47900, "price": 31990}]
+      "highlights": [
+        "43-inch Crystal 4K UHD",
+        "Crystal Processor 4K",
+        "Tizen smart platform"
+      ],
+      "specs": [
+        [
+          "Screen size",
+          "43 inch"
+        ],
+        [
+          "Resolution",
+          "4K UHD (3840 × 2160)"
+        ],
+        [
+          "Smart platform",
+          "Tizen"
+        ]
+      ],
+      "images": [
+        [
+          "tv-samsung-43-crystal-4k-smart-tv-1.jpg",
+          "Samsung 43 inch Crystal 4K UHD Smart TV"
+        ],
+        [
+          "tv-samsung-43-crystal-4k-smart-tv-2.jpg",
+          "Samsung 43 inch Crystal 4K UHD Smart TV, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "43 inch",
+          "mrp": 47900,
+          "price": 31990
+        }
+      ],
+      "retiredImages": [
+        "/media/3b6013233018ca89fecabb46c4d7c5a0.jpg"
+      ]
     },
     {
       "slug": "jbl-flip-6",
@@ -152,10 +618,45 @@
       "category": "audio-wearables",
       "tagline": "Bold JBL sound that's waterproof and dustproof",
       "description": "A rugged, portable speaker for home, travel and the terrace, with JBL Pro Sound and up to 12 hours of play.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["IP67 waterproof and dustproof", "Up to 12 hours of playtime", "PartyBoost to pair two speakers"],
-      "specs": [["Water resistance", "IP67"], ["Battery life", "Up to 12 hours"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-jbl-flip-6.jpg", "JBL Flip portable speaker"]],
-      "versions": [{"label": "Flip 6", "mrp": 13999, "price": 8999}]
+      "highlights": [
+        "IP67 waterproof and dustproof",
+        "Up to 12 hours of playtime",
+        "PartyBoost to pair two speakers"
+      ],
+      "specs": [
+        [
+          "Water resistance",
+          "IP67"
+        ],
+        [
+          "Battery life",
+          "Up to 12 hours"
+        ],
+        [
+          "Connectivity",
+          "Bluetooth"
+        ]
+      ],
+      "images": [
+        [
+          "audio-jbl-flip-6-1.jpg",
+          "JBL Flip 6 Portable Bluetooth Speaker"
+        ],
+        [
+          "audio-jbl-flip-6-2.jpg",
+          "JBL Flip 6 Portable Bluetooth Speaker, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Flip 6",
+          "mrp": 13999,
+          "price": 8999
+        }
+      ],
+      "retiredImages": [
+        "/media/2cacf4369fc99deb0f1abfbfd2016a02.jpg"
+      ]
     },
     {
       "slug": "jbl-clip-5",
@@ -164,10 +665,45 @@
       "category": "audio-wearables",
       "tagline": "Clip-on speaker with big sound for its size",
       "description": "Small enough to clip on a bag, loud enough for a room, with an integrated carabiner and IP67 protection.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["Integrated carabiner", "IP67 waterproof and dustproof", "Up to 12 hours of playtime"],
-      "specs": [["Water resistance", "IP67"], ["Battery life", "Up to 12 hours"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-jbl-clip-5.jpg", "JBL Clip portable speaker"]],
-      "versions": [{"label": "Clip 5", "mrp": 6999, "price": 4999}]
+      "highlights": [
+        "Integrated carabiner",
+        "IP67 waterproof and dustproof",
+        "Up to 12 hours of playtime"
+      ],
+      "specs": [
+        [
+          "Water resistance",
+          "IP67"
+        ],
+        [
+          "Battery life",
+          "Up to 12 hours"
+        ],
+        [
+          "Connectivity",
+          "Bluetooth"
+        ]
+      ],
+      "images": [
+        [
+          "audio-jbl-clip-5-1.jpg",
+          "JBL Clip 5 Portable Bluetooth Speaker"
+        ],
+        [
+          "audio-jbl-clip-5-2.jpg",
+          "JBL Clip 5 Portable Bluetooth Speaker, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Clip 5",
+          "mrp": 6999,
+          "price": 4999
+        }
+      ],
+      "retiredImages": [
+        "/media/bd6fbc6aa67abe07d245900be3370d62.jpg"
+      ]
     },
     {
       "slug": "samsung-galaxy-buds-fe",
@@ -176,10 +712,45 @@
       "category": "audio-wearables",
       "tagline": "Comfortable Galaxy earbuds with active noise cancellation",
       "description": "Everyday wireless earbuds with active noise cancellation and a secure wing-tip fit, made to work smoothly with Galaxy phones.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["Active noise cancellation", "Secure wing-tip fit", "Galaxy Wearable app support"],
-      "specs": [["Type", "True wireless earbuds"], ["Noise cancellation", "Active (ANC)"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-galaxy-buds-fe.jpg", "Samsung Galaxy Buds charging case"]],
-      "versions": [{"label": "Galaxy Buds FE", "mrp": 9999, "price": 5999}]
+      "highlights": [
+        "Active noise cancellation",
+        "Secure wing-tip fit",
+        "Galaxy Wearable app support"
+      ],
+      "specs": [
+        [
+          "Type",
+          "True wireless earbuds"
+        ],
+        [
+          "Noise cancellation",
+          "Active (ANC)"
+        ],
+        [
+          "Connectivity",
+          "Bluetooth"
+        ]
+      ],
+      "images": [
+        [
+          "audio-samsung-galaxy-buds-fe-1.jpg",
+          "Samsung Galaxy Buds FE"
+        ],
+        [
+          "audio-samsung-galaxy-buds-fe-2.jpg",
+          "Samsung Galaxy Buds FE, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Galaxy Buds FE",
+          "mrp": 9999,
+          "price": 5999
+        }
+      ],
+      "retiredImages": [
+        "/media/3ccdd80462ae8065782289a15c658a6f.jpg"
+      ]
     },
     {
       "slug": "boat-airdopes-141",
@@ -188,10 +759,45 @@
       "category": "audio-wearables",
       "tagline": "Long-lasting everyday earbuds with low-latency gaming mode",
       "description": "Popular, affordable earbuds with long playback from the charging case, clear calls and a low-latency mode for games.\n\nAsk us on WhatsApp for colours and today's price.",
-      "highlights": ["Up to 42 hours playback with the case", "ENx noise reduction for calls", "BEAST mode low latency"],
-      "specs": [["Type", "True wireless earbuds"], ["Playback", "Up to 42 hours with case"], ["Connectivity", "Bluetooth"]],
-      "images": [["audio-boat-airdopes.jpg", "True wireless earbuds in an open case"]],
-      "versions": [{"label": "Airdopes 141", "mrp": 4490, "price": 999}]
+      "highlights": [
+        "Up to 42 hours playback with the case",
+        "ENx noise reduction for calls",
+        "BEAST mode low latency"
+      ],
+      "specs": [
+        [
+          "Type",
+          "True wireless earbuds"
+        ],
+        [
+          "Playback",
+          "Up to 42 hours with case"
+        ],
+        [
+          "Connectivity",
+          "Bluetooth"
+        ]
+      ],
+      "images": [
+        [
+          "audio-boat-airdopes-141-1.jpg",
+          "boAt Airdopes 141 True Wireless Earbuds"
+        ],
+        [
+          "audio-boat-airdopes-141-2.jpg",
+          "boAt Airdopes 141 True Wireless Earbuds, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Airdopes 141",
+          "mrp": 4490,
+          "price": 999
+        }
+      ],
+      "retiredImages": [
+        "/media/b64b9a78e8269ee0890c82cd7946a9e6.jpg"
+      ]
     },
     {
       "slug": "apple-watch-se-40mm",
@@ -200,10 +806,46 @@
       "category": "audio-wearables",
       "tagline": "The essentials of Apple Watch at a friendlier price",
       "description": "Fitness tracking, notifications and safety features like Crash Detection, in a light aluminium case.\n\nAsk us on WhatsApp for sizes, colours and today's price.",
-      "highlights": ["Retina display", "Crash Detection and Fall Detection", "Heart-rate notifications", "Water resistant to 50 m"],
-      "specs": [["Case size", "40 mm"], ["Water resistance", "50 m"], ["Works with", "iPhone"]],
-      "images": [["wear-apple-watch-se.jpg", "Apple Watch with a black band"]],
-      "versions": [{"label": "40 mm, GPS", "mrp": 24900, "price": 21999}]
+      "highlights": [
+        "Retina display",
+        "Crash Detection and Fall Detection",
+        "Heart-rate notifications",
+        "Water resistant to 50 m"
+      ],
+      "specs": [
+        [
+          "Case size",
+          "40 mm"
+        ],
+        [
+          "Water resistance",
+          "50 m"
+        ],
+        [
+          "Works with",
+          "iPhone"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-watch-se-40mm-1.jpg",
+          "Apple Watch SE (2nd generation) 40 mm"
+        ],
+        [
+          "audio-apple-watch-se-40mm-2.jpg",
+          "Apple Watch SE (2nd generation) 40 mm, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "40 mm, GPS",
+          "mrp": 24900,
+          "price": 21999
+        }
+      ],
+      "retiredImages": [
+        "/media/7224b841368ed55e35a0f64fc7ebf27f.jpg"
+      ]
     },
     {
       "slug": "samsung-653l-side-by-side-refrigerator",
@@ -212,10 +854,41 @@
       "category": "refrigerators",
       "tagline": "Large side-by-side fridge with a Digital Inverter compressor",
       "description": "Plenty of room for a big family, with fridge and freezer side by side and Samsung's quiet, efficient Digital Inverter compressor.\n\nAsk us about delivery, installation and today's price.",
-      "highlights": ["653 litre capacity", "Frost free", "Digital Inverter compressor"],
-      "specs": [["Capacity", "653 litres"], ["Type", "Side-by-side, frost free"], ["Compressor", "Digital Inverter"]],
-      "images": [["fridge-lg-sbs.jpg", "Stainless steel side-by-side refrigerator"]],
-      "versions": [{"label": "653 L", "mrp": 112990, "price": 79990}]
+      "highlights": [
+        "653 litre capacity",
+        "Frost free",
+        "Digital Inverter compressor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "653 litres"
+        ],
+        [
+          "Type",
+          "Side-by-side, frost free"
+        ],
+        [
+          "Compressor",
+          "Digital Inverter"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-samsung-653l-side-by-side-refrigerator-1.jpg",
+          "Samsung 653 L Frost Free Side-by-Side Refrigerator"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "653 L",
+          "mrp": 112990,
+          "price": 79990
+        }
+      ],
+      "retiredImages": [
+        "/media/f335d5906c870fa1afafa02d7d30d35b.jpg"
+      ]
     },
     {
       "slug": "lg-french-door-refrigerator",
@@ -224,10 +897,34 @@
       "category": "refrigerators",
       "tagline": "French door design with LG's Inverter Linear Compressor",
       "description": "Wide fridge shelves at eye level behind two doors, with the freezer drawer below and LG's Inverter Linear Compressor.\n\nAsk us for available capacities, delivery and today's price.",
-      "highlights": ["French door with bottom freezer", "Frost free", "Inverter Linear Compressor"],
-      "specs": [["Type", "French door, frost free"], ["Compressor", "Inverter Linear"]],
-      "images": [["fridge-samsung-sbs.jpg", "Stainless steel French door refrigerator in a kitchen"]],
-      "versions": [{"label": "Standard", "mrp": 129990, "price": 94990}]
+      "highlights": [
+        "French door with bottom freezer",
+        "Frost free",
+        "Inverter Linear Compressor"
+      ],
+      "specs": [
+        [
+          "Type",
+          "French door, frost free"
+        ],
+        [
+          "Compressor",
+          "Inverter Linear"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-samsung-sbs.jpg",
+          "Stainless steel French door refrigerator in a kitchen"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 129990,
+          "price": 94990
+        }
+      ]
     },
     {
       "slug": "godrej-180l-single-door-refrigerator",
@@ -236,10 +933,37 @@
       "category": "refrigerators",
       "tagline": "A dependable single door fridge for small families",
       "description": "Simple, reliable cooling for small kitchens and families, with a compact single door design.\n\nAsk us about colours, delivery and today's price.",
-      "highlights": ["180 litre capacity", "Direct cool", "Single door"],
-      "specs": [["Capacity", "180 litres"], ["Type", "Single door, direct cool"]],
-      "images": [["fridge-godrej-single.jpg", "White single door refrigerator in a kitchen"]],
-      "versions": [{"label": "180 L", "mrp": 16990, "price": 12990}]
+      "highlights": [
+        "180 litre capacity",
+        "Direct cool",
+        "Single door"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "180 litres"
+        ],
+        [
+          "Type",
+          "Single door, direct cool"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-godrej-180l-single-door-refrigerator-1.jpg",
+          "Godrej 180 L Direct Cool Single Door Refrigerator"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "180 L",
+          "mrp": 16990,
+          "price": 12990
+        }
+      ],
+      "retiredImages": [
+        "/media/231918094a1b6430cf71283e60ee2136.jpg"
+      ]
     },
     {
       "slug": "ifb-7kg-5-star-front-load-washing-machine",
@@ -248,10 +972,41 @@
       "category": "washing-machines",
       "tagline": "Gentle, thorough front load washing with a 5 star rating",
       "description": "A fully automatic front loader that is gentle on clothes and easy on water and power.\n\nAsk us about delivery, installation and today's price.",
-      "highlights": ["7 kg capacity", "5 star energy rating", "Fully automatic front load"],
-      "specs": [["Capacity", "7 kg"], ["Energy rating", "5 star"], ["Type", "Fully automatic, front load"]],
-      "images": [["wash-ifb-front-load.jpg", "White front load washing machine"]],
-      "versions": [{"label": "7 kg", "mrp": 42350, "price": 36790}]
+      "highlights": [
+        "7 kg capacity",
+        "5 star energy rating",
+        "Fully automatic front load"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "7 kg"
+        ],
+        [
+          "Energy rating",
+          "5 star"
+        ],
+        [
+          "Type",
+          "Fully automatic, front load"
+        ]
+      ],
+      "images": [
+        [
+          "washer-ifb-7kg-5-star-front-load-washing-machine-1.jpg",
+          "IFB 7 kg 5 Star Fully Automatic Front Load Washing Machine"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "7 kg",
+          "mrp": 42350,
+          "price": 36790
+        }
+      ],
+      "retiredImages": [
+        "/media/8f49440451e73380350e155024dd52e2.jpg"
+      ]
     },
     {
       "slug": "lg-8kg-5-star-front-load-washing-machine",
@@ -260,10 +1015,41 @@
       "category": "washing-machines",
       "tagline": "Bigger drum with LG's Direct Drive inverter motor",
       "description": "An 8 kg front loader for larger families, with LG's quiet Direct Drive inverter motor.\n\nAsk us about delivery, installation and today's price.",
-      "highlights": ["8 kg capacity", "5 star energy rating", "Direct Drive inverter motor"],
-      "specs": [["Capacity", "8 kg"], ["Energy rating", "5 star"], ["Motor", "Inverter Direct Drive"]],
-      "images": [["wash-lg-front-load.jpg", "White front load washing machine in a laundry room"]],
-      "versions": [{"label": "8 kg", "mrp": 52990, "price": 39090}]
+      "highlights": [
+        "8 kg capacity",
+        "5 star energy rating",
+        "Direct Drive inverter motor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "8 kg"
+        ],
+        [
+          "Energy rating",
+          "5 star"
+        ],
+        [
+          "Motor",
+          "Inverter Direct Drive"
+        ]
+      ],
+      "images": [
+        [
+          "washer-lg-8kg-5-star-front-load-washing-machine-1.jpg",
+          "LG 8 kg 5 Star Inverter Front Load Washing Machine"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 kg",
+          "mrp": 52990,
+          "price": 39090
+        }
+      ],
+      "retiredImages": [
+        "/media/570b40abd45984cf3ff860d76353f5e7.jpg"
+      ]
     },
     {
       "slug": "samsung-7kg-5-star-front-load-washing-machine",
@@ -272,10 +1058,42 @@
       "category": "washing-machines",
       "tagline": "Hygiene Steam and a Digital Inverter motor",
       "description": "A quiet, efficient front loader with Samsung's Digital Inverter motor and a Hygiene Steam cycle.\n\nAsk us about delivery, installation and today's price.",
-      "highlights": ["7 kg capacity", "5 star energy rating", "Digital Inverter motor", "Hygiene Steam"],
-      "specs": [["Capacity", "7 kg"], ["Energy rating", "5 star"], ["Motor", "Digital Inverter"]],
-      "images": [["wash-samsung-front-load.jpg", "Front load washing machine under a counter"]],
-      "versions": [{"label": "7 kg", "mrp": 37900, "price": 29990}]
+      "highlights": [
+        "7 kg capacity",
+        "5 star energy rating",
+        "Digital Inverter motor",
+        "Hygiene Steam"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "7 kg"
+        ],
+        [
+          "Energy rating",
+          "5 star"
+        ],
+        [
+          "Motor",
+          "Digital Inverter"
+        ]
+      ],
+      "images": [
+        [
+          "washer-samsung-7kg-5-star-front-load-washing-machine-1.jpg",
+          "Samsung 7 kg 5 Star Front Load Washing Machine"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "7 kg",
+          "mrp": 37900,
+          "price": 29990
+        }
+      ],
+      "retiredImages": [
+        "/media/857f2e1debd4c123529a39df00903ed6.jpg"
+      ]
     },
     {
       "slug": "lg-1-5-ton-5-star-dual-inverter-split-ac",
@@ -284,10 +1102,46 @@
       "category": "air-conditioners",
       "tagline": "Efficient cooling with LG's DUAL Inverter compressor",
       "description": "A 5 star split AC for medium rooms, with LG's DUAL Inverter compressor and copper condenser.\n\nAsk us about installation, stabilisers and today's price.",
-      "highlights": ["1.5 ton capacity", "5 star energy rating", "DUAL Inverter compressor", "Copper condenser"],
-      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "5 star"], ["Type", "Split, inverter"], ["Condenser", "Copper"]],
-      "images": [["ac-lg-split.jpg", "LG split air conditioner indoor unit"]],
-      "versions": [{"label": "1.5 Ton", "mrp": 83990, "price": 49800}]
+      "highlights": [
+        "1.5 ton capacity",
+        "5 star energy rating",
+        "DUAL Inverter compressor",
+        "Copper condenser"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "5 star"
+        ],
+        [
+          "Type",
+          "Split, inverter"
+        ],
+        [
+          "Condenser",
+          "Copper"
+        ]
+      ],
+      "images": [
+        [
+          "ac-lg-1-5-ton-5-star-dual-inverter-split-ac-1.jpg",
+          "LG 1.5 Ton 5 Star DUAL Inverter Split AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 Ton",
+          "mrp": 83990,
+          "price": 49800
+        }
+      ],
+      "retiredImages": [
+        "/media/f5be46074be9b33c87f46f1b64ab5eb8.jpg"
+      ]
     },
     {
       "slug": "daikin-1-ton-3-star-inverter-split-ac",
@@ -296,10 +1150,41 @@
       "category": "air-conditioners",
       "tagline": "Quiet inverter cooling for small rooms",
       "description": "A 1 ton inverter split AC, ideal for bedrooms and small offices.\n\nAsk us about installation and today's price.",
-      "highlights": ["1 ton capacity", "3 star energy rating", "Inverter compressor"],
-      "specs": [["Capacity", "1 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter"]],
-      "images": [["ac-daikin-split.jpg", "Split air conditioner in a bright room"]],
-      "versions": [{"label": "1 Ton", "mrp": 44800, "price": 32990}]
+      "highlights": [
+        "1 ton capacity",
+        "3 star energy rating",
+        "Inverter compressor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1 ton"
+        ],
+        [
+          "Energy rating",
+          "3 star"
+        ],
+        [
+          "Type",
+          "Split, inverter"
+        ]
+      ],
+      "images": [
+        [
+          "ac-daikin-1-ton-3-star-inverter-split-ac-1.jpg",
+          "Daikin 1 Ton 3 Star Inverter Split AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1 Ton",
+          "mrp": 44800,
+          "price": 32990
+        }
+      ],
+      "retiredImages": [
+        "/media/fc6745e3a53c8c927a1f7bd132acc528.jpg"
+      ]
     },
     {
       "slug": "voltas-1-5-ton-3-star-window-ac",
@@ -308,10 +1193,41 @@
       "category": "air-conditioners",
       "tagline": "Simple, strong window AC cooling",
       "description": "A window AC that fits in one opening with no outdoor unit, easy to install and service.\n\nAsk us about installation and today's price.",
-      "highlights": ["1.5 ton capacity", "3 star energy rating", "Copper condenser"],
-      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Window"]],
-      "images": [["ac-voltas-window.jpg", "Window air conditioner"]],
-      "versions": [{"label": "1.5 Ton", "mrp": 51990, "price": 33990}]
+      "highlights": [
+        "1.5 ton capacity",
+        "3 star energy rating",
+        "Copper condenser"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "3 star"
+        ],
+        [
+          "Type",
+          "Window"
+        ]
+      ],
+      "images": [
+        [
+          "ac-voltas-1-5-ton-3-star-window-ac-1.jpg",
+          "Voltas 1.5 Ton 3 Star Window AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 Ton",
+          "mrp": 51990,
+          "price": 33990
+        }
+      ],
+      "retiredImages": [
+        "/media/41f2a96c442d210c55520abea138d415.jpg"
+      ]
     },
     {
       "slug": "blue-star-1-5-ton-3-star-inverter-split-ac",
@@ -320,10 +1236,41 @@
       "category": "air-conditioners",
       "tagline": "Inverter split AC for medium-sized rooms",
       "description": "Reliable inverter cooling for living rooms and bedrooms.\n\nAsk us about installation and today's price.",
-      "highlights": ["1.5 ton capacity", "3 star energy rating", "Inverter compressor"],
-      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter"]],
-      "images": [["ac-bluestar-split.jpg", "Split air conditioner above a living area"]],
-      "versions": [{"label": "1.5 Ton", "mrp": 58000, "price": 36740}]
+      "highlights": [
+        "1.5 ton capacity",
+        "3 star energy rating",
+        "Inverter compressor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "3 star"
+        ],
+        [
+          "Type",
+          "Split, inverter"
+        ]
+      ],
+      "images": [
+        [
+          "ac-blue-star-1-5-ton-3-star-inverter-split-ac-1.jpg",
+          "Blue Star 1.5 Ton 3 Star Inverter Split AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 Ton",
+          "mrp": 58000,
+          "price": 36740
+        }
+      ],
+      "retiredImages": [
+        "/media/c3112abea242ec83afaa4422a8716d2c.jpg"
+      ]
     },
     {
       "slug": "samsung-28l-convection-microwave-oven",
@@ -332,10 +1279,41 @@
       "category": "kitchen-appliances",
       "tagline": "Bake, grill and reheat in one oven",
       "description": "A convection microwave for baking, grilling and everyday reheating, with an easy-clean ceramic enamel cavity.\n\nAsk us on WhatsApp for today's price.",
-      "highlights": ["28 litre capacity", "Convection, grill and microwave", "Ceramic enamel cavity"],
-      "specs": [["Capacity", "28 litres"], ["Type", "Convection"]],
-      "images": [["kitchen-samsung-microwave.jpg", "Samsung microwave oven on a counter"]],
-      "versions": [{"label": "28 L", "mrp": 18990, "price": 14370}]
+      "highlights": [
+        "28 litre capacity",
+        "Convection, grill and microwave",
+        "Ceramic enamel cavity"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "28 litres"
+        ],
+        [
+          "Type",
+          "Convection"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-samsung-28l-convection-microwave-oven-1.jpg",
+          "Samsung 28 L Convection Microwave Oven"
+        ],
+        [
+          "kitchen-samsung-28l-convection-microwave-oven-2.jpg",
+          "Samsung 28 L Convection Microwave Oven, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "28 L",
+          "mrp": 18990,
+          "price": 14370
+        }
+      ],
+      "retiredImages": [
+        "/media/403014dd8a3d27608ab16e2e96334503.jpg"
+      ]
     },
     {
       "slug": "ifb-20l-solo-microwave-oven",
@@ -344,10 +1322,36 @@
       "category": "kitchen-appliances",
       "tagline": "Compact microwave for reheating and defrosting",
       "description": "A simple solo microwave for reheating, defrosting and quick cooking.\n\nAsk us on WhatsApp for today's price.",
-      "highlights": ["20 litre capacity", "Solo microwave"],
-      "specs": [["Capacity", "20 litres"], ["Type", "Solo"]],
-      "images": [["kitchen-ifb-microwave.jpg", "White microwave oven in a kitchen"]],
-      "versions": [{"label": "20 L", "mrp": 9190, "price": 6990}]
+      "highlights": [
+        "20 litre capacity",
+        "Solo microwave"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "20 litres"
+        ],
+        [
+          "Type",
+          "Solo"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-ifb-20l-solo-microwave-oven-1.jpg",
+          "IFB 20 L Solo Microwave Oven"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "20 L",
+          "mrp": 9190,
+          "price": 6990
+        }
+      ],
+      "retiredImages": [
+        "/media/ef9ccf7215f4fb875ecbbd69b233afbf.jpg"
+      ]
     },
     {
       "slug": "philips-daily-collection-blender",
@@ -356,10 +1360,29 @@
       "category": "kitchen-appliances",
       "tagline": "Smoothies, shakes and chutneys in seconds",
       "description": "An easy everyday blender with a large jar for smoothies, shakes and purees.\n\nAsk us on WhatsApp for today's price.",
-      "highlights": ["Large blending jar", "Simple speed control"],
-      "specs": [["Type", "Jar blender"]],
-      "images": [["kitchen-philips-blender.jpg", "White jar blender with a smoothie"]],
-      "versions": [{"label": "Standard", "mrp": 3995, "price": 2799}]
+      "highlights": [
+        "Large blending jar",
+        "Simple speed control"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Jar blender"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-philips-blender.jpg",
+          "White jar blender with a smoothie"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 3995,
+          "price": 2799
+        }
+      ]
     },
     {
       "slug": "apple-iphone-17",
@@ -368,10 +1391,59 @@
       "category": "mobiles",
       "tagline": "A 120 Hz ProMotion display, the A19 chip and two 48 MP cameras",
       "description": "Apple's 2025 iPhone brings the smooth 120 Hz ProMotion display to the standard model, with the A19 chip and a 48 MP ultra wide camera alongside the 48 MP main camera.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["6.3-inch Super Retina XDR with ProMotion", "A19 chip", "48 MP main and 48 MP ultra wide cameras", "18 MP Center Stage front camera", "256 GB storage to start"],
-      "specs": [["Display", "6.3-inch Super Retina XDR, ProMotion up to 120 Hz"], ["Chip", "A19"], ["Rear cameras", "48 MP Fusion main + 48 MP ultra wide"], ["Front camera", "18 MP Center Stage"], ["Storage", "256 GB"]],
-      "images": [["phone-iphone-17.jpg", "Apple iPhone, front"]],
-      "versions": [{"label": "256 GB", "mrp": 82900, "price": 79900}]
+      "highlights": [
+        "6.3-inch Super Retina XDR with ProMotion",
+        "A19 chip",
+        "48 MP main and 48 MP ultra wide cameras",
+        "18 MP Center Stage front camera",
+        "256 GB storage to start"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch Super Retina XDR, ProMotion up to 120 Hz"
+        ],
+        [
+          "Chip",
+          "A19"
+        ],
+        [
+          "Rear cameras",
+          "48 MP Fusion main + 48 MP ultra wide"
+        ],
+        [
+          "Front camera",
+          "18 MP Center Stage"
+        ],
+        [
+          "Storage",
+          "256 GB"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-17-1.jpg",
+          "Apple iPhone 17"
+        ],
+        [
+          "phone-apple-iphone-17-2.jpg",
+          "Apple iPhone 17, another view"
+        ],
+        [
+          "phone-apple-iphone-17-3.jpg",
+          "Apple iPhone 17, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "256 GB",
+          "mrp": 82900,
+          "price": 79900
+        }
+      ],
+      "retiredImages": [
+        "/media/c8db8831aceaf1992bb015f7e50c80e4.jpg"
+      ]
     },
     {
       "slug": "motorola-edge-60-pro",
@@ -380,10 +1452,55 @@
       "category": "mobiles",
       "tagline": "Curved pOLED display, three 50 MP-class cameras and IP68/IP69",
       "description": "A slim curved-screen phone with a large 6000 mAh battery, fast 90 W charging and a 3x telephoto camera, built to IP68 and IP69 water and dust protection.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["6.7-inch 1.5K curved pOLED, 120 Hz", "MediaTek Dimensity 8350 Extreme", "50 MP main, 50 MP ultra wide, 10 MP 3x telephoto", "6000 mAh battery, 90 W charging", "IP68 and IP69 rated"],
-      "specs": [["Display", "6.7-inch 1.5K pOLED, 120 Hz"], ["Processor", "MediaTek Dimensity 8350 Extreme"], ["Rear cameras", "50 MP + 50 MP ultra wide + 10 MP 3x telephoto"], ["Battery", "6000 mAh, 90 W TurboPower"], ["Protection", "IP68 / IP69"]],
-      "images": [["phone-moto-edge-60-pro.jpg", "Motorola smartphone, side view"]],
-      "versions": [{"label": "8 GB + 256 GB", "mrp": 33999, "price": 29999}]
+      "highlights": [
+        "6.7-inch 1.5K curved pOLED, 120 Hz",
+        "MediaTek Dimensity 8350 Extreme",
+        "50 MP main, 50 MP ultra wide, 10 MP 3x telephoto",
+        "6000 mAh battery, 90 W charging",
+        "IP68 and IP69 rated"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch 1.5K pOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 8350 Extreme"
+        ],
+        [
+          "Rear cameras",
+          "50 MP + 50 MP ultra wide + 10 MP 3x telephoto"
+        ],
+        [
+          "Battery",
+          "6000 mAh, 90 W TurboPower"
+        ],
+        [
+          "Protection",
+          "IP68 / IP69"
+        ]
+      ],
+      "images": [
+        [
+          "phone-motorola-edge-60-pro-1.jpg",
+          "Motorola Edge 60 Pro"
+        ],
+        [
+          "phone-motorola-edge-60-pro-2.jpg",
+          "Motorola Edge 60 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 33999,
+          "price": 29999
+        }
+      ],
+      "retiredImages": [
+        "/media/5e2e3499741d150e19828dbd62d380cd.jpg"
+      ]
     },
     {
       "slug": "samsung-galaxy-tab-s10-lite",
@@ -392,10 +1509,54 @@
       "category": "tablets",
       "tagline": "A 10.9-inch Galaxy tablet with the S Pen in the box",
       "description": "An easy everyday tablet for study, notes and streaming, with the S Pen included and a long-lasting 8000 mAh battery.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["10.9-inch display", "S Pen included", "Exynos 1380 processor", "8000 mAh battery"],
-      "specs": [["Display", "10.9-inch"], ["Processor", "Exynos 1380"], ["Stylus", "S Pen in the box"], ["Battery", "8000 mAh"], ["Connectivity", "Wi-Fi"]],
-      "images": [["tablet-galaxy-tab-s10-lite.jpg", "Tablet with a stylus on a desk"]],
-      "versions": [{"label": "6 GB + 128 GB, Wi-Fi", "mrp": 39999, "price": 34999}]
+      "highlights": [
+        "10.9-inch display",
+        "S Pen included",
+        "Exynos 1380 processor",
+        "8000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "10.9-inch"
+        ],
+        [
+          "Processor",
+          "Exynos 1380"
+        ],
+        [
+          "Stylus",
+          "S Pen in the box"
+        ],
+        [
+          "Battery",
+          "8000 mAh"
+        ],
+        [
+          "Connectivity",
+          "Wi-Fi"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-samsung-galaxy-tab-s10-lite-1.jpg",
+          "Samsung Galaxy Tab S10 Lite"
+        ],
+        [
+          "tablet-samsung-galaxy-tab-s10-lite-2.jpg",
+          "Samsung Galaxy Tab S10 Lite, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "6 GB + 128 GB, Wi-Fi",
+          "mrp": 39999,
+          "price": 34999
+        }
+      ],
+      "retiredImages": [
+        "/media/1736df6929804119c8039e42b42b2f15.jpg"
+      ]
     },
     {
       "slug": "oneplus-pad-3",
@@ -404,10 +1565,54 @@
       "category": "tablets",
       "tagline": "A 13.2-inch 3.4K tablet with Snapdragon 8 Elite",
       "description": "A big-screen tablet for work and entertainment: a sharp 13.2-inch 144 Hz display, flagship Snapdragon 8 Elite performance and a 12,140 mAh battery with 80 W charging.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["13.2-inch 3.4K display, 144 Hz", "Snapdragon 8 Elite", "12,140 mAh battery", "80 W SUPERVOOC charging"],
-      "specs": [["Display", "13.2-inch 3.4K, 144 Hz"], ["Processor", "Snapdragon 8 Elite"], ["Battery", "12,140 mAh"], ["Charging", "80 W SUPERVOOC"], ["Memory", "12 GB RAM, 256 GB storage"]],
-      "images": [["tablet-oneplus-pad-3.jpg", "Tablet being used with a stylus"]],
-      "versions": [{"label": "12 GB + 256 GB", "mrp": 49999, "price": 49999}]
+      "highlights": [
+        "13.2-inch 3.4K display, 144 Hz",
+        "Snapdragon 8 Elite",
+        "12,140 mAh battery",
+        "80 W SUPERVOOC charging"
+      ],
+      "specs": [
+        [
+          "Display",
+          "13.2-inch 3.4K, 144 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite"
+        ],
+        [
+          "Battery",
+          "12,140 mAh"
+        ],
+        [
+          "Charging",
+          "80 W SUPERVOOC"
+        ],
+        [
+          "Memory",
+          "12 GB RAM, 256 GB storage"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-oneplus-pad-3-1.jpg",
+          "OnePlus Pad 3"
+        ],
+        [
+          "tablet-oneplus-pad-3-2.jpg",
+          "OnePlus Pad 3, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 49999,
+          "price": 49999
+        }
+      ],
+      "retiredImages": [
+        "/media/cb3ebeb719d2255606d3e10c65c9f544.jpg"
+      ]
     },
     {
       "slug": "samsung-55-crystal-uhd-4k-vision-ai-tv",
@@ -416,10 +1621,50 @@
       "category": "smart-tvs",
       "tagline": "A 55-inch 4K Samsung TV with Crystal Processor 4K",
       "description": "A 55-inch 4K Smart TV for the living room, with Samsung's Crystal Processor 4K to upscale everyday content and the Tizen smart TV platform for streaming apps.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["55-inch 4K Ultra HD screen", "Crystal Processor 4K", "Vision AI features", "Tizen smart TV with popular apps"],
-      "specs": [["Screen size", "55 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Processor", "Crystal Processor 4K"], ["Smart platform", "Tizen"]],
-      "images": [["tv-samsung-55-crystal.jpg", "Flat-screen TV"]],
-      "versions": [{"label": "55 inch", "mrp": 54900, "price": 48990}]
+      "highlights": [
+        "55-inch 4K Ultra HD screen",
+        "Crystal Processor 4K",
+        "Vision AI features",
+        "Tizen smart TV with popular apps"
+      ],
+      "specs": [
+        [
+          "Screen size",
+          "55 inch"
+        ],
+        [
+          "Resolution",
+          "4K UHD (3840 × 2160)"
+        ],
+        [
+          "Processor",
+          "Crystal Processor 4K"
+        ],
+        [
+          "Smart platform",
+          "Tizen"
+        ]
+      ],
+      "images": [
+        [
+          "tv-samsung-55-crystal-uhd-4k-vision-ai-tv-1.jpg",
+          "Samsung 55 inch Crystal UHD 4K Vision AI Smart TV"
+        ],
+        [
+          "tv-samsung-55-crystal-uhd-4k-vision-ai-tv-2.jpg",
+          "Samsung 55 inch Crystal UHD 4K Vision AI Smart TV, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "55 inch",
+          "mrp": 54900,
+          "price": 48990
+        }
+      ],
+      "retiredImages": [
+        "/media/e94ea7b895ca5429e0831fefea1c7215.jpg"
+      ]
     },
     {
       "slug": "lg-55-ua82-4k-smart-tv",
@@ -428,10 +1673,54 @@
       "category": "smart-tvs",
       "tagline": "A 55-inch 4K LG TV with webOS",
       "description": "A 55-inch 4K Smart TV from LG with the webOS platform for streaming apps, a good fit for a large living room.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["55-inch 4K Ultra HD screen", "webOS smart TV", "HDR10 support", "60 Hz panel"],
-      "specs": [["Screen size", "55 inch"], ["Resolution", "4K UHD (3840 × 2160)"], ["Smart platform", "webOS"], ["Refresh rate", "60 Hz"], ["Model", "55UA82006LA"]],
-      "images": [["tv-lg-55-ua82.jpg", "Flat-screen TV"]],
-      "versions": [{"label": "55 inch", "mrp": 64990, "price": 40590}]
+      "highlights": [
+        "55-inch 4K Ultra HD screen",
+        "webOS smart TV",
+        "HDR10 support",
+        "60 Hz panel"
+      ],
+      "specs": [
+        [
+          "Screen size",
+          "55 inch"
+        ],
+        [
+          "Resolution",
+          "4K UHD (3840 × 2160)"
+        ],
+        [
+          "Smart platform",
+          "webOS"
+        ],
+        [
+          "Refresh rate",
+          "60 Hz"
+        ],
+        [
+          "Model",
+          "55UA82006LA"
+        ]
+      ],
+      "images": [
+        [
+          "tv-lg-55-ua82-4k-smart-tv-1.jpg",
+          "LG 55 inch UA82 4K Ultra HD Smart TV"
+        ],
+        [
+          "tv-lg-55-ua82-4k-smart-tv-2.jpg",
+          "LG 55 inch UA82 4K Ultra HD Smart TV, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "55 inch",
+          "mrp": 64990,
+          "price": 40590
+        }
+      ],
+      "retiredImages": [
+        "/media/cc8f5e95070a398126c6699d1832bba6.jpg"
+      ]
     },
     {
       "slug": "apple-airpods-4",
@@ -440,10 +1729,50 @@
       "category": "audio-wearables",
       "tagline": "Open-fit AirPods with the H2 chip and a USB-C case",
       "description": "Apple's open-fit earbuds with the H2 chip, Personalised Spatial Audio and a compact USB-C charging case.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["H2 chip", "Personalised Spatial Audio", "USB-C charging case", "Dust, sweat and water resistant (IP54)"],
-      "specs": [["Type", "Open-fit wireless earbuds"], ["Chip", "H2"], ["Charging", "USB-C case"], ["Water resistance", "IP54"]],
-      "images": [["audio-airpods-4.jpg", "White wireless earbuds in a charging case"]],
-      "versions": [{"label": "AirPods 4", "mrp": 12900, "price": 11999}]
+      "highlights": [
+        "H2 chip",
+        "Personalised Spatial Audio",
+        "USB-C charging case",
+        "Dust, sweat and water resistant (IP54)"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Open-fit wireless earbuds"
+        ],
+        [
+          "Chip",
+          "H2"
+        ],
+        [
+          "Charging",
+          "USB-C case"
+        ],
+        [
+          "Water resistance",
+          "IP54"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-airpods-4-1.jpg",
+          "Apple AirPods 4"
+        ],
+        [
+          "audio-apple-airpods-4-2.jpg",
+          "Apple AirPods 4, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "AirPods 4",
+          "mrp": 12900,
+          "price": 11999
+        }
+      ],
+      "retiredImages": [
+        "/media/6553815e847b2fd7058c5528b1f86c71.jpg"
+      ]
     },
     {
       "slug": "samsung-galaxy-watch8-40mm",
@@ -452,10 +1781,50 @@
       "category": "audio-wearables",
       "tagline": "A slim Galaxy smartwatch with advanced health tracking",
       "description": "Samsung's 2025 smartwatch with a bright AMOLED display, Wear OS and detailed sleep, heart and fitness tracking. Works best with a Samsung Galaxy phone.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["40 mm case with AMOLED display", "Wear OS with One UI 8 Watch", "Sleep, heart rate and fitness tracking", "Bluetooth model"],
-      "specs": [["Case size", "40 mm"], ["Display", "Super AMOLED"], ["Software", "Wear OS with One UI 8 Watch"], ["Connectivity", "Bluetooth"]],
-      "images": [["watch-galaxy-watch8.jpg", "Smartwatch with a dark strap"]],
-      "versions": [{"label": "40 mm, Bluetooth", "mrp": 32999, "price": 21999}]
+      "highlights": [
+        "40 mm case with AMOLED display",
+        "Wear OS with One UI 8 Watch",
+        "Sleep, heart rate and fitness tracking",
+        "Bluetooth model"
+      ],
+      "specs": [
+        [
+          "Case size",
+          "40 mm"
+        ],
+        [
+          "Display",
+          "Super AMOLED"
+        ],
+        [
+          "Software",
+          "Wear OS with One UI 8 Watch"
+        ],
+        [
+          "Connectivity",
+          "Bluetooth"
+        ]
+      ],
+      "images": [
+        [
+          "audio-samsung-galaxy-watch8-40mm-1.jpg",
+          "Samsung Galaxy Watch8 40 mm"
+        ],
+        [
+          "audio-samsung-galaxy-watch8-40mm-2.jpg",
+          "Samsung Galaxy Watch8 40 mm, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "40 mm, Bluetooth",
+          "mrp": 32999,
+          "price": 21999
+        }
+      ],
+      "retiredImages": [
+        "/media/66bb8bb9fa9f97c6d0d7b823e443ff1e.jpg"
+      ]
     },
     {
       "slug": "whirlpool-467l-frost-free-double-door-refrigerator",
@@ -464,10 +1833,54 @@
       "category": "refrigerators",
       "tagline": "A large convertible double door fridge with an inverter compressor",
       "description": "A roomy frost free double door refrigerator for bigger families, with a convertible freezer and an inverter compressor for quieter, efficient running.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["467 litres", "Frost free, double door", "Convertible freezer", "Inverter compressor"],
-      "specs": [["Capacity", "467 litres"], ["Type", "Double door, frost free"], ["Energy rating", "2 star"], ["Compressor", "Inverter"], ["Model", "IF INV CNV 515"]],
-      "images": [["fridge-whirlpool-double.jpg", "Double door refrigerator with doors open"]],
-      "versions": [{"label": "467 L", "mrp": 58600, "price": 42730}]
+      "highlights": [
+        "467 litres",
+        "Frost free, double door",
+        "Convertible freezer",
+        "Inverter compressor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "467 litres"
+        ],
+        [
+          "Type",
+          "Double door, frost free"
+        ],
+        [
+          "Energy rating",
+          "2 star"
+        ],
+        [
+          "Compressor",
+          "Inverter"
+        ],
+        [
+          "Model",
+          "IF INV CNV 515"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-whirlpool-467l-frost-free-double-door-refrigerator-1.jpg",
+          "Whirlpool 467 L Frost Free Double Door Refrigerator"
+        ],
+        [
+          "fridge-whirlpool-467l-frost-free-double-door-refrigerator-2.jpg",
+          "Whirlpool 467 L Frost Free Double Door Refrigerator, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "467 L",
+          "mrp": 58600,
+          "price": 42730
+        }
+      ],
+      "retiredImages": [
+        "/media/635fcf4ce2ee53ea3132d58024290181.jpg"
+      ]
     },
     {
       "slug": "haier-596l-side-by-side-refrigerator",
@@ -476,10 +1889,43 @@
       "category": "refrigerators",
       "tagline": "A 596-litre side-by-side fridge for big families",
       "description": "A spacious side-by-side refrigerator with frost free cooling and plenty of door and shelf space for a large household.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["596 litres", "Side-by-side, frost free", "Inverter compressor", "Large door shelves"],
-      "specs": [["Capacity", "596 litres"], ["Type", "Side-by-side, frost free"], ["Compressor", "Inverter"], ["Model", "HRS-682WUSU1"]],
-      "images": [["fridge-haier-sbs.jpg", "Stainless steel refrigerator in a kitchen"]],
-      "versions": [{"label": "596 L", "mrp": 107000, "price": 78990}]
+      "highlights": [
+        "596 litres",
+        "Side-by-side, frost free",
+        "Inverter compressor",
+        "Large door shelves"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "596 litres"
+        ],
+        [
+          "Type",
+          "Side-by-side, frost free"
+        ],
+        [
+          "Compressor",
+          "Inverter"
+        ],
+        [
+          "Model",
+          "HRS-682WUSU1"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-haier-sbs.jpg",
+          "Stainless steel refrigerator in a kitchen"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "596 L",
+          "mrp": 107000,
+          "price": 78990
+        }
+      ]
     },
     {
       "slug": "whirlpool-stainwash-pro-7-5kg-top-load-washing-machine",
@@ -488,10 +1934,46 @@
       "category": "washing-machines",
       "tagline": "A fully automatic top loader with a stain wash programme",
       "description": "An easy-to-use fully automatic top load washing machine with Whirlpool's Stainwash programme for tough everyday stains.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["7.5 kg capacity", "Fully automatic top load", "Stainwash programme", "Grey finish"],
-      "specs": [["Capacity", "7.5 kg"], ["Type", "Fully automatic, top load"], ["Colour", "Grey"]],
-      "images": [["wash-whirlpool-top.jpg", "Top load washing machine in a laundry room"]],
-      "versions": [{"label": "7.5 kg", "mrp": 21970, "price": 18390}]
+      "highlights": [
+        "7.5 kg capacity",
+        "Fully automatic top load",
+        "Stainwash programme",
+        "Grey finish"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "7.5 kg"
+        ],
+        [
+          "Type",
+          "Fully automatic, top load"
+        ],
+        [
+          "Colour",
+          "Grey"
+        ]
+      ],
+      "images": [
+        [
+          "washer-whirlpool-stainwash-pro-7-5kg-top-load-washing-machine-1.jpg",
+          "Whirlpool Stainwash Pro 7.5 kg Top Load Washing Machine"
+        ],
+        [
+          "washer-whirlpool-stainwash-pro-7-5kg-top-load-washing-machine-2.jpg",
+          "Whirlpool Stainwash Pro 7.5 kg Top Load Washing Machine, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "7.5 kg",
+          "mrp": 21970,
+          "price": 18390
+        }
+      ],
+      "retiredImages": [
+        "/media/af571b83127746d11c4c431476dfe179.jpg"
+      ]
     },
     {
       "slug": "haier-9kg-front-load-washing-machine",
@@ -500,10 +1982,43 @@
       "category": "washing-machines",
       "tagline": "A 9 kg front loader with a Direct Motion motor",
       "description": "A large-capacity front load washing machine with a quiet Direct Motion motor, suited to bigger families and bulky loads.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["9 kg capacity", "Fully automatic front load", "Direct Motion motor", "Black finish"],
-      "specs": [["Capacity", "9 kg"], ["Type", "Fully automatic, front load"], ["Motor", "Direct Motion"], ["Model", "HW90-DM14959CBKU1"]],
-      "images": [["wash-haier-front.jpg", "Front load washing machine"]],
-      "versions": [{"label": "9 kg", "mrp": 56990, "price": 42470}]
+      "highlights": [
+        "9 kg capacity",
+        "Fully automatic front load",
+        "Direct Motion motor",
+        "Black finish"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "9 kg"
+        ],
+        [
+          "Type",
+          "Fully automatic, front load"
+        ],
+        [
+          "Motor",
+          "Direct Motion"
+        ],
+        [
+          "Model",
+          "HW90-DM14959CBKU1"
+        ]
+      ],
+      "images": [
+        [
+          "wash-haier-front.jpg",
+          "Front load washing machine"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "9 kg",
+          "mrp": 56990,
+          "price": 42470
+        }
+      ]
     },
     {
       "slug": "panasonic-1-5-ton-5-star-inverter-split-ac",
@@ -512,10 +2027,45 @@
       "category": "air-conditioners",
       "tagline": "An efficient 5 star inverter AC for medium rooms",
       "description": "A 1.5 ton 5 star inverter split AC for medium-sized rooms, built for low running costs through long summers.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["1.5 ton, for medium rooms", "5 star energy rating", "Inverter compressor"],
-      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "5 star"], ["Type", "Split, inverter"], ["Model", "CS/CU-NU18BKY5WX"]],
-      "images": [["ac-panasonic-split.jpg", "Wall-mounted split AC"]],
-      "versions": [{"label": "1.5 Ton", "mrp": 63400, "price": 47990}]
+      "highlights": [
+        "1.5 ton, for medium rooms",
+        "5 star energy rating",
+        "Inverter compressor"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "5 star"
+        ],
+        [
+          "Type",
+          "Split, inverter"
+        ],
+        [
+          "Model",
+          "CS/CU-NU18BKY5WX"
+        ]
+      ],
+      "images": [
+        [
+          "ac-panasonic-1-5-ton-5-star-inverter-split-ac-1.jpg",
+          "Panasonic 1.5 Ton 5 Star Inverter Split AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 Ton",
+          "mrp": 63400,
+          "price": 47990
+        }
+      ],
+      "retiredImages": [
+        "/media/53edca53af1bb63ce2ad5e443a8aea96.jpg"
+      ]
     },
     {
       "slug": "godrej-1-5-ton-3-star-inverter-split-ac",
@@ -524,10 +2074,46 @@
       "category": "air-conditioners",
       "tagline": "A convertible inverter AC that cools even at 52°C outside",
       "description": "A 1.5 ton inverter split AC with 5-in-1 convertible cooling, so you can run it at lower capacity on milder days and save power.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["1.5 ton, 3 star", "5-in-1 convertible cooling", "Cools at 52°C outside", "Self clean"],
-      "specs": [["Capacity", "1.5 ton"], ["Energy rating", "3 star"], ["Type", "Split, inverter, 5-in-1 convertible"], ["Model", "18Q3TH WA"]],
-      "images": [["ac-godrej-split.jpg", "Outdoor unit of a split AC"]],
-      "versions": [{"label": "1.5 Ton", "mrp": 45300, "price": 31990}]
+      "highlights": [
+        "1.5 ton, 3 star",
+        "5-in-1 convertible cooling",
+        "Cools at 52°C outside",
+        "Self clean"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "3 star"
+        ],
+        [
+          "Type",
+          "Split, inverter, 5-in-1 convertible"
+        ],
+        [
+          "Model",
+          "18Q3TH WA"
+        ]
+      ],
+      "images": [
+        [
+          "ac-godrej-1-5-ton-3-star-inverter-split-ac-1.jpg",
+          "Godrej 1.5 Ton 3 Star 5-in-1 Convertible Inverter Split AC"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 Ton",
+          "mrp": 45300,
+          "price": 31990
+        }
+      ],
+      "retiredImages": [
+        "/media/7c42a2cf38ade70d9628c57a10f35cd4.jpg"
+      ]
     },
     {
       "slug": "prestige-grace-750w-mixer-grinder",
@@ -536,10 +2122,41 @@
       "category": "kitchen-appliances",
       "tagline": "A 750 W mixer grinder with four jars for Indian cooking",
       "description": "A strong 750 W mixer grinder with four jars for wet grinding, dry masalas, chutneys and juices.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["750 W motor", "4 jars", "Dome-shaped lids"],
-      "specs": [["Power", "750 W"], ["Jars", "4"], ["Type", "Mixer grinder"]],
-      "images": [["kitchen-prestige-mixer.jpg", "Blender jar on a motor base"]],
-      "versions": [{"label": "750 W, 4 jars", "mrp": 4890, "price": 3499}]
+      "highlights": [
+        "750 W motor",
+        "4 jars",
+        "Dome-shaped lids"
+      ],
+      "specs": [
+        [
+          "Power",
+          "750 W"
+        ],
+        [
+          "Jars",
+          "4"
+        ],
+        [
+          "Type",
+          "Mixer grinder"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-prestige-grace-750w-mixer-grinder-1.jpg",
+          "Prestige Grace 750 W Mixer Grinder"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "750 W, 4 jars",
+          "mrp": 4890,
+          "price": 3499
+        }
+      ],
+      "retiredImages": [
+        "/media/776e2a1d6f745cd4ac701641bd133075.jpg"
+      ]
     },
     {
       "slug": "philips-2000-series-6-2l-air-fryer",
@@ -548,10 +2165,3961 @@
       "category": "kitchen-appliances",
       "tagline": "A family-size air fryer with Rapid Air technology",
       "description": "A 6.2-litre digital air fryer for crisp snacks and meals with little or no oil, big enough for a family.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
-      "highlights": ["6.2 litre capacity", "1700 W", "Rapid Air technology", "Digital controls"],
-      "specs": [["Capacity", "6.2 litres"], ["Power", "1700 W"], ["Technology", "Rapid Air"], ["Controls", "Digital"]],
-      "images": [["kitchen-philips-airfryer.jpg", "Black air fryer on a kitchen counter"]],
-      "versions": [{"label": "6.2 L", "mrp": 11995, "price": 9499}]
+      "highlights": [
+        "6.2 litre capacity",
+        "1700 W",
+        "Rapid Air technology",
+        "Digital controls"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "6.2 litres"
+        ],
+        [
+          "Power",
+          "1700 W"
+        ],
+        [
+          "Technology",
+          "Rapid Air"
+        ],
+        [
+          "Controls",
+          "Digital"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-philips-2000-series-6-2l-air-fryer-1.jpg",
+          "Philips 2000 Series 6.2 L Digital Air Fryer"
+        ],
+        [
+          "kitchen-philips-2000-series-6-2l-air-fryer-2.jpg",
+          "Philips 2000 Series 6.2 L Digital Air Fryer, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "6.2 L",
+          "mrp": 11995,
+          "price": 9499
+        }
+      ],
+      "retiredImages": [
+        "/media/8366390cad2ec6c8417570b49961d60e.jpg"
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-s25",
+      "name": "Samsung Galaxy S25",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "A compact Galaxy flagship with Galaxy AI and a bright 6.2-inch screen",
+      "description": "A compact Galaxy flagship with Galaxy AI and a bright 6.2-inch screen.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.2-inch Dynamic AMOLED 2X, 120 Hz",
+        "Snapdragon 8 Elite for Galaxy",
+        "50 MP triple camera",
+        "4000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.2-inch FHD+ Dynamic AMOLED 2X, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite for Galaxy"
+        ],
+        [
+          "Main camera",
+          "50 MP + 12 MP + 10 MP"
+        ],
+        [
+          "Battery",
+          "4000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-s25-1.jpg",
+          "Samsung Galaxy S25"
+        ],
+        [
+          "phone-samsung-galaxy-s25-2.jpg",
+          "Samsung Galaxy S25, another view"
+        ],
+        [
+          "phone-samsung-galaxy-s25-3.jpg",
+          "Samsung Galaxy S25, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 80999,
+          "price": 64999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-s25-edge",
+      "name": "Samsung Galaxy S25 Edge",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "Samsung's thinnest Galaxy S, with a 200 MP main camera",
+      "description": "Samsung's thinnest Galaxy S, with a 200 MP main camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "5.8 mm titanium frame",
+        "6.7-inch QHD+ display",
+        "200 MP main camera",
+        "Snapdragon 8 Elite for Galaxy"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch QHD+ Dynamic AMOLED 2X, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite for Galaxy"
+        ],
+        [
+          "Main camera",
+          "200 MP + 12 MP"
+        ],
+        [
+          "Battery",
+          "3900 mAh"
+        ],
+        [
+          "Thickness",
+          "5.8 mm"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-s25-edge-1.jpg",
+          "Samsung Galaxy S25 Edge"
+        ],
+        [
+          "phone-samsung-galaxy-s25-edge-2.jpg",
+          "Samsung Galaxy S25 Edge, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 109999,
+          "price": 84999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-z-fold7",
+      "name": "Samsung Galaxy Z Fold7",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "A phone that opens into an 8-inch tablet, thinner than ever",
+      "description": "A phone that opens into an 8-inch tablet, thinner than ever.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "8-inch main screen, 6.5-inch cover screen",
+        "200 MP main camera",
+        "Snapdragon 8 Elite for Galaxy",
+        "215 g"
+      ],
+      "specs": [
+        [
+          "Main display",
+          "8-inch QXGA+ Dynamic AMOLED 2X"
+        ],
+        [
+          "Cover display",
+          "6.5-inch FHD+"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite for Galaxy"
+        ],
+        [
+          "Main camera",
+          "200 MP"
+        ],
+        [
+          "Battery",
+          "4400 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-z-fold7-1.jpg",
+          "Samsung Galaxy Z Fold7"
+        ],
+        [
+          "phone-samsung-galaxy-z-fold7-2.jpg",
+          "Samsung Galaxy Z Fold7, another view"
+        ],
+        [
+          "phone-samsung-galaxy-z-fold7-3.jpg",
+          "Samsung Galaxy Z Fold7, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 174999,
+          "price": 164999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-z-flip7",
+      "name": "Samsung Galaxy Z Flip7",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "The flip phone with an edge-to-edge 4.1-inch cover screen",
+      "description": "The flip phone with an edge-to-edge 4.1-inch cover screen.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4.1-inch FlexWindow cover screen",
+        "6.9-inch main screen",
+        "50 MP main camera",
+        "4300 mAh battery"
+      ],
+      "specs": [
+        [
+          "Main display",
+          "6.9-inch FHD+ Dynamic AMOLED 2X"
+        ],
+        [
+          "Cover display",
+          "4.1-inch Super AMOLED"
+        ],
+        [
+          "Processor",
+          "Exynos 2500"
+        ],
+        [
+          "Battery",
+          "4300 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-z-flip7-1.jpg",
+          "Samsung Galaxy Z Flip7"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 109999,
+          "price": 99999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-a26-5g",
+      "name": "Samsung Galaxy A26 5G",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "A 5G Galaxy with a big AMOLED screen and six years of updates",
+      "description": "A 5G Galaxy with a big AMOLED screen and six years of updates.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.7-inch Super AMOLED, 120 Hz",
+        "50 MP OIS camera",
+        "5000 mAh battery",
+        "IP67 water and dust resistance"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch FHD+ Super AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Exynos 1380"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "5000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-a26-5g-1.jpg",
+          "Samsung Galaxy A26 5G"
+        ],
+        [
+          "phone-samsung-galaxy-a26-5g-2.jpg",
+          "Samsung Galaxy A26 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 27999,
+          "price": 22999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-a36-5g",
+      "name": "Samsung Galaxy A36 5G",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "A slim mid-range Galaxy with Awesome Intelligence features",
+      "description": "A slim mid-range Galaxy with Awesome Intelligence features.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.7-inch Super AMOLED, 120 Hz",
+        "Snapdragon 6 Gen 3",
+        "50 MP OIS camera",
+        "45 W charging"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch FHD+ Super AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 6 Gen 3"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "5000 mAh, 45 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-a36-5g-1.jpg",
+          "Samsung Galaxy A36 5G"
+        ],
+        [
+          "phone-samsung-galaxy-a36-5g-2.jpg",
+          "Samsung Galaxy A36 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 35999,
+          "price": 28999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-a56-5g",
+      "name": "Samsung Galaxy A56 5G",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "Samsung's best A-series phone, with a metal frame and 45 W charging",
+      "description": "Samsung's best A-series phone, with a metal frame and 45 W charging.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.7-inch Super AMOLED, 120 Hz",
+        "Exynos 1580",
+        "50 MP OIS camera",
+        "IP67, six OS upgrades"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch FHD+ Super AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Exynos 1580"
+        ],
+        [
+          "Main camera",
+          "50 MP + 12 MP + 5 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh, 45 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-a56-5g-1.jpg",
+          "Samsung Galaxy A56 5G"
+        ],
+        [
+          "phone-samsung-galaxy-a56-5g-2.jpg",
+          "Samsung Galaxy A56 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 44999,
+          "price": 36999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-m36-5g",
+      "name": "Samsung Galaxy M36 5G",
+      "brand": "Samsung",
+      "category": "mobiles",
+      "tagline": "A thin 5G Galaxy with a 50 MP OIS camera at an easy price",
+      "description": "A thin 5G Galaxy with a 50 MP OIS camera at an easy price.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.7-inch Super AMOLED, 120 Hz",
+        "50 MP OIS camera",
+        "5000 mAh battery",
+        "Gorilla Glass Victus+"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.7-inch FHD+ Super AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Exynos 1380"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "5000 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-samsung-galaxy-m36-5g-1.jpg",
+          "Samsung Galaxy M36 5G"
+        ],
+        [
+          "phone-samsung-galaxy-m36-5g-2.jpg",
+          "Samsung Galaxy M36 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "6 GB + 128 GB",
+          "mrp": 22999,
+          "price": 16499
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-13",
+      "name": "Apple iPhone 13",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "A proven iPhone with A15 Bionic and a dual camera",
+      "description": "A proven iPhone with A15 Bionic and a dual camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.1-inch Super Retina XDR",
+        "A15 Bionic",
+        "Dual 12 MP camera",
+        "Face ID"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.1-inch Super Retina XDR OLED"
+        ],
+        [
+          "Chip",
+          "A15 Bionic"
+        ],
+        [
+          "Camera",
+          "12 MP wide + 12 MP ultra wide"
+        ],
+        [
+          "Connector",
+          "Lightning"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-13-1.jpg",
+          "Apple iPhone 13"
+        ],
+        [
+          "phone-apple-iphone-13-2.jpg",
+          "Apple iPhone 13, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 59900,
+          "price": 43999
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-14",
+      "name": "Apple iPhone 14",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "iPhone 14 with Crash Detection and a brighter main camera",
+      "description": "iPhone 14 with Crash Detection and a brighter main camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.1-inch Super Retina XDR",
+        "A15 Bionic (5-core GPU)",
+        "12 MP main camera",
+        "Crash Detection"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.1-inch Super Retina XDR OLED"
+        ],
+        [
+          "Chip",
+          "A15 Bionic"
+        ],
+        [
+          "Camera",
+          "12 MP + 12 MP"
+        ],
+        [
+          "Connector",
+          "Lightning"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-14-1.jpg",
+          "Apple iPhone 14"
+        ],
+        [
+          "phone-apple-iphone-14-2.jpg",
+          "Apple iPhone 14, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 59900,
+          "price": 52999
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-15",
+      "name": "Apple iPhone 15",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "Dynamic Island, a 48 MP camera and USB-C",
+      "description": "Dynamic Island, a 48 MP camera and USB-C.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.1-inch Super Retina XDR",
+        "Dynamic Island",
+        "48 MP main camera",
+        "USB-C"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.1-inch Super Retina XDR OLED"
+        ],
+        [
+          "Chip",
+          "A16 Bionic"
+        ],
+        [
+          "Camera",
+          "48 MP + 12 MP"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-15-1.jpg",
+          "Apple iPhone 15"
+        ],
+        [
+          "phone-apple-iphone-15-2.jpg",
+          "Apple iPhone 15, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 59900,
+          "price": 56999
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-16e",
+      "name": "Apple iPhone 16e",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "The most affordable iPhone 16, with Apple Intelligence",
+      "description": "The most affordable iPhone 16, with Apple Intelligence.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.1-inch OLED display",
+        "A18 chip",
+        "48 MP Fusion camera",
+        "Apple Intelligence"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.1-inch Super Retina XDR OLED"
+        ],
+        [
+          "Chip",
+          "A18"
+        ],
+        [
+          "Camera",
+          "48 MP Fusion"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-16e-1.jpg",
+          "Apple iPhone 16e"
+        ],
+        [
+          "phone-apple-iphone-16e-2.jpg",
+          "Apple iPhone 16e, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 59900,
+          "price": 52999
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-16-pro",
+      "name": "Apple iPhone 16 Pro",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "Titanium design, A18 Pro and a 5x telephoto camera",
+      "description": "Titanium design, A18 Pro and a 5x telephoto camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.3-inch ProMotion display",
+        "A18 Pro chip",
+        "48 MP Fusion + 5x telephoto",
+        "Camera Control"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch Super Retina XDR, ProMotion"
+        ],
+        [
+          "Chip",
+          "A18 Pro"
+        ],
+        [
+          "Camera",
+          "48 MP + 48 MP + 12 MP 5x"
+        ],
+        [
+          "Build",
+          "Titanium"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-16-pro-1.jpg",
+          "Apple iPhone 16 Pro"
+        ],
+        [
+          "phone-apple-iphone-16-pro-2.jpg",
+          "Apple iPhone 16 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "128 GB",
+          "mrp": 119900,
+          "price": 99900
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-16-pro-max",
+      "name": "Apple iPhone 16 Pro Max",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "The biggest iPhone 16 Pro, with the longest battery life",
+      "description": "The biggest iPhone 16 Pro, with the longest battery life.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.9-inch ProMotion display",
+        "A18 Pro chip",
+        "48 MP Fusion + 5x telephoto",
+        "Titanium design"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.9-inch Super Retina XDR, ProMotion"
+        ],
+        [
+          "Chip",
+          "A18 Pro"
+        ],
+        [
+          "Camera",
+          "48 MP + 48 MP + 12 MP 5x"
+        ],
+        [
+          "Build",
+          "Titanium"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-16-pro-max-1.jpg",
+          "Apple iPhone 16 Pro Max"
+        ],
+        [
+          "phone-apple-iphone-16-pro-max-2.jpg",
+          "Apple iPhone 16 Pro Max, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "256 GB",
+          "mrp": 144900,
+          "price": 124999
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-air",
+      "name": "Apple iPhone Air",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "The thinnest iPhone ever, 5.6 mm with a titanium frame",
+      "description": "The thinnest iPhone ever, 5.6 mm with a titanium frame.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "5.6 mm thin, titanium frame",
+        "6.5-inch ProMotion display",
+        "A19 Pro chip",
+        "48 MP Fusion camera"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.5-inch Super Retina XDR, ProMotion"
+        ],
+        [
+          "Chip",
+          "A19 Pro"
+        ],
+        [
+          "Camera",
+          "48 MP Fusion"
+        ],
+        [
+          "Thickness",
+          "5.6 mm"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-air-1.jpg",
+          "Apple iPhone Air"
+        ],
+        [
+          "phone-apple-iphone-air-2.jpg",
+          "Apple iPhone Air, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "256 GB",
+          "mrp": 119900,
+          "price": 114900
+        }
+      ]
+    },
+    {
+      "slug": "apple-iphone-17-pro",
+      "name": "Apple iPhone 17 Pro",
+      "brand": "Apple",
+      "category": "mobiles",
+      "tagline": "Aluminium unibody, A19 Pro and three 48 MP cameras",
+      "description": "Aluminium unibody, A19 Pro and three 48 MP cameras.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.3-inch ProMotion display",
+        "A19 Pro chip",
+        "Three 48 MP cameras, 8x optical-quality zoom",
+        "Vapour-chamber cooling"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch Super Retina XDR, ProMotion"
+        ],
+        [
+          "Chip",
+          "A19 Pro"
+        ],
+        [
+          "Camera",
+          "48 MP + 48 MP + 48 MP"
+        ],
+        [
+          "Build",
+          "Aluminium unibody"
+        ]
+      ],
+      "images": [
+        [
+          "phone-apple-iphone-17-pro-1.jpg",
+          "Apple iPhone 17 Pro"
+        ],
+        [
+          "phone-apple-iphone-17-pro-2.jpg",
+          "Apple iPhone 17 Pro, another view"
+        ],
+        [
+          "phone-apple-iphone-17-pro-3.jpg",
+          "Apple iPhone 17 Pro, another view"
+        ],
+        [
+          "phone-apple-iphone-17-pro-4.jpg",
+          "Apple iPhone 17 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "256 GB",
+          "mrp": 134900,
+          "price": 129900
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-13",
+      "name": "OnePlus 13",
+      "brand": "OnePlus",
+      "category": "mobiles",
+      "tagline": "OnePlus's flagship with Hasselblad cameras and a 6000 mAh battery",
+      "description": "OnePlus's flagship with Hasselblad cameras and a 6000 mAh battery.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.82-inch 2K ProXDR, 120 Hz",
+        "Snapdragon 8 Elite",
+        "Hasselblad triple 50 MP",
+        "6000 mAh, 100 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.82-inch QHD+ LTPO AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP + 50 MP"
+        ],
+        [
+          "Battery",
+          "6000 mAh, 100 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oneplus-13-1.jpg",
+          "OnePlus 13"
+        ],
+        [
+          "phone-oneplus-13-2.jpg",
+          "OnePlus 13, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 69999,
+          "price": 64999
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-nord-5",
+      "name": "OnePlus Nord 5",
+      "brand": "OnePlus",
+      "category": "mobiles",
+      "tagline": "A fast Nord with Snapdragon 8s Gen 3 and a 6800 mAh battery",
+      "description": "A fast Nord with Snapdragon 8s Gen 3 and a 6800 mAh battery.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.83-inch AMOLED, 144 Hz",
+        "Snapdragon 8s Gen 3",
+        "50 MP Sony main camera",
+        "6800 mAh, 80 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.83-inch AMOLED, 144 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8s Gen 3"
+        ],
+        [
+          "Main camera",
+          "50 MP"
+        ],
+        [
+          "Battery",
+          "6800 mAh, 80 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oneplus-nord-5-1.jpg",
+          "OnePlus Nord 5"
+        ],
+        [
+          "phone-oneplus-nord-5-2.jpg",
+          "OnePlus Nord 5, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 31999,
+          "price": 29999
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-nord-ce5",
+      "name": "OnePlus Nord CE5",
+      "brand": "OnePlus",
+      "category": "mobiles",
+      "tagline": "A big 7100 mAh battery in a slim Nord",
+      "description": "A big 7100 mAh battery in a slim Nord.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.77-inch AMOLED, 120 Hz",
+        "Dimensity 8350 Apex",
+        "50 MP OIS camera",
+        "7100 mAh, 80 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.77-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 8350 Apex"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "7100 mAh, 80 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oneplus-nord-ce5-1.jpg",
+          "OnePlus Nord CE5"
+        ],
+        [
+          "phone-oneplus-nord-ce5-2.jpg",
+          "OnePlus Nord CE5, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 24999,
+          "price": 22999
+        }
+      ]
+    },
+    {
+      "slug": "nothing-phone-3a",
+      "name": "Nothing Phone (3a)",
+      "brand": "Nothing",
+      "category": "mobiles",
+      "tagline": "Nothing's see-through design with a 2x telephoto camera",
+      "description": "Nothing's see-through design with a 2x telephoto camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.77-inch AMOLED, 120 Hz",
+        "Snapdragon 7s Gen 3",
+        "50 MP + 50 MP 2x telephoto",
+        "Glyph lights"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.77-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7s Gen 3"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP + 8 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh, 50 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-nothing-phone-3a-1.jpg",
+          "Nothing Phone (3a)"
+        ],
+        [
+          "phone-nothing-phone-3a-2.jpg",
+          "Nothing Phone (3a), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 24999,
+          "price": 22999
+        }
+      ]
+    },
+    {
+      "slug": "nothing-phone-3a-pro",
+      "name": "Nothing Phone (3a) Pro",
+      "brand": "Nothing",
+      "category": "mobiles",
+      "tagline": "A 3x periscope camera in Nothing's transparent design",
+      "description": "A 3x periscope camera in Nothing's transparent design.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.77-inch AMOLED, 120 Hz",
+        "50 MP 3x periscope camera",
+        "Snapdragon 7s Gen 3",
+        "Glyph lights"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.77-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7s Gen 3"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP 3x + 8 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh, 50 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-nothing-phone-3a-pro-1.jpg",
+          "Nothing Phone (3a) Pro"
+        ],
+        [
+          "phone-nothing-phone-3a-pro-2.jpg",
+          "Nothing Phone (3a) Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 29999,
+          "price": 27999
+        }
+      ]
+    },
+    {
+      "slug": "google-pixel-10",
+      "name": "Google Pixel 10",
+      "brand": "Google",
+      "category": "mobiles",
+      "tagline": "The Pixel with Gemini built in and a 5x telephoto camera",
+      "description": "The Pixel with Gemini built in and a 5x telephoto camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.3-inch Actua display",
+        "Google Tensor G5",
+        "48 MP + 5x telephoto",
+        "Seven years of updates"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch Actua OLED, 120 Hz"
+        ],
+        [
+          "Chip",
+          "Google Tensor G5"
+        ],
+        [
+          "Camera",
+          "48 MP + 13 MP + 10.8 MP 5x"
+        ],
+        [
+          "Battery",
+          "4970 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-google-pixel-10-1.jpg",
+          "Google Pixel 10"
+        ],
+        [
+          "phone-google-pixel-10-2.jpg",
+          "Google Pixel 10, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 79999,
+          "price": 74999
+        }
+      ]
+    },
+    {
+      "slug": "google-pixel-10-pro",
+      "name": "Google Pixel 10 Pro",
+      "brand": "Google",
+      "category": "mobiles",
+      "tagline": "Google's pro Pixel with 100x Pro Res Zoom",
+      "description": "Google's pro Pixel with 100x Pro Res Zoom.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.3-inch Super Actua display",
+        "Google Tensor G5",
+        "50 MP + 48 MP 5x telephoto",
+        "16 GB RAM"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch Super Actua LTPO OLED"
+        ],
+        [
+          "Chip",
+          "Google Tensor G5"
+        ],
+        [
+          "Camera",
+          "50 MP + 48 MP + 48 MP 5x"
+        ],
+        [
+          "Battery",
+          "4870 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-google-pixel-10-pro-1.jpg",
+          "Google Pixel 10 Pro"
+        ],
+        [
+          "phone-google-pixel-10-pro-2.jpg",
+          "Google Pixel 10 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "16 GB + 256 GB",
+          "mrp": 109999,
+          "price": 104999
+        }
+      ]
+    },
+    {
+      "slug": "google-pixel-9a",
+      "name": "Google Pixel 9a",
+      "brand": "Google",
+      "category": "mobiles",
+      "tagline": "Pixel camera and AI at a lower price",
+      "description": "Pixel camera and AI at a lower price.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.3-inch Actua display",
+        "Google Tensor G4",
+        "48 MP main camera",
+        "5100 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.3-inch pOLED, 120 Hz"
+        ],
+        [
+          "Chip",
+          "Google Tensor G4"
+        ],
+        [
+          "Camera",
+          "48 MP + 13 MP"
+        ],
+        [
+          "Battery",
+          "5100 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-google-pixel-9a-1.jpg",
+          "Google Pixel 9a"
+        ],
+        [
+          "phone-google-pixel-9a-2.jpg",
+          "Google Pixel 9a, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 49999,
+          "price": 39999
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-15",
+      "name": "Xiaomi 15",
+      "brand": "Xiaomi",
+      "category": "mobiles",
+      "tagline": "A compact flagship with Leica optics",
+      "description": "A compact flagship with Leica optics.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.36-inch AMOLED, 120 Hz",
+        "Snapdragon 8 Elite",
+        "Leica triple 50 MP",
+        "5240 mAh, 90 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.36-inch 1.5K AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP + 50 MP"
+        ],
+        [
+          "Battery",
+          "5240 mAh, 90 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-xiaomi-15-1.jpg",
+          "Xiaomi 15"
+        ],
+        [
+          "phone-xiaomi-15-2.jpg",
+          "Xiaomi 15, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 512 GB",
+          "mrp": 64999,
+          "price": 59999
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-15-ultra",
+      "name": "Xiaomi 15 Ultra",
+      "brand": "Xiaomi",
+      "category": "mobiles",
+      "tagline": "Xiaomi's camera flagship with a 1-inch sensor and Leica lenses",
+      "description": "Xiaomi's camera flagship with a 1-inch sensor and Leica lenses.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1-inch 50 MP main sensor",
+        "200 MP periscope telephoto",
+        "Snapdragon 8 Elite",
+        "6.73-inch 2K display"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.73-inch WQHD+ LTPO AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite"
+        ],
+        [
+          "Camera",
+          "50 MP 1-inch + 200 MP + 50 MP + 50 MP"
+        ],
+        [
+          "Battery",
+          "5410 mAh, 90 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-xiaomi-15-ultra-1.jpg",
+          "Xiaomi 15 Ultra"
+        ],
+        [
+          "phone-xiaomi-15-ultra-2.jpg",
+          "Xiaomi 15 Ultra, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "16 GB + 512 GB",
+          "mrp": 109999,
+          "price": 99999
+        }
+      ]
+    },
+    {
+      "slug": "oppo-reno14-5g",
+      "name": "OPPO Reno14 5G",
+      "brand": "OPPO",
+      "category": "mobiles",
+      "tagline": "A slim Reno with a 3.5x telephoto and AI editing",
+      "description": "A slim Reno with a 3.5x telephoto and AI editing.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.59-inch AMOLED, 120 Hz",
+        "Dimensity 8350",
+        "50 MP + 3.5x telephoto",
+        "6000 mAh, 80 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.59-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 8350"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP 3.5x + 8 MP"
+        ],
+        [
+          "Battery",
+          "6000 mAh, 80 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oppo-reno14-5g-1.jpg",
+          "OPPO Reno14 5G"
+        ],
+        [
+          "phone-oppo-reno14-5g-2.jpg",
+          "OPPO Reno14 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 37999,
+          "price": 34999
+        }
+      ]
+    },
+    {
+      "slug": "oppo-reno14-pro-5g",
+      "name": "OPPO Reno14 Pro 5G",
+      "brand": "OPPO",
+      "category": "mobiles",
+      "tagline": "Four 50 MP cameras and wireless charging",
+      "description": "Four 50 MP cameras and wireless charging.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.83-inch AMOLED, 120 Hz",
+        "Dimensity 8450",
+        "Four 50 MP cameras",
+        "6200 mAh, 80 W + 50 W wireless"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.83-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 8450"
+        ],
+        [
+          "Camera",
+          "50 MP x 3 rear, 50 MP front"
+        ],
+        [
+          "Battery",
+          "6200 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-oppo-reno14-pro-5g-1.jpg",
+          "OPPO Reno14 Pro 5G"
+        ],
+        [
+          "phone-oppo-reno14-pro-5g-2.jpg",
+          "OPPO Reno14 Pro 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 GB + 256 GB",
+          "mrp": 49999,
+          "price": 46999
+        }
+      ]
+    },
+    {
+      "slug": "vivo-x200-pro",
+      "name": "vivo X200 Pro",
+      "brand": "Vivo",
+      "category": "mobiles",
+      "tagline": "ZEISS optics with a 200 MP telephoto",
+      "description": "ZEISS optics with a 200 MP telephoto.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.78-inch AMOLED, 120 Hz",
+        "Dimensity 9400",
+        "200 MP ZEISS APO telephoto",
+        "6000 mAh, 90 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.78-inch LTPO AMOLED"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 9400"
+        ],
+        [
+          "Camera",
+          "50 MP + 200 MP + 50 MP"
+        ],
+        [
+          "Battery",
+          "6000 mAh, 90 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-vivo-x200-pro-1.jpg",
+          "vivo X200 Pro"
+        ],
+        [
+          "phone-vivo-x200-pro-2.jpg",
+          "vivo X200 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "16 GB + 512 GB",
+          "mrp": 94999,
+          "price": 89999
+        }
+      ]
+    },
+    {
+      "slug": "cmf-phone-2-pro",
+      "name": "CMF Phone 2 Pro",
+      "brand": "CMF by Nothing",
+      "category": "mobiles",
+      "tagline": "A light, colourful phone with a 2x telephoto",
+      "description": "A light, colourful phone with a 2x telephoto.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.77-inch AMOLED, 120 Hz",
+        "Dimensity 7300 Pro",
+        "50 MP + 2x telephoto",
+        "5000 mAh"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.77-inch AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 7300 Pro"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP 2x + 8 MP"
+        ],
+        [
+          "Battery",
+          "5000 mAh, 33 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-cmf-phone-2-pro-1.jpg",
+          "CMF Phone 2 Pro"
+        ],
+        [
+          "phone-cmf-phone-2-pro-2.jpg",
+          "CMF Phone 2 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 18999,
+          "price": 17999
+        }
+      ]
+    },
+    {
+      "slug": "poco-x7-pro",
+      "name": "POCO X7 Pro",
+      "brand": "POCO",
+      "category": "mobiles",
+      "tagline": "A gaming-ready phone with Dimensity 8400 Ultra",
+      "description": "A gaming-ready phone with Dimensity 8400 Ultra.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.67-inch AMOLED, 120 Hz",
+        "Dimensity 8400 Ultra",
+        "50 MP OIS camera",
+        "6550 mAh, 90 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.67-inch 1.5K AMOLED"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 8400 Ultra"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "6550 mAh, 90 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-poco-x7-pro-1.jpg",
+          "POCO X7 Pro"
+        ],
+        [
+          "phone-poco-x7-pro-2.jpg",
+          "POCO X7 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 27999,
+          "price": 23999
+        }
+      ]
+    },
+    {
+      "slug": "realme-14-pro-plus",
+      "name": "realme 14 Pro+ 5G",
+      "brand": "Realme",
+      "category": "mobiles",
+      "tagline": "A periscope camera in a colour-changing design",
+      "description": "A periscope camera in a colour-changing design.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.83-inch curved AMOLED",
+        "Snapdragon 7s Gen 3",
+        "50 MP periscope telephoto",
+        "6000 mAh, 80 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.83-inch 1.5K quad-curved AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7s Gen 3"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP 3x + 8 MP"
+        ],
+        [
+          "Battery",
+          "6000 mAh, 80 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-realme-14-pro-plus-1.jpg",
+          "realme 14 Pro+ 5G"
+        ],
+        [
+          "phone-realme-14-pro-plus-2.jpg",
+          "realme 14 Pro+ 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB",
+          "mrp": 29999,
+          "price": 27999
+        }
+      ]
+    },
+    {
+      "slug": "redmi-note-14-5g",
+      "name": "Redmi Note 14 5G",
+      "brand": "Redmi",
+      "category": "mobiles",
+      "tagline": "A 5G Redmi with a 50 MP Sony camera",
+      "description": "A 5G Redmi with a 50 MP Sony camera.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.67-inch AMOLED, 120 Hz",
+        "Dimensity 7025 Ultra",
+        "50 MP Sony LYT-600",
+        "5110 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.67-inch FHD+ AMOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 7025 Ultra"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "5110 mAh, 45 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-redmi-note-14-5g-1.jpg",
+          "Redmi Note 14 5G"
+        ],
+        [
+          "phone-redmi-note-14-5g-2.jpg",
+          "Redmi Note 14 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "6 GB + 128 GB",
+          "mrp": 18999,
+          "price": 15999
+        }
+      ]
+    },
+    {
+      "slug": "redmi-note-14-pro-plus-5g",
+      "name": "Redmi Note 14 Pro+ 5G",
+      "brand": "Redmi",
+      "category": "mobiles",
+      "tagline": "The top Redmi Note, with a 2.5x telephoto and 90 W charging",
+      "description": "The top Redmi Note, with a 2.5x telephoto and 90 W charging.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.67-inch curved AMOLED",
+        "Snapdragon 7s Gen 3",
+        "50 MP + 2.5x telephoto",
+        "6200 mAh, 90 W"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.67-inch 1.5K curved AMOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7s Gen 3"
+        ],
+        [
+          "Camera",
+          "50 MP + 50 MP 2.5x + 8 MP"
+        ],
+        [
+          "Battery",
+          "6200 mAh, 90 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-redmi-note-14-pro-plus-5g-1.jpg",
+          "Redmi Note 14 Pro+ 5G"
+        ],
+        [
+          "phone-redmi-note-14-pro-plus-5g-2.jpg",
+          "Redmi Note 14 Pro+ 5G, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 31999,
+          "price": 29999
+        }
+      ]
+    },
+    {
+      "slug": "motorola-edge-60-fusion",
+      "name": "Motorola Edge 60 Fusion",
+      "brand": "Motorola",
+      "category": "mobiles",
+      "tagline": "A curved pOLED screen and military-grade toughness",
+      "description": "A curved pOLED screen and military-grade toughness.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "6.67-inch quad-curved pOLED",
+        "Dimensity 7400",
+        "50 MP Sony LYT-700C",
+        "IP68/IP69"
+      ],
+      "specs": [
+        [
+          "Display",
+          "6.67-inch 1.5K pOLED, 120 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Dimensity 7400"
+        ],
+        [
+          "Main camera",
+          "50 MP OIS"
+        ],
+        [
+          "Battery",
+          "5500 mAh, 68 W"
+        ]
+      ],
+      "images": [
+        [
+          "phone-motorola-edge-60-fusion-1.jpg",
+          "Motorola Edge 60 Fusion"
+        ],
+        [
+          "phone-motorola-edge-60-fusion-2.jpg",
+          "Motorola Edge 60 Fusion, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 256 GB",
+          "mrp": 24999,
+          "price": 22999
+        }
+      ]
+    },
+    {
+      "slug": "motorola-razr-60-ultra",
+      "name": "Motorola razr 60 ultra",
+      "brand": "Motorola",
+      "category": "mobiles",
+      "tagline": "A premium flip with a 4-inch outer screen",
+      "description": "A premium flip with a 4-inch outer screen.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4-inch pOLED outer screen",
+        "7-inch main screen",
+        "Snapdragon 8 Elite",
+        "4700 mAh, 68 W"
+      ],
+      "specs": [
+        [
+          "Main display",
+          "7-inch LTPO pOLED"
+        ],
+        [
+          "Outer display",
+          "4-inch pOLED"
+        ],
+        [
+          "Processor",
+          "Snapdragon 8 Elite"
+        ],
+        [
+          "Battery",
+          "4700 mAh"
+        ]
+      ],
+      "images": [
+        [
+          "phone-motorola-razr-60-ultra-1.jpg",
+          "Motorola razr 60 ultra"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "16 GB + 512 GB",
+          "mrp": 99999,
+          "price": 89999
+        }
+      ]
+    },
+    {
+      "slug": "apple-ipad-air-11-m3",
+      "name": "Apple iPad Air 11-inch (M3)",
+      "brand": "Apple",
+      "category": "tablets",
+      "tagline": "Thin, light and powerful with the M3 chip",
+      "description": "Thin, light and powerful with the M3 chip.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "11-inch Liquid Retina display",
+        "Apple M3 chip",
+        "Apple Pencil Pro support",
+        "Touch ID"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11-inch Liquid Retina"
+        ],
+        [
+          "Chip",
+          "Apple M3"
+        ],
+        [
+          "Storage",
+          "128 GB"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-apple-ipad-air-11-m3-1.jpg",
+          "Apple iPad Air 11-inch (M3)"
+        ],
+        [
+          "tablet-apple-ipad-air-11-m3-2.jpg",
+          "Apple iPad Air 11-inch (M3), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Wi-Fi, 128 GB",
+          "mrp": 59900,
+          "price": 54900
+        }
+      ]
+    },
+    {
+      "slug": "apple-ipad-pro-11",
+      "name": "Apple iPad Pro 11-inch",
+      "brand": "Apple",
+      "category": "tablets",
+      "tagline": "The thinnest, most powerful iPad with an Ultra Retina XDR display",
+      "description": "The thinnest, most powerful iPad with an Ultra Retina XDR display.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "11-inch Ultra Retina XDR (tandem OLED)",
+        "Apple M-series chip",
+        "Face ID",
+        "Thunderbolt / USB 4"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11-inch Ultra Retina XDR"
+        ],
+        [
+          "Storage",
+          "256 GB"
+        ],
+        [
+          "Biometrics",
+          "Face ID"
+        ],
+        [
+          "Connector",
+          "Thunderbolt / USB 4"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-apple-ipad-pro-11-1.jpg",
+          "Apple iPad Pro 11-inch"
+        ],
+        [
+          "tablet-apple-ipad-pro-11-2.jpg",
+          "Apple iPad Pro 11-inch, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Wi-Fi, 256 GB",
+          "mrp": 99900,
+          "price": 94900
+        }
+      ]
+    },
+    {
+      "slug": "apple-ipad-mini-a17-pro",
+      "name": "Apple iPad mini (A17 Pro)",
+      "brand": "Apple",
+      "category": "tablets",
+      "tagline": "A small iPad with a big chip and Apple Pencil Pro support",
+      "description": "A small iPad with a big chip and Apple Pencil Pro support.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "8.3-inch Liquid Retina display",
+        "A17 Pro chip",
+        "Apple Pencil Pro support",
+        "Apple Intelligence"
+      ],
+      "specs": [
+        [
+          "Display",
+          "8.3-inch Liquid Retina"
+        ],
+        [
+          "Chip",
+          "A17 Pro"
+        ],
+        [
+          "Storage",
+          "128 GB"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-apple-ipad-mini-a17-pro-1.jpg",
+          "Apple iPad mini (A17 Pro)"
+        ],
+        [
+          "tablet-apple-ipad-mini-a17-pro-2.jpg",
+          "Apple iPad mini (A17 Pro), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Wi-Fi, 128 GB",
+          "mrp": 49900,
+          "price": 46900
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-pad-go",
+      "name": "OnePlus Pad Go",
+      "brand": "OnePlus",
+      "category": "tablets",
+      "tagline": "A big 11.35-inch screen for video and study",
+      "description": "A big 11.35-inch screen for video and study.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "11.35-inch 2.4K display",
+        "Quad speakers with Dolby Atmos",
+        "8000 mAh battery",
+        "Helio G99"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11.35-inch 2.4K LCD, 90 Hz"
+        ],
+        [
+          "Processor",
+          "MediaTek Helio G99"
+        ],
+        [
+          "Battery",
+          "8000 mAh"
+        ],
+        [
+          "Audio",
+          "Quad speakers"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-oneplus-pad-go-1.jpg",
+          "OnePlus Pad Go"
+        ],
+        [
+          "tablet-oneplus-pad-go-2.jpg",
+          "OnePlus Pad Go, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB, Wi-Fi",
+          "mrp": 19999,
+          "price": 17999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-tab-s10-fe",
+      "name": "Samsung Galaxy Tab S10 FE",
+      "brand": "Samsung",
+      "category": "tablets",
+      "tagline": "A Galaxy Tab with S Pen in the box and IP68",
+      "description": "A Galaxy Tab with S Pen in the box and IP68.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "10.9-inch display, 90 Hz",
+        "S Pen included",
+        "IP68 water and dust resistance",
+        "8000 mAh battery"
+      ],
+      "specs": [
+        [
+          "Display",
+          "10.9-inch WUXGA+ LCD, 90 Hz"
+        ],
+        [
+          "Processor",
+          "Exynos 1580"
+        ],
+        [
+          "Battery",
+          "8000 mAh"
+        ],
+        [
+          "In the box",
+          "S Pen"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-samsung-galaxy-tab-s10-fe-1.jpg",
+          "Samsung Galaxy Tab S10 FE"
+        ],
+        [
+          "tablet-samsung-galaxy-tab-s10-fe-2.jpg",
+          "Samsung Galaxy Tab S10 FE, another view"
+        ],
+        [
+          "tablet-samsung-galaxy-tab-s10-fe-3.jpg",
+          "Samsung Galaxy Tab S10 FE, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB, Wi-Fi",
+          "mrp": 42999,
+          "price": 36999
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-pad-7",
+      "name": "Xiaomi Pad 7",
+      "brand": "Xiaomi",
+      "category": "tablets",
+      "tagline": "A 3.2K screen and Snapdragon 7+ Gen 3",
+      "description": "A 3.2K screen and Snapdragon 7+ Gen 3.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "11.2-inch 3.2K display, 144 Hz",
+        "Snapdragon 7+ Gen 3",
+        "8850 mAh battery",
+        "Quad speakers"
+      ],
+      "specs": [
+        [
+          "Display",
+          "11.2-inch 3.2K LCD, 144 Hz"
+        ],
+        [
+          "Processor",
+          "Snapdragon 7+ Gen 3"
+        ],
+        [
+          "Battery",
+          "8850 mAh, 45 W"
+        ],
+        [
+          "Audio",
+          "Quad speakers, Dolby Atmos"
+        ]
+      ],
+      "images": [
+        [
+          "tablet-xiaomi-pad-7-1.jpg",
+          "Xiaomi Pad 7"
+        ],
+        [
+          "tablet-xiaomi-pad-7-2.jpg",
+          "Xiaomi Pad 7, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "8 GB + 128 GB, Wi-Fi",
+          "mrp": 27999,
+          "price": 25999
+        }
+      ]
+    },
+    {
+      "slug": "apple-watch-series-10-42mm",
+      "name": "Apple Watch Series 10 (42 mm)",
+      "brand": "Apple",
+      "category": "audio-wearables",
+      "tagline": "The thinnest Apple Watch with the biggest display",
+      "description": "The thinnest Apple Watch with the biggest display.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Wide-angle OLED display",
+        "Sleep apnoea notifications",
+        "Depth and water temperature sensors",
+        "Fast charging"
+      ],
+      "specs": [
+        [
+          "Case",
+          "42 mm aluminium"
+        ],
+        [
+          "Display",
+          "Wide-angle OLED, Always-On"
+        ],
+        [
+          "Water resistance",
+          "50 m"
+        ],
+        [
+          "Connectivity",
+          "GPS"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-watch-series-10-42mm-1.jpg",
+          "Apple Watch Series 10 (42 mm)"
+        ],
+        [
+          "audio-apple-watch-series-10-42mm-2.jpg",
+          "Apple Watch Series 10 (42 mm), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "GPS, 42 mm",
+          "mrp": 46900,
+          "price": 39900
+        }
+      ]
+    },
+    {
+      "slug": "apple-watch-ultra-2",
+      "name": "Apple Watch Ultra 2",
+      "brand": "Apple",
+      "category": "audio-wearables",
+      "tagline": "A rugged titanium Apple Watch for sport and adventure",
+      "description": "A rugged titanium Apple Watch for sport and adventure.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "49 mm titanium case",
+        "3000-nit display",
+        "Precision dual-frequency GPS",
+        "Up to 36 hours battery"
+      ],
+      "specs": [
+        [
+          "Case",
+          "49 mm titanium"
+        ],
+        [
+          "Display",
+          "Always-On Retina, 3000 nits"
+        ],
+        [
+          "Water resistance",
+          "100 m"
+        ],
+        [
+          "Connectivity",
+          "GPS + Cellular"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-watch-ultra-2-1.jpg",
+          "Apple Watch Ultra 2"
+        ],
+        [
+          "audio-apple-watch-ultra-2-2.jpg",
+          "Apple Watch Ultra 2, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "GPS + Cellular, 49 mm",
+          "mrp": 89900,
+          "price": 84900
+        }
+      ]
+    },
+    {
+      "slug": "amazfit-bip-6",
+      "name": "Amazfit Bip 6",
+      "brand": "Amazfit",
+      "category": "audio-wearables",
+      "tagline": "A big AMOLED smartwatch with two weeks of battery",
+      "description": "A big AMOLED smartwatch with two weeks of battery.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1.97-inch AMOLED display",
+        "Up to 14 days battery",
+        "Built-in GPS",
+        "Bluetooth calling"
+      ],
+      "specs": [
+        [
+          "Display",
+          "1.97-inch AMOLED"
+        ],
+        [
+          "Battery life",
+          "Up to 14 days"
+        ],
+        [
+          "GPS",
+          "Built-in"
+        ],
+        [
+          "Water resistance",
+          "5 ATM"
+        ]
+      ],
+      "images": [
+        [
+          "audio-amazfit-bip-6-1.jpg",
+          "Amazfit Bip 6"
+        ],
+        [
+          "audio-amazfit-bip-6-2.jpg",
+          "Amazfit Bip 6, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "46 mm",
+          "mrp": 7999,
+          "price": 7499
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-watch-3",
+      "name": "OnePlus Watch 3",
+      "brand": "OnePlus",
+      "category": "audio-wearables",
+      "tagline": "A Wear OS watch with up to 5 days of battery",
+      "description": "A Wear OS watch with up to 5 days of battery.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1.5-inch LTPO AMOLED",
+        "Up to 5 days battery (smart mode)",
+        "Dual-frequency GPS",
+        "Titanium bezel"
+      ],
+      "specs": [
+        [
+          "Display",
+          "1.5-inch LTPO AMOLED"
+        ],
+        [
+          "Software",
+          "Wear OS by Google"
+        ],
+        [
+          "Battery life",
+          "Up to 5 days"
+        ],
+        [
+          "Water resistance",
+          "5 ATM, IP68"
+        ]
+      ],
+      "images": [
+        [
+          "audio-oneplus-watch-3-1.jpg",
+          "OnePlus Watch 3"
+        ],
+        [
+          "audio-oneplus-watch-3-2.jpg",
+          "OnePlus Watch 3, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "46 mm",
+          "mrp": 24999,
+          "price": 22999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-watch-ultra",
+      "name": "Samsung Galaxy Watch Ultra",
+      "brand": "Samsung",
+      "category": "audio-wearables",
+      "tagline": "Samsung's toughest watch, with a titanium case",
+      "description": "Samsung's toughest watch, with a titanium case.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "47 mm titanium case",
+        "3000-nit display",
+        "Dual-frequency GPS",
+        "Up to 100 hours battery (power saving)"
+      ],
+      "specs": [
+        [
+          "Case",
+          "47 mm titanium"
+        ],
+        [
+          "Display",
+          "1.5-inch Super AMOLED, 3000 nits"
+        ],
+        [
+          "Water resistance",
+          "10 ATM, IP68"
+        ],
+        [
+          "Connectivity",
+          "LTE"
+        ]
+      ],
+      "images": [
+        [
+          "audio-samsung-galaxy-watch-ultra-1.jpg",
+          "Samsung Galaxy Watch Ultra"
+        ],
+        [
+          "audio-samsung-galaxy-watch-ultra-2.jpg",
+          "Samsung Galaxy Watch Ultra, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "LTE, 47 mm",
+          "mrp": 59999,
+          "price": 44999
+        }
+      ]
+    },
+    {
+      "slug": "apple-airpods-pro-2",
+      "name": "Apple AirPods Pro 2 (USB-C)",
+      "brand": "Apple",
+      "category": "audio-wearables",
+      "tagline": "Active noise cancellation and Adaptive Audio",
+      "description": "Active noise cancellation and Adaptive Audio.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Active Noise Cancellation",
+        "Adaptive Audio and Transparency",
+        "Personalised Spatial Audio",
+        "USB-C MagSafe case"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Chip",
+          "Apple H2"
+        ],
+        [
+          "Battery",
+          "Up to 6 h (30 h with case)"
+        ],
+        [
+          "Resistance",
+          "IP54"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-airpods-pro-2-1.jpg",
+          "Apple AirPods Pro 2 (USB-C)"
+        ],
+        [
+          "audio-apple-airpods-pro-2-2.jpg",
+          "Apple AirPods Pro 2 (USB-C), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "USB-C case",
+          "mrp": 24900,
+          "price": 19900
+        }
+      ]
+    },
+    {
+      "slug": "apple-airpods-max",
+      "name": "Apple AirPods Max (USB-C)",
+      "brand": "Apple",
+      "category": "audio-wearables",
+      "tagline": "Over-ear headphones with high-fidelity audio and ANC",
+      "description": "Over-ear headphones with high-fidelity audio and ANC.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Active Noise Cancellation",
+        "Personalised Spatial Audio",
+        "Up to 20 hours battery",
+        "USB-C"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Over-ear, wireless"
+        ],
+        [
+          "Battery",
+          "Up to 20 h"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ],
+        [
+          "Controls",
+          "Digital Crown"
+        ]
+      ],
+      "images": [
+        [
+          "audio-apple-airpods-max-1.jpg",
+          "Apple AirPods Max (USB-C)"
+        ],
+        [
+          "audio-apple-airpods-max-2.jpg",
+          "Apple AirPods Max (USB-C), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "USB-C",
+          "mrp": 59900,
+          "price": 54900
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-buds3-pro",
+      "name": "Samsung Galaxy Buds3 Pro",
+      "brand": "Samsung",
+      "category": "audio-wearables",
+      "tagline": "Galaxy earbuds with blade lights and adaptive ANC",
+      "description": "Galaxy earbuds with blade lights and adaptive ANC.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Adaptive noise cancellation",
+        "24-bit Hi-Fi audio",
+        "Galaxy AI Interpreter",
+        "IP57"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Battery",
+          "Up to 6 h (26 h with case)"
+        ],
+        [
+          "Resistance",
+          "IP57"
+        ],
+        [
+          "Bluetooth",
+          "5.4"
+        ]
+      ],
+      "images": [
+        [
+          "audio-samsung-galaxy-buds3-pro-1.jpg",
+          "Samsung Galaxy Buds3 Pro"
+        ],
+        [
+          "audio-samsung-galaxy-buds3-pro-2.jpg",
+          "Samsung Galaxy Buds3 Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 19999,
+          "price": 14999
+        }
+      ]
+    },
+    {
+      "slug": "oneplus-buds-pro-3",
+      "name": "OnePlus Buds Pro 3",
+      "brand": "OnePlus",
+      "category": "audio-wearables",
+      "tagline": "Dual drivers and 50 dB noise cancellation",
+      "description": "Dual drivers and 50 dB noise cancellation.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "50 dB adaptive noise cancellation",
+        "Dual drivers",
+        "Up to 43 hours with case",
+        "LHDC 5.0"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Drivers",
+          "11 mm + 6 mm"
+        ],
+        [
+          "Battery",
+          "Up to 43 h with case"
+        ],
+        [
+          "Resistance",
+          "IP55"
+        ]
+      ],
+      "images": [
+        [
+          "audio-oneplus-buds-pro-3-1.jpg",
+          "OnePlus Buds Pro 3"
+        ],
+        [
+          "audio-oneplus-buds-pro-3-2.jpg",
+          "OnePlus Buds Pro 3, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 11999,
+          "price": 9999
+        }
+      ]
+    },
+    {
+      "slug": "realme-buds-air-7",
+      "name": "realme Buds Air 7",
+      "brand": "Realme",
+      "category": "audio-wearables",
+      "tagline": "52 dB noise cancellation at an easy price",
+      "description": "52 dB noise cancellation at an easy price.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "52 dB active noise cancellation",
+        "12.4 mm driver",
+        "Up to 52 hours with case",
+        "LHDC 5.0"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Driver",
+          "12.4 mm"
+        ],
+        [
+          "Battery",
+          "Up to 52 h with case"
+        ],
+        [
+          "Resistance",
+          "IP55"
+        ]
+      ],
+      "images": [
+        [
+          "audio-realme-buds-air-7-1.jpg",
+          "realme Buds Air 7"
+        ],
+        [
+          "audio-realme-buds-air-7-2.jpg",
+          "realme Buds Air 7, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 4999,
+          "price": 3299
+        }
+      ]
+    },
+    {
+      "slug": "nothing-ear-a",
+      "name": "Nothing Ear (a)",
+      "brand": "Nothing",
+      "category": "audio-wearables",
+      "tagline": "See-through earbuds with 45 dB noise cancellation",
+      "description": "See-through earbuds with 45 dB noise cancellation.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "45 dB smart ANC",
+        "11 mm driver",
+        "Up to 42.5 hours with case",
+        "IP54 earbuds"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Driver",
+          "11 mm"
+        ],
+        [
+          "Battery",
+          "Up to 42.5 h with case"
+        ],
+        [
+          "Resistance",
+          "IP54"
+        ]
+      ],
+      "images": [
+        [
+          "audio-nothing-ear-a-1.jpg",
+          "Nothing Ear (a)"
+        ],
+        [
+          "audio-nothing-ear-a-2.jpg",
+          "Nothing Ear (a), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Yellow",
+          "mrp": 7999,
+          "price": 5999
+        }
+      ]
+    },
+    {
+      "slug": "jbl-charge-6",
+      "name": "JBL Charge 6",
+      "brand": "JBL",
+      "category": "audio-wearables",
+      "tagline": "A loud, waterproof speaker that also charges your phone",
+      "description": "A loud, waterproof speaker that also charges your phone.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Up to 24 hours playtime",
+        "IP68 dustproof and waterproof",
+        "Built-in power bank",
+        "AI Sound Boost"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Portable Bluetooth speaker"
+        ],
+        [
+          "Playtime",
+          "Up to 24 h"
+        ],
+        [
+          "Resistance",
+          "IP68"
+        ],
+        [
+          "Bluetooth",
+          "5.4"
+        ]
+      ],
+      "images": [
+        [
+          "audio-jbl-charge-6-1.jpg",
+          "JBL Charge 6"
+        ],
+        [
+          "audio-jbl-charge-6-2.jpg",
+          "JBL Charge 6, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 18999,
+          "price": 15999
+        }
+      ]
+    },
+    {
+      "slug": "jbl-tune-770nc",
+      "name": "JBL Tune 770NC",
+      "brand": "JBL",
+      "category": "audio-wearables",
+      "tagline": "Wireless over-ear headphones with adaptive noise cancelling",
+      "description": "Wireless over-ear headphones with adaptive noise cancelling.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Adaptive noise cancelling",
+        "Up to 70 hours battery",
+        "JBL Pure Bass",
+        "Multipoint connection"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Over-ear, wireless"
+        ],
+        [
+          "Driver",
+          "40 mm"
+        ],
+        [
+          "Battery",
+          "Up to 70 h"
+        ],
+        [
+          "Bluetooth",
+          "5.3"
+        ]
+      ],
+      "images": [
+        [
+          "audio-jbl-tune-770nc-1.jpg",
+          "JBL Tune 770NC"
+        ],
+        [
+          "audio-jbl-tune-770nc-2.jpg",
+          "JBL Tune 770NC, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 9999,
+          "price": 5999
+        }
+      ]
+    },
+    {
+      "slug": "marshall-emberton-iii",
+      "name": "Marshall Emberton III",
+      "brand": "Marshall",
+      "category": "audio-wearables",
+      "tagline": "Marshall's pocket speaker with 360° sound",
+      "description": "Marshall's pocket speaker with 360° sound.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "True stereophonic 360° sound",
+        "32+ hours playtime",
+        "IP67",
+        "Auracast ready"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Portable Bluetooth speaker"
+        ],
+        [
+          "Playtime",
+          "32+ h"
+        ],
+        [
+          "Resistance",
+          "IP67"
+        ],
+        [
+          "Bluetooth",
+          "5.3"
+        ]
+      ],
+      "images": [
+        [
+          "audio-marshall-emberton-iii-1.jpg",
+          "Marshall Emberton III"
+        ],
+        [
+          "audio-marshall-emberton-iii-2.jpg",
+          "Marshall Emberton III, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black and Brass",
+          "mrp": 18999,
+          "price": 16999
+        }
+      ]
+    },
+    {
+      "slug": "sony-wh-1000xm5",
+      "name": "Sony WH-1000XM5",
+      "brand": "Sony",
+      "category": "audio-wearables",
+      "tagline": "Industry-leading noise cancelling headphones",
+      "description": "Industry-leading noise cancelling headphones.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Industry-leading noise cancelling",
+        "Up to 30 hours battery",
+        "Eight microphones for calls",
+        "Multipoint connection"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Over-ear, wireless"
+        ],
+        [
+          "Driver",
+          "30 mm"
+        ],
+        [
+          "Battery",
+          "Up to 30 h"
+        ],
+        [
+          "Codecs",
+          "SBC, AAC, LDAC"
+        ]
+      ],
+      "images": [
+        [
+          "audio-sony-wh-1000xm5-1.jpg",
+          "Sony WH-1000XM5"
+        ],
+        [
+          "audio-sony-wh-1000xm5-2.jpg",
+          "Sony WH-1000XM5, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black",
+          "mrp": 34990,
+          "price": 26990
+        }
+      ]
+    },
+    {
+      "slug": "sony-wf-1000xm5",
+      "name": "Sony WF-1000XM5",
+      "brand": "Sony",
+      "category": "audio-wearables",
+      "tagline": "Sony's best noise-cancelling earbuds",
+      "description": "Sony's best noise-cancelling earbuds.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Industry-leading noise cancelling",
+        "Hi-Res Audio Wireless (LDAC)",
+        "Up to 24 hours with case",
+        "IPX4"
+      ],
+      "specs": [
+        [
+          "Type",
+          "In-ear, true wireless"
+        ],
+        [
+          "Driver",
+          "8.4 mm"
+        ],
+        [
+          "Battery",
+          "Up to 24 h with case"
+        ],
+        [
+          "Resistance",
+          "IPX4"
+        ]
+      ],
+      "images": [
+        [
+          "audio-sony-wf-1000xm5-1.jpg",
+          "Sony WF-1000XM5"
+        ],
+        [
+          "audio-sony-wf-1000xm5-2.jpg",
+          "Sony WF-1000XM5, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black",
+          "mrp": 24990,
+          "price": 19990
+        }
+      ]
+    },
+    {
+      "slug": "apple-pencil-pro",
+      "name": "Apple Pencil Pro",
+      "brand": "Apple",
+      "category": "accessories",
+      "tagline": "Squeeze, barrel roll and haptic feedback for iPad",
+      "description": "Squeeze, barrel roll and haptic feedback for iPad.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Squeeze gesture",
+        "Barrel roll",
+        "Haptic feedback",
+        "Find My support"
+      ],
+      "specs": [
+        [
+          "Works with",
+          "iPad Pro (M4 and later), iPad Air (M2 and later), iPad mini (A17 Pro)"
+        ],
+        [
+          "Charging",
+          "Magnetic"
+        ]
+      ],
+      "images": [
+        [
+          "acc-apple-pencil-pro-1.jpg",
+          "Apple Pencil Pro"
+        ],
+        [
+          "acc-apple-pencil-pro-2.jpg",
+          "Apple Pencil Pro, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Standard",
+          "mrp": 11900,
+          "price": 10900
+        }
+      ]
+    },
+    {
+      "slug": "apple-magsafe-charger-1m",
+      "name": "Apple MagSafe Charger (1 m)",
+      "brand": "Apple",
+      "category": "accessories",
+      "tagline": "Snap-on wireless charging for iPhone and AirPods",
+      "description": "Snap-on wireless charging for iPhone and AirPods.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Magnetic alignment",
+        "Up to 25 W with a 30 W adapter",
+        "USB-C cable"
+      ],
+      "specs": [
+        [
+          "Length",
+          "1 m"
+        ],
+        [
+          "Connector",
+          "USB-C"
+        ],
+        [
+          "Works with",
+          "iPhone 12 and later, AirPods with MagSafe case"
+        ]
+      ],
+      "images": [
+        [
+          "acc-apple-magsafe-charger-1m-1.jpg",
+          "Apple MagSafe Charger (1 m)"
+        ],
+        [
+          "acc-apple-magsafe-charger-1m-2.jpg",
+          "Apple MagSafe Charger (1 m), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1 m",
+          "mrp": 4500,
+          "price": 3999
+        }
+      ]
+    },
+    {
+      "slug": "samsung-25w-usb-c-adapter",
+      "name": "Samsung 25W USB-C Power Adapter",
+      "brand": "Samsung",
+      "category": "accessories",
+      "tagline": "Super Fast Charging for Galaxy phones",
+      "description": "Super Fast Charging for Galaxy phones.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "25 W Super Fast Charging",
+        "USB-C port",
+        "Compact design"
+      ],
+      "specs": [
+        [
+          "Output",
+          "25 W, USB Power Delivery 3.0 PPS"
+        ],
+        [
+          "Port",
+          "USB-C"
+        ],
+        [
+          "Cable",
+          "Not included"
+        ]
+      ],
+      "images": [
+        [
+          "acc-samsung-25w-usb-c-adapter-1.jpg",
+          "Samsung 25W USB-C Power Adapter"
+        ],
+        [
+          "acc-samsung-25w-usb-c-adapter-2.jpg",
+          "Samsung 25W USB-C Power Adapter, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black",
+          "mrp": 1999,
+          "price": 1299
+        }
+      ]
+    },
+    {
+      "slug": "apple-20w-usb-c-power-adapter",
+      "name": "Apple 20W USB-C Power Adapter",
+      "brand": "Apple",
+      "category": "accessories",
+      "tagline": "Fast charging for iPhone and iPad",
+      "description": "Fast charging for iPhone and iPad.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "20 W fast charging",
+        "USB-C port",
+        "Works with MagSafe"
+      ],
+      "specs": [
+        [
+          "Output",
+          "20 W"
+        ],
+        [
+          "Port",
+          "USB-C"
+        ],
+        [
+          "Cable",
+          "Not included"
+        ]
+      ],
+      "images": [
+        [
+          "acc-apple-20w-usb-c-power-adapter-1.jpg",
+          "Apple 20W USB-C Power Adapter"
+        ],
+        [
+          "acc-apple-20w-usb-c-power-adapter-2.jpg",
+          "Apple 20W USB-C Power Adapter, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "White",
+          "mrp": 1900,
+          "price": 1699
+        }
+      ]
+    },
+    {
+      "slug": "apple-240w-usb-c-woven-cable-2m",
+      "name": "Apple 240W USB-C Woven Charge Cable (2 m)",
+      "brand": "Apple",
+      "category": "accessories",
+      "tagline": "A long braided USB-C cable for charging and sync",
+      "description": "A long braided USB-C cable for charging and sync.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Woven design",
+        "Up to 240 W charging",
+        "USB-C on both ends"
+      ],
+      "specs": [
+        [
+          "Length",
+          "2 m"
+        ],
+        [
+          "Power",
+          "Up to 240 W"
+        ],
+        [
+          "Connectors",
+          "USB-C to USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "acc-apple-240w-usb-c-woven-cable-2m-1.jpg",
+          "Apple 240W USB-C Woven Charge Cable (2 m)"
+        ],
+        [
+          "acc-apple-240w-usb-c-woven-cable-2m-2.jpg",
+          "Apple 240W USB-C Woven Charge Cable (2 m), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "2 m",
+          "mrp": 2900,
+          "price": 2700
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-power-bank-4i-20000",
+      "name": "Xiaomi Power Bank 4i 20000 mAh",
+      "brand": "Xiaomi",
+      "category": "accessories",
+      "tagline": "Charge three devices at once, 33 W fast charging",
+      "description": "Charge three devices at once, 33 W fast charging.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "20000 mAh capacity",
+        "33 W fast charging",
+        "Three outputs, USB-C input"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "20000 mAh"
+        ],
+        [
+          "Output",
+          "Up to 33 W"
+        ],
+        [
+          "Ports",
+          "2 x USB-A, 1 x USB-C"
+        ]
+      ],
+      "images": [
+        [
+          "acc-xiaomi-power-bank-4i-20000-1.jpg",
+          "Xiaomi Power Bank 4i 20000 mAh"
+        ],
+        [
+          "acc-xiaomi-power-bank-4i-20000-2.jpg",
+          "Xiaomi Power Bank 4i 20000 mAh, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black",
+          "mrp": 3999,
+          "price": 2199
+        }
+      ]
+    },
+    {
+      "slug": "apple-magic-keyboard-ipad-air-11",
+      "name": "Apple Magic Keyboard for iPad Air 11-inch (M3)",
+      "brand": "Apple",
+      "category": "accessories",
+      "tagline": "A floating keyboard with trackpad and function row for iPad Air",
+      "description": "A floating keyboard with trackpad and function row for iPad Air.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "Backlit keys with function row",
+        "Built-in trackpad",
+        "USB-C pass-through charging"
+      ],
+      "specs": [
+        [
+          "Works with",
+          "iPad Air 11-inch (M2, M3)"
+        ],
+        [
+          "Layout",
+          "US English"
+        ]
+      ],
+      "images": [
+        [
+          "acc-apple-magic-keyboard-ipad-air-11-1.jpg",
+          "Apple Magic Keyboard for iPad Air 11-inch (M3)"
+        ],
+        [
+          "acc-apple-magic-keyboard-ipad-air-11-2.jpg",
+          "Apple Magic Keyboard for iPad Air 11-inch (M3), another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "Black",
+          "mrp": 26900,
+          "price": 25900
+        }
+      ]
+    },
+    {
+      "slug": "agaro-marvel-25l-otg",
+      "name": "AGARO Marvel 25 L Oven Toaster Grill",
+      "brand": "AGARO",
+      "category": "kitchen-appliances",
+      "tagline": "Bake, toast and grill with rotisserie and convection",
+      "description": "Bake, toast and grill with rotisserie and convection.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "25 L capacity",
+        "Convection and rotisserie",
+        "Timer up to 60 min",
+        "1600 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "25 L"
+        ],
+        [
+          "Power",
+          "1600 W"
+        ],
+        [
+          "Functions",
+          "Bake, toast, grill, convection, rotisserie"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-agaro-marvel-25l-otg-1.jpg",
+          "AGARO Marvel 25 L Oven Toaster Grill"
+        ],
+        [
+          "kitchen-agaro-marvel-25l-otg-2.jpg",
+          "AGARO Marvel 25 L Oven Toaster Grill, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "25 L",
+          "mrp": 10999,
+          "price": 5999
+        }
+      ]
+    },
+    {
+      "slug": "agaro-regency-air-fryer-oven-12l",
+      "name": "AGARO Regency 12 L Air Fryer Oven",
+      "brand": "AGARO",
+      "category": "kitchen-appliances",
+      "tagline": "An air fryer and oven in one, with a rotisserie",
+      "description": "An air fryer and oven in one, with a rotisserie.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "12 L capacity",
+        "Digital touch controls with presets",
+        "Rotisserie and dehydrate",
+        "1800 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "12 L"
+        ],
+        [
+          "Power",
+          "1800 W"
+        ],
+        [
+          "Controls",
+          "Digital touch"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-agaro-regency-air-fryer-oven-12l-1.jpg",
+          "AGARO Regency 12 L Air Fryer Oven"
+        ],
+        [
+          "kitchen-agaro-regency-air-fryer-oven-12l-2.jpg",
+          "AGARO Regency 12 L Air Fryer Oven, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "12 L",
+          "mrp": 14999,
+          "price": 8499
+        }
+      ]
+    },
+    {
+      "slug": "bajaj-majesty-1603-tss-otg",
+      "name": "Bajaj Majesty 1603 TSS 16 L OTG",
+      "brand": "Bajaj",
+      "category": "kitchen-appliances",
+      "tagline": "A stainless-steel OTG for everyday baking and grilling",
+      "description": "A stainless-steel OTG for everyday baking and grilling.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "16 L capacity",
+        "Stainless-steel body",
+        "Timer and temperature control",
+        "1200 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "16 L"
+        ],
+        [
+          "Power",
+          "1200 W"
+        ],
+        [
+          "Body",
+          "Stainless steel"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-bajaj-majesty-1603-tss-otg-1.jpg",
+          "Bajaj Majesty 1603 TSS 16 L OTG"
+        ],
+        [
+          "kitchen-bajaj-majesty-1603-tss-otg-2.jpg",
+          "Bajaj Majesty 1603 TSS 16 L OTG, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "16 L",
+          "mrp": 7499,
+          "price": 5299
+        }
+      ]
+    },
+    {
+      "slug": "bajaj-rex-500w-mixer-grinder",
+      "name": "Bajaj Rex 500 W Mixer Grinder",
+      "brand": "Bajaj",
+      "category": "kitchen-appliances",
+      "tagline": "A dependable 500 W mixer with three jars",
+      "description": "A dependable 500 W mixer with three jars.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "500 W motor",
+        "Three stainless-steel jars",
+        "Three speeds with pulse",
+        "Overload protector"
+      ],
+      "specs": [
+        [
+          "Power",
+          "500 W"
+        ],
+        [
+          "Jars",
+          "3"
+        ],
+        [
+          "Speeds",
+          "3 + pulse"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-bajaj-rex-500w-mixer-grinder-1.jpg",
+          "Bajaj Rex 500 W Mixer Grinder"
+        ],
+        [
+          "kitchen-bajaj-rex-500w-mixer-grinder-2.jpg",
+          "Bajaj Rex 500 W Mixer Grinder, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "3 jars",
+          "mrp": 3999,
+          "price": 2499
+        }
+      ]
+    },
+    {
+      "slug": "preethi-zodiac-mg-218-750w",
+      "name": "Preethi Zodiac MG 218 750 W Mixer Grinder",
+      "brand": "Preethi",
+      "category": "kitchen-appliances",
+      "tagline": "A five-jar kitchen machine with a juicer and food processor",
+      "description": "A five-jar kitchen machine with a juicer and food processor.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "750 W Vega-W motor",
+        "Five jars incl. juicer and chef jar",
+        "Five-year motor warranty"
+      ],
+      "specs": [
+        [
+          "Power",
+          "750 W"
+        ],
+        [
+          "Jars",
+          "5"
+        ],
+        [
+          "Motor warranty",
+          "5 years"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-preethi-zodiac-mg-218-750w-1.jpg",
+          "Preethi Zodiac MG 218 750 W Mixer Grinder"
+        ],
+        [
+          "kitchen-preethi-zodiac-mg-218-750w-2.jpg",
+          "Preethi Zodiac MG 218 750 W Mixer Grinder, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "5 jars",
+          "mrp": 10850,
+          "price": 7299
+        }
+      ]
+    },
+    {
+      "slug": "sujata-dynamix-900w-mixer-grinder",
+      "name": "Sujata Dynamix 900 W Mixer Grinder",
+      "brand": "Sujata",
+      "category": "kitchen-appliances",
+      "tagline": "A powerful 900 W mixer built for daily batters",
+      "description": "A powerful 900 W mixer built for daily batters.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "900 W motor",
+        "Three jars",
+        "Runs long without heating",
+        "Made in India"
+      ],
+      "specs": [
+        [
+          "Power",
+          "900 W"
+        ],
+        [
+          "Jars",
+          "3"
+        ],
+        [
+          "Speeds",
+          "3"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-sujata-dynamix-900w-mixer-grinder-1.jpg",
+          "Sujata Dynamix 900 W Mixer Grinder"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "3 jars",
+          "mrp": 7290,
+          "price": 6299
+        }
+      ]
+    },
+    {
+      "slug": "havells-prolife-digi-air-fryer",
+      "name": "Havells Prolife Digi Air Fryer 4 L",
+      "brand": "Havells",
+      "category": "kitchen-appliances",
+      "tagline": "Oil-free frying with digital presets",
+      "description": "Oil-free frying with digital presets.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4 L basket",
+        "Digital touch panel with presets",
+        "Aero Crisp technology",
+        "1230 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "4 L"
+        ],
+        [
+          "Power",
+          "1230 W"
+        ],
+        [
+          "Controls",
+          "Digital touch"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-havells-prolife-digi-air-fryer-1.jpg",
+          "Havells Prolife Digi Air Fryer 4 L"
+        ],
+        [
+          "kitchen-havells-prolife-digi-air-fryer-2.jpg",
+          "Havells Prolife Digi Air Fryer 4 L, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "4 L",
+          "mrp": 9995,
+          "price": 6499
+        }
+      ]
+    },
+    {
+      "slug": "pigeon-healthifry-digital-air-fryer-4-2l",
+      "name": "Pigeon Healthifry Digital Air Fryer 4.2 L",
+      "brand": "Pigeon",
+      "category": "kitchen-appliances",
+      "tagline": "An easy digital air fryer at a friendly price",
+      "description": "An easy digital air fryer at a friendly price.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4.2 L basket",
+        "Eight presets",
+        "Timer and temperature control",
+        "1200 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "4.2 L"
+        ],
+        [
+          "Power",
+          "1200 W"
+        ],
+        [
+          "Controls",
+          "Digital touch"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-pigeon-healthifry-digital-air-fryer-4-2l-1.jpg",
+          "Pigeon Healthifry Digital Air Fryer 4.2 L"
+        ],
+        [
+          "kitchen-pigeon-healthifry-digital-air-fryer-4-2l-2.jpg",
+          "Pigeon Healthifry Digital Air Fryer 4.2 L, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "4.2 L",
+          "mrp": 7995,
+          "price": 3999
+        }
+      ]
+    },
+    {
+      "slug": "prestige-paf-6-air-fryer-4-2l",
+      "name": "Prestige PAF 6.0 Air Fryer 4.2 L",
+      "brand": "Prestige",
+      "category": "kitchen-appliances",
+      "tagline": "Crisp food with little or no oil",
+      "description": "Crisp food with little or no oil.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4.2 L basket",
+        "Digital touch controls",
+        "Eight preset menus",
+        "1200 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "4.2 L"
+        ],
+        [
+          "Power",
+          "1200 W"
+        ],
+        [
+          "Controls",
+          "Digital touch"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-prestige-paf-6-air-fryer-4-2l-1.jpg",
+          "Prestige PAF 6.0 Air Fryer 4.2 L"
+        ],
+        [
+          "kitchen-prestige-paf-6-air-fryer-4-2l-2.jpg",
+          "Prestige PAF 6.0 Air Fryer 4.2 L, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "4.2 L",
+          "mrp": 7995,
+          "price": 4799
+        }
+      ]
+    },
+    {
+      "slug": "usha-ichef-smart-air-fryer",
+      "name": "Usha iChef Smart Air Fryer 4.2 L",
+      "brand": "Usha",
+      "category": "kitchen-appliances",
+      "tagline": "A smart air fryer with app control and preset recipes",
+      "description": "A smart air fryer with app control and preset recipes.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "4.2 L basket",
+        "App control over Wi-Fi",
+        "Preset recipes",
+        "1500 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "4.2 L"
+        ],
+        [
+          "Power",
+          "1500 W"
+        ],
+        [
+          "Controls",
+          "Digital + app"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-usha-ichef-smart-air-fryer-1.jpg",
+          "Usha iChef Smart Air Fryer 4.2 L"
+        ],
+        [
+          "kitchen-usha-ichef-smart-air-fryer-2.jpg",
+          "Usha iChef Smart Air Fryer 4.2 L, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "4.2 L",
+          "mrp": 9990,
+          "price": 6999
+        }
+      ]
+    },
+    {
+      "slug": "godrej-25l-convection-microwave",
+      "name": "Godrej 25 L Convection Microwave Oven",
+      "brand": "Godrej",
+      "category": "kitchen-appliances",
+      "tagline": "A convection microwave for baking, grilling and reheating",
+      "description": "A convection microwave for baking, grilling and reheating.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "25 L capacity",
+        "Convection, grill and microwave",
+        "Indian auto-cook menus",
+        "Child lock"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "25 L"
+        ],
+        [
+          "Type",
+          "Convection"
+        ],
+        [
+          "Controls",
+          "Touch"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-godrej-25l-convection-microwave-1.jpg",
+          "Godrej 25 L Convection Microwave Oven"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "25 L",
+          "mrp": 14990,
+          "price": 10990
+        }
+      ]
+    },
+    {
+      "slug": "havells-aqua-plus-1-2l-kettle",
+      "name": "Havells Aqua Plus 1.2 L Electric Kettle",
+      "brand": "Havells",
+      "category": "kitchen-appliances",
+      "tagline": "A double-wall kettle that stays cool to touch",
+      "description": "A double-wall kettle that stays cool to touch.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1.2 L capacity",
+        "Double-wall, cool-touch body",
+        "Auto shut-off",
+        "1500 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.2 L"
+        ],
+        [
+          "Power",
+          "1500 W"
+        ],
+        [
+          "Body",
+          "Double wall"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-havells-aqua-plus-1-2l-kettle-1.jpg",
+          "Havells Aqua Plus 1.2 L Electric Kettle"
+        ],
+        [
+          "kitchen-havells-aqua-plus-1-2l-kettle-2.jpg",
+          "Havells Aqua Plus 1.2 L Electric Kettle, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.2 L",
+          "mrp": 2095,
+          "price": 1299
+        }
+      ]
+    },
+    {
+      "slug": "prestige-pkoss-1-8l-kettle",
+      "name": "Prestige PKOSS 1.8 L Electric Kettle",
+      "brand": "Prestige",
+      "category": "kitchen-appliances",
+      "tagline": "A stainless-steel kettle for tea, coffee and noodles",
+      "description": "A stainless-steel kettle for tea, coffee and noodles.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1.8 L capacity",
+        "Stainless-steel body",
+        "Auto shut-off and dry-boil protection",
+        "1500 W"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.8 L"
+        ],
+        [
+          "Power",
+          "1500 W"
+        ],
+        [
+          "Body",
+          "Stainless steel"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-prestige-pkoss-1-8l-kettle-1.jpg",
+          "Prestige PKOSS 1.8 L Electric Kettle"
+        ],
+        [
+          "kitchen-prestige-pkoss-1-8l-kettle-2.jpg",
+          "Prestige PKOSS 1.8 L Electric Kettle, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.8 L",
+          "mrp": 1995,
+          "price": 999
+        }
+      ]
+    },
+    {
+      "slug": "prestige-pic-20-induction-cooktop",
+      "name": "Prestige PIC 20 Induction Cooktop",
+      "brand": "Prestige",
+      "category": "kitchen-appliances",
+      "tagline": "Indian menu options and automatic voltage regulation",
+      "description": "Indian menu options and automatic voltage regulation.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1600 W",
+        "Indian menu presets",
+        "Automatic voltage regulator",
+        "Push-button controls"
+      ],
+      "specs": [
+        [
+          "Power",
+          "1600 W"
+        ],
+        [
+          "Controls",
+          "Push button"
+        ],
+        [
+          "Safety",
+          "Auto shut-off"
+        ]
+      ],
+      "images": [
+        [
+          "kitchen-prestige-pic-20-induction-cooktop-1.jpg",
+          "Prestige PIC 20 Induction Cooktop"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1600 W",
+          "mrp": 3245,
+          "price": 2199
+        }
+      ]
+    },
+    {
+      "slug": "godrej-564l-side-by-side-refrigerator",
+      "name": "Godrej 564 L Frost Free Side-by-Side Refrigerator",
+      "brand": "Godrej",
+      "category": "refrigerators",
+      "tagline": "A large side-by-side fridge with an inverter compressor",
+      "description": "A large side-by-side fridge with an inverter compressor.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "564 L capacity",
+        "Inverter compressor",
+        "Frost free",
+        "Dark steel finish"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "564 L"
+        ],
+        [
+          "Type",
+          "Side-by-side, frost free"
+        ],
+        [
+          "Compressor",
+          "Inverter"
+        ]
+      ],
+      "images": [
+        [
+          "fridge-godrej-564l-side-by-side-refrigerator-1.jpg",
+          "Godrej 564 L Frost Free Side-by-Side Refrigerator"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "564 L",
+          "mrp": 89990,
+          "price": 64990
+        }
+      ]
+    },
+    {
+      "slug": "voltas-beko-7kg-semi-automatic-washing-machine",
+      "name": "Voltas Beko 7 kg Semi-Automatic Top Load Washing Machine",
+      "brand": "Voltas Beko",
+      "category": "washing-machines",
+      "tagline": "A twin-tub washer that is easy on water and power",
+      "description": "A twin-tub washer that is easy on water and power.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "7 kg capacity",
+        "Twin tub: wash and spin",
+        "Rust-proof body",
+        "Low water use"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "7 kg"
+        ],
+        [
+          "Type",
+          "Semi-automatic, top load"
+        ],
+        [
+          "Tubs",
+          "Wash + spin"
+        ]
+      ],
+      "images": [
+        [
+          "washer-voltas-beko-7kg-semi-automatic-washing-machine-1.jpg",
+          "Voltas Beko 7 kg Semi-Automatic Top Load Washing Machine"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "7 kg",
+          "mrp": 15990,
+          "price": 10490
+        }
+      ]
+    },
+    {
+      "slug": "voltas-1-5-ton-3-star-inverter-split-ac",
+      "name": "Voltas 1.5 Ton 3 Star Inverter Split AC",
+      "brand": "Voltas",
+      "category": "air-conditioners",
+      "tagline": "An adjustable inverter AC built for Indian summers",
+      "description": "An adjustable inverter AC built for Indian summers.\n\nCome to the showroom to see it, or ask us on WhatsApp for today's price, offers and colours.",
+      "highlights": [
+        "1.5 ton, 3 star",
+        "Adjustable inverter modes",
+        "Copper condenser",
+        "Cools at 52 °C"
+      ],
+      "specs": [
+        [
+          "Capacity",
+          "1.5 ton"
+        ],
+        [
+          "Energy rating",
+          "3 star"
+        ],
+        [
+          "Compressor",
+          "Inverter"
+        ],
+        [
+          "Condenser",
+          "Copper"
+        ]
+      ],
+      "images": [
+        [
+          "ac-voltas-1-5-ton-3-star-inverter-split-ac-1.jpg",
+          "Voltas 1.5 Ton 3 Star Inverter Split AC"
+        ],
+        [
+          "ac-voltas-1-5-ton-3-star-inverter-split-ac-2.jpg",
+          "Voltas 1.5 Ton 3 Star Inverter Split AC, another view"
+        ]
+      ],
+      "versions": [
+        {
+          "label": "1.5 ton",
+          "mrp": 67990,
+          "price": 35990
+        }
+      ]
     }
   ]
 }
