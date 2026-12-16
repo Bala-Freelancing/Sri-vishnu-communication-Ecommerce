@@ -7,7 +7,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "16";
+export const STORE_ASSET_VERSION = "17";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -48,10 +48,12 @@ interface LayoutProps {
   active: NavKey | null;
   /** Categories for the footer's Shop column. */
   categories: Category[];
+  /** Today's offer pop-up, drawn after the page when one is live. */
+  popup?: Child;
   children: Child;
 }
 
-export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, children }) => {
+export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, popup, children }) => {
   const canonical = `${site.origin}${meta.path}`;
   const noindex = site.noindex || meta.noindex === true;
   const whatsapp = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
@@ -207,6 +209,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
               <ChatIcon size={26} />
             </a>
           )}
+          {popup}
         </body>
       </html>
     </>

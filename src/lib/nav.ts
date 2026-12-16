@@ -14,6 +14,7 @@ export const NAV: NavItem[] = [
   { label: "Products", to: "/products", icon: "M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" },
   { label: "Stock", to: "/stock", icon: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10" },
   { label: "Banners", to: "/banners", icon: "M3 6h18v12H3zM3 15l5-4 4 3 3-2 6 4" },
+  { label: "Daily offers", to: "/offers", icon: "M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z" },
   { label: "New arrivals", to: "/new-arrivals", icon: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" },
   { label: "Shop details", to: "/settings", icon: "M4 21V9l8-6 8 6v12M9 21v-6h6v6" },
 ];

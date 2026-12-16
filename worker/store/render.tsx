@@ -4,9 +4,11 @@ import type { Child } from "hono/jsx";
 import type { Category } from "../../shared/catalogue";
 import { secureHeaders } from "hono/secure-headers";
 import { listCategories } from "../services/catalogue";
+import { liveOffer } from "../services/offers";
 import { getShopSettings } from "../services/settings";
 import type { AppEnv } from "../types";
 import { Layout, type NavKey, type PageMeta } from "./Layout";
+import { OfferPopup } from "./offer";
 import { NotFoundPage, ServerErrorPage } from "./pages";
 import { siteInfo } from "./site";
 
@@ -45,14 +47,20 @@ export interface PageSpec {
 }
 
 export async function renderPage(c: Context<AppEnv>, spec: PageSpec) {
-  const [shop, categories] = await Promise.all([getShopSettings(c.env.DB), spec.categories ?? listCategories(c.env.DB)]);
+  const status = spec.status ?? 200;
+  // The offer pop-up rides on ordinary pages only, never on errors or a customer's own order page.
+  const withOffer = status === 200 && !spec.noStore;
+  const [shop, categories, offer] = await Promise.all([
+    getShopSettings(c.env.DB),
+    spec.categories ?? listCategories(c.env.DB),
+    withOffer ? liveOffer(c.env.DB, Date.now()) : null,
+  ]);
   const site = siteInfo(c);
   const meta = spec.meta(shop);
-  const status = spec.status ?? 200;
   c.header("Cache-Control", status === 200 && !spec.noStore ? PAGE_CACHE : "no-store");
   if (site.noindex || meta.noindex) c.header("X-Robots-Tag", "noindex");
   return c.html(
-    <Layout meta={meta} shop={shop} site={site} active={spec.active} categories={categories}>
+    <Layout meta={meta} shop={shop} site={site} active={spec.active} categories={categories} popup={offer ? <OfferPopup offer={offer} shop={shop} /> : undefined}>
       {spec.body(shop)}
     </Layout>,
     status,

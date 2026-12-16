@@ -1,14 +1,12 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { z } from "zod";
-import type { UploadedImage } from "../../shared/banners";
-import { collectionHref, COLLECTIONS, type Category } from "../../shared/catalogue";
 import { heroInputSchema, heroProblems, type HeroKind, type HeroSlide } from "../../shared/hero";
 import type { ProductOption } from "../../shared/home";
 import { fromIstInput, toIstInput } from "../../shared/ist";
+import { PageLinkField, PictureField } from "../components/fields";
 import { Alert, Button, Card, CheckboxField, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
-import { resizeImage } from "../lib/resizeImage";
 import { useFetch } from "../lib/useFetch";
 
 interface FormState {
@@ -65,55 +63,10 @@ export function TopBannerFormPage() {
   );
 }
 
-function PictureField({ label, hint, value, error, onChange }: { label: string; hint: string; value: string; error?: string | undefined; onChange: (key: string) => void }) {
-  const [uploading, setUploading] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  async function choose(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    setProblem(null);
-    try {
-      const uploaded = await api<UploadedImage>("/media", { method: "POST", body: await resizeImage(file) });
-      onChange(uploaded.key);
-    } catch (err) {
-      setProblem(err instanceof Error ? err.message : "The picture could not be uploaded.");
-    } finally {
-      setUploading(false);
-    }
-  }
-  const shown = problem ?? error;
-  return (
-    <div className="flex flex-wrap items-start gap-5">
-      <div className="flex h-32 w-56 items-center justify-center overflow-hidden rounded-md bg-neutral-100 text-sm text-neutral-500">
-        {value ? <img src={`/media/${value}`} alt="" className="h-full w-full object-contain" /> : "No picture"}
-      </div>
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="font-medium text-neutral-900">{label}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-[var(--ui-blue-dark)] ring-1 ring-inset ring-[var(--ui-blue)] hover:bg-[var(--ui-row-hover)] focus-within:outline-2">
-            {uploading ? "Uploading…" : value ? "Change picture" : "Choose picture"}
-            <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(e) => void choose(e)} />
-          </label>
-          {value && (
-            <Button variant="secondary" type="button" onClick={() => onChange("")}>
-              Remove
-            </Button>
-          )}
-        </div>
-        {shown ? <p className="text-sm text-red-700">{shown}</p> : null}
-        <p className="text-sm text-neutral-500">{hint}</p>
-      </div>
-    </div>
-  );
-}
-
 function TopBannerForm({ kind, initial, onReload }: { kind: HeroKind; initial: HeroSlide | null; onReload: () => void }) {
   const navigate = useNavigate();
   const product = kind === "product";
   const products = useFetch<ProductOption[]>("/home/product-options");
-  const categories = useFetch<Category[]>(product ? null : "/products/categories");
   const [form, setForm] = useState<FormState>(initial ? toForm(initial) : EMPTY);
   // Created once per form: saving twice (a double click, a retry) adds one banner.
   const uid = useRef(crypto.randomUUID());
@@ -176,8 +129,6 @@ function TopBannerForm({ kind, initial, onReload }: { kind: HeroKind; initial: H
   // A product that is no longer published still shows in the list, so the form can be saved as it is.
   const productList = products.data ?? [];
   const missing = initial !== null && initial.productId !== null && !productList.some((p) => p.id === initial.productId);
-  // The saved page may be one the lists no longer offer (an unpublished product): keep it choosable.
-  const known = new Set(["/products", "/pre-book", "/contact", ...COLLECTIONS.map(collectionHref), ...(categories.data ?? []).map((c) => `/category/${c.slug}`), ...productList.map((p) => `/products/${p.slug}`)]);
 
   return (
     <form onSubmit={save} noValidate className="space-y-5">
@@ -225,36 +176,7 @@ function TopBannerForm({ kind, initial, onReload }: { kind: HeroKind; initial: H
           <TextField label="Headline" maxLength={80} className="sm:col-span-2" {...field("headline")} />
           <TextField label="Line under the headline" maxLength={160} className="sm:col-span-2" {...field("subtext")} />
           {!product && (
-            <SelectField label="Opens this page when tapped" value={form.link} errors={errors.link} onChange={(e) => set("link", e.target.value)}>
-              <option value="">Nothing (picture only)</option>
-              <optgroup label="Pages">
-                <option value="/products">All products</option>
-                <option value="/pre-book">Pre-book a launch</option>
-                <option value="/contact">Contact and directions</option>
-              </optgroup>
-              <optgroup label="Collections">
-                {COLLECTIONS.filter((c) => c.categories.length > 1).map((c) => (
-                  <option key={c.slug} value={collectionHref(c)}>
-                    {c.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Categories">
-                {categories.data?.map((c) => (
-                  <option key={c.slug} value={`/category/${c.slug}`}>
-                    {c.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Products">
-                {productList.map((p) => (
-                  <option key={p.id} value={`/products/${p.slug}`}>
-                    {p.name}
-                  </option>
-                ))}
-              </optgroup>
-              {form.link && !known.has(form.link) && <option value={form.link}>{form.link}</option>}
-            </SelectField>
+            <PageLinkField label="Opens this page when tapped" empty="Nothing (picture only)" value={form.link} errors={errors.link} products={productList} onChange={(v) => set("link", v)} />
           )}
           {(product || form.link) && <TextField label="Button text" maxLength={30} hint={product ? "Leave empty for “View product”." : "Optional, for example “Shop now”."} {...field("buttonLabel")} />}
         </div>
