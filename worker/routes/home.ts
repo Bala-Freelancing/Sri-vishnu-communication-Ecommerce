@@ -49,7 +49,7 @@ async function pickedNewArrivals(db: D1Database): Promise<HomePick[]> {
 
 // Published products for the "add a product" lists, newest first.
 homeRoutes.get("/product-options", async (c) => {
-  const { results } = await c.env.DB.prepare("SELECT id, name, brand FROM products WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT 1000").all<ProductOption>();
+  const { results } = await c.env.DB.prepare("SELECT id, name, brand, slug FROM products WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT 1000").all<ProductOption>();
   return c.json<ProductOption[]>(results.map((r) => ({ ...r, brand: r.brand.trim() })));
 });
 

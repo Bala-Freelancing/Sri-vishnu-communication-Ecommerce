@@ -45,16 +45,18 @@ beige (#D8C4B0) for the selected version or colour, green (#1F8A43) only for "in
 (#25D366) only on WhatsApp buttons. Inter for text; the shop name and the banner headline in self-hosted
 Cinzel (like the logo's capitals); other big titles in a system serif. The header carries the gold eagle from the
 logo (`public/static/logo-eagle.png`) and "A brand is a promise"; a thin strip above it shows the shop numbers.
-The first screen is the shop's nine category banners (`public/static/banners/`, a wide and a tall cut of
-each) as a full-width carousel on navy, each linking to its category (owner's request: no product spotlight
-banner and no second row of category cards on the home page). No glows, emoji icons or
+The first screen is the top banner, a full-width carousel on navy run from admin → Banners → Top banner
+(`hero_slides`): the owner's own pictures (a wide cut and an optional phone cut, linking to a page on the site)
+and products (photo, name, price and offer, filled in from the product), in the owner's order with optional
+dates. While none is live, the shop's nine category banners (`public/static/banners/`) fill it. No other
+product banner and no second row of category cards on the home page (owner's request). No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (Shop / About /
-Contact, centred name, search and cart icons), the category banners first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
+Contact, centred name, search and cart icons), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
 (Mobiles, Smart TVs, Home Appliances, Wearables & accessories, Gadgets & others), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
-quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the category carousel: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)

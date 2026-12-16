@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { bannerStatus, type Banner, type BannerKind, type BannerStatus } from "../../shared/banners";
-import { SPOTLIGHT_FALLBACK, SPOTLIGHT_MAX } from "../../shared/catalogue";
-import { spotlightStatus, type HomePick, type ProductOption, type SpotlightStatus } from "../../shared/home";
-import { formatIst, fromIstInput } from "../../shared/ist";
-import { AddProduct, PickRow } from "../components/home";
-import { Alert, Badge, Button, Card, HeaderLink, PageHeader, Spinner, TextField } from "../components/ui";
+import { HERO_MAX_SHOWN, type HeroSlide } from "../../shared/hero";
+import { formatIst } from "../../shared/ist";
+import { Alert, Badge, Button, Card, HeaderLink, PageHeader, Spinner } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 
@@ -16,7 +14,7 @@ const STATUS: Record<BannerStatus, { label: string; tone: "green" | "blue" | "am
   hidden: { label: "Hidden", tone: "slate" },
 };
 
-function schedule(b: Banner): string {
+function schedule(b: Pick<Banner, "launchAt" | "showFrom" | "showUntil">): string {
   const parts: string[] = [];
   if (b.launchAt) parts.push(`Launch ${formatIst(b.launchAt)}`);
   if (b.showFrom) parts.push(`Shows from ${formatIst(b.showFrom)}`);
@@ -24,102 +22,128 @@ function schedule(b: Banner): string {
   return parts.join(" · ");
 }
 
-const SPOT_STATUS: Record<SpotlightStatus, { label: string; tone: "green" | "blue" | "amber" | "slate" }> = {
-  live: { label: "Showing", tone: "green" },
-  scheduled: { label: "Scheduled", tone: "blue" },
-  ended: { label: "Ended", tone: "amber" },
-  draft: { label: "Draft, not shown", tone: "slate" },
-};
+/** The fields a top banner slide is saved with, from the slide itself: used to switch it on or off. */
+const heroFields = (h: HeroSlide) => ({
+  productId: h.productId,
+  imageKey: h.imageKey,
+  imageTallKey: h.imageTallKey,
+  imageAlt: h.imageAlt,
+  headline: h.headline,
+  subtext: h.subtext,
+  buttonLabel: h.buttonLabel,
+  link: h.link,
+  isActive: h.isActive,
+  showFrom: h.showFrom,
+  showUntil: h.showUntil,
+  updatedAt: h.updatedAt,
+});
 
-/** The moving banner at the top of the home page: products picked here, each for a time window. */
-function MovingBannerSection() {
-  const { data, error, loading, reload } = useFetch<HomePick[]>("/home/spotlight");
-  const options = useFetch<ProductOption[]>("/home/product-options");
-  const [from, setFrom] = useState("");
-  const [until, setUntil] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+/** The carousel at the top of the home page: the owner's pictures and products, in order. */
+function TopBannerSection() {
+  const { data, error, loading, reload } = useFetch<HeroSlide[]>("/hero");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [now] = useState(() => Date.now());
 
-  async function put(pick: Pick<HomePick, "id" | "updatedAt">, spotlightFrom: number | null, spotlightUntil: number | null) {
+  async function run(action: () => Promise<unknown>) {
     setMessage(null);
     setBusy(true);
     try {
-      await api(`/home/spotlight/${pick.id}`, { method: "PUT", body: { spotlightFrom, spotlightUntil, updatedAt: pick.updatedAt } });
-      setFrom("");
-      setUntil("");
+      await action();
       reload();
     } catch (err) {
-      if (err instanceof ApiError) {
-        setFieldErrors(err.fields);
-        setMessage(err.message);
-        if (err.code === "CONFLICT") reload();
-      } else setMessage("Something went wrong. Please try again.");
+      setMessage(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+      if (err instanceof ApiError && err.code === "CONFLICT") reload();
     } finally {
       setBusy(false);
+      setConfirming(null);
     }
   }
 
-  // A product only needs its updatedAt, which the options list doesn't carry: read it first.
-  async function add(id: number) {
-    setFieldErrors({});
-    const start = fromIstInput(from);
-    const end = fromIstInput(until);
-    if (Number.isNaN(start) || Number.isNaN(end)) return setFieldErrors({ from: ["Choose a valid date and time"] });
-    try {
-      const product = await api<{ id: number; updatedAt: number }>(`/products/${id}`);
-      await put(product, start ?? Date.now(), end);
-    } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
-    }
+  function move(index: number, by: -1 | 1) {
+    if (!data) return;
+    const ids = data.map((h) => h.id);
+    const target = index + by;
+    if (target < 0 || target >= ids.length) return;
+    [ids[index], ids[target]] = [ids[target]!, ids[index]!];
+    void run(() => api("/hero/order", { method: "PUT", body: { ids } }));
   }
 
-  const live = (data ?? []).filter((p) => spotlightStatus(p, now) === "live").length;
+  const showing = (data ?? []).filter((h) => bannerStatus(h, now) === "live" && (h.kind === "post" || h.productPublished)).length;
   return (
     <div>
       <div className="mb-3">
-        <h2 className="text-lg font-semibold text-[var(--ui-ink)]">Moving banner</h2>
+        <h2 className="text-lg font-semibold text-[var(--ui-ink)]">Top banner</h2>
         <p className="mt-0.5 text-sm text-[var(--ui-ink-3)]">
-          The big product card at the top of the home page. Up to {SPOTLIGHT_MAX} products take turns, earliest start first.
-          {live === 0 && ` Nothing is showing now, so the ${SPOTLIGHT_FALLBACK} newest products with a photo fill it.`}
+          The big carousel at the top of the home page: your own pictures and products, in this order (up to {HERO_MAX_SHOWN} at a time).
+          {data && showing === 0 && " None is showing now, so the shop's nine category banners fill it."}
         </p>
       </div>
       {error && <Alert tone="error">{error}</Alert>}
       {message && <Alert tone="error">{message}</Alert>}
       {loading && !data && <Spinner />}
+      {data && data.length === 0 && (
+        <Card>
+          <p className="text-neutral-600">No banners yet. Add a picture or a product to put it at the top of the home page.</p>
+        </Card>
+      )}
       {data && data.length > 0 && (
-        <ul className="mb-3 space-y-3">
-          {data.map((p) => {
-            const status = SPOT_STATUS[spotlightStatus(p, now)];
-            const when = [p.spotlightFrom !== null && `From ${formatIst(p.spotlightFrom)}`, p.spotlightUntil !== null ? `until ${formatIst(p.spotlightUntil)}` : "until you remove it"].filter(Boolean).join(" ");
+        <ul className="space-y-3">
+          {data.map((h, i) => {
+            const status = STATUS[bannerStatus(h, now)];
+            const name = h.kind === "product" ? (h.productName ?? "Product") : h.headline || h.imageAlt || "Picture";
+            const notes = [h.kind === "product" ? "Product" : "Picture", h.kind === "post" && h.link ? `Opens ${h.link}` : "", schedule({ launchAt: null, showFrom: h.showFrom, showUntil: h.showUntil })].filter(Boolean).join(" · ");
             return (
-              <li key={p.id}>
-                <PickRow
-                  pick={p}
-                  badges={
-                    <>
+              <li key={h.id}>
+                <Card className="flex flex-wrap items-center gap-4">
+                  <div className="h-16 w-28 shrink-0 overflow-hidden rounded-md bg-neutral-100">
+                    {h.imageKey && <img src={`/media/${h.imageKey}`} alt="" className="h-full w-full object-cover" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <Link to={`/top-banner/${h.id}`} className="font-semibold text-neutral-900 hover:underline">
+                        {name}
+                      </Link>
                       <Badge tone={status.tone}>{status.label}</Badge>
-                      <span className="text-sm text-neutral-500">{when}</span>
-                    </>
-                  }
-                  actions={
-                    <Button variant="secondary" disabled={busy} onClick={() => void put(p, null, null)}>
-                      Remove
+                      {h.kind === "product" && !h.productPublished && <Badge tone="amber">Product not published: not shown</Badge>}
+                    </p>
+                    <p className="mt-0.5 truncate text-sm text-neutral-500">{notes}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label={`Move ${name} up`}>
+                      Up
                     </Button>
-                  }
-                />
+                    <Button variant="secondary" disabled={busy || i === data.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${name} down`}>
+                      Down
+                    </Button>
+                    <Button variant={h.isActive ? "secondary" : "primary"} disabled={busy} onClick={() => void run(() => api(`/hero/${h.id}`, { method: "PUT", body: { ...heroFields(h), isActive: !h.isActive } }))}>
+                      {h.isActive ? "Switch off" : "Switch on"}
+                    </Button>
+                    <Link to={`/top-banner/${h.id}`} className="rounded-full px-3 py-2 text-sm font-medium text-[var(--ui-blue)] hover:bg-[var(--ui-row-hover)]">
+                      Edit
+                    </Link>
+                    {confirming === h.id ? (
+                      <>
+                        <Button variant="danger" loading={busy} onClick={() => void run(() => api(`/hero/${h.id}`, { method: "DELETE" }))}>
+                          Yes, delete
+                        </Button>
+                        <Button variant="secondary" disabled={busy} onClick={() => setConfirming(null)}>
+                          Cancel
+                        </Button>
+                      </>
+                    ) : (
+                      <Button variant="secondary" disabled={busy} onClick={() => setConfirming(h.id)}>
+                        Delete
+                      </Button>
+                    )}
+                  </div>
+                </Card>
               </li>
             );
           })}
         </ul>
       )}
-      <AddProduct label="Add a product to the banner" options={options.data} exclude={(data ?? []).map((p) => p.id)} busy={busy} onAdd={(id) => void add(id)}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Show from (India time)" type="datetime-local" hint="Leave empty to start now." value={from} errors={fieldErrors.from ?? fieldErrors.spotlightFrom} onChange={(e) => setFrom(e.target.value)} />
-          <TextField label="Until (India time)" type="datetime-local" hint="Leave empty to keep it until you remove it." value={until} errors={fieldErrors.spotlightUntil} onChange={(e) => setUntil(e.target.value)} />
-        </div>
-      </AddProduct>
     </div>
   );
 }
@@ -261,16 +285,18 @@ export function BannersPage() {
     <div>
       <PageHeader
         title="Banners"
-        subtitle="What the home page shows: the moving product banner at the top, and under the showroom photo either a new launch to pre-book or your ad photo."
+        subtitle="What the home page shows: the top banner, and under the showroom photo either a new launch to pre-book or your ad photo."
         actions={
           <>
+            <HeaderLink to="/top-banner/new?kind=post">Add top banner picture</HeaderLink>
+            <HeaderLink to="/top-banner/new?kind=product">Add product to top banner</HeaderLink>
             <HeaderLink to="/launches/new">Add new launch</HeaderLink>
             <HeaderLink to="/banners/new">Add ad photo</HeaderLink>
           </>
         }
       />
       <div className="space-y-10">
-        <MovingBannerSection />
+        <TopBannerSection />
         <BannerSection kind="launch" />
         <BannerSection kind="banner" />
       </div>

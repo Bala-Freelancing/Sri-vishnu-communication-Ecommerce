@@ -8,6 +8,7 @@ import { AppLayout } from "./layouts/AppLayout";
 import { AccountPage } from "./pages/AccountPage";
 import { BannerFormPage } from "./pages/BannerFormPage";
 import { BannersPage } from "./pages/BannersPage";
+import { TopBannerFormPage } from "./pages/TopBannerFormPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { BookingDetailPage } from "./pages/BookingDetailPage";
@@ -50,6 +51,9 @@ const router = createBrowserRouter(
                 { path: "/new-arrivals", element: <NewArrivalsPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },
                 { path: "/banners/:id", element: <BannerFormPage kind="banner" /> },
+                { path: "/top-banner", element: <Navigate to="/banners" replace /> },
+                { path: "/top-banner/new", element: <TopBannerFormPage /> },
+                { path: "/top-banner/:id", element: <TopBannerFormPage /> },
                 { path: "/launches", element: <Navigate to="/banners" replace /> },
                 { path: "/launches/new", element: <BannerFormPage kind="launch" /> },
                 { path: "/launches/:id", element: <BannerFormPage kind="launch" /> },

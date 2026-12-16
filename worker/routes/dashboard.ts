@@ -4,7 +4,7 @@ import { istDate, istDayStart } from "../../shared/ist";
 import { LOW_STOCK } from "../../shared/stock";
 import { requireAuth } from "../middleware";
 import { activeBanners } from "../services/banners";
-import { spotlightProducts } from "../services/catalogue";
+import { liveHeroSlides } from "../services/hero";
 import type { AppEnv } from "../types";
 
 /** The admin dashboard: orders, top products and the state of the store, in one request. */
@@ -22,7 +22,7 @@ dashboardRoutes.get("/", async (c) => {
   const weekStart = today - 6 * DAY_MS;
   const monthStart = today - (DAYS - 1) * DAY_MS;
 
-  const [tallies, days, top, health, spotlight, promos] = await Promise.all([
+  const [tallies, days, top, health, hero, promos] = await Promise.all([
     db
       .prepare(
         `SELECT COUNT(*) FILTER (WHERE created_at >= ?1) AS today_n, COALESCE(SUM(total_paise) FILTER (WHERE created_at >= ?1), 0) AS today_v,
@@ -58,12 +58,11 @@ dashboardRoutes.get("/", async (c) => {
            (SELECT COUNT(*) FROM products p WHERE status = 'published' AND NOT EXISTS (SELECT 1 FROM product_variants WHERE product_id = p.id AND is_active = 1)) AS no_price,
            (SELECT COUNT(*) FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.status = 'published' AND v.is_active = 1 AND v.stock = 0) AS out_of_stock,
            (SELECT COUNT(*) FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.status = 'published' AND v.is_active = 1 AND v.stock BETWEEN 1 AND ?2) AS low_stock,
-           (SELECT COUNT(*) FROM products WHERE status = 'published' AND spotlight_from IS NOT NULL AND spotlight_from <= ?1 AND (spotlight_until IS NULL OR spotlight_until > ?1)) AS banner_picked,
            (SELECT COUNT(*) FROM products WHERE status = 'published' AND new_arrival_position IS NOT NULL) AS new_arrivals`,
       )
       .bind(now, LOW_STOCK)
-      .first<Record<"published" | "drafts" | "no_photo" | "no_price" | "out_of_stock" | "low_stock" | "banner_picked" | "new_arrivals", number>>(),
-    spotlightProducts(db, now),
+      .first<Record<"published" | "drafts" | "no_photo" | "no_price" | "out_of_stock" | "low_stock" | "new_arrivals", number>>(),
+    liveHeroSlides(db, now),
     activeBanners(db, now),
   ]);
 
@@ -89,7 +88,7 @@ dashboardRoutes.get("/", async (c) => {
       noPrice: h.no_price,
       outOfStock: h.out_of_stock,
       lowStock: h.low_stock,
-      banner: { picked: h.banner_picked > 0, names: spotlight.map((s) => s.name) },
+      banner: { picked: hero.length > 0, names: hero.map((s) => (s.kind === "product" ? s.name : s.headline || s.imageAlt || "Picture")) },
       newArrivals: { picked: h.new_arrivals > 0, count: h.new_arrivals },
       promo: promo ? { kind: promo.kind, headline: promo.headline } : null,
     },

@@ -30,7 +30,8 @@ export async function releaseUnused(c: Ctx, keys: string[]): Promise<void> {
   try {
     const { results } = await c.env.DB.prepare(
       `SELECT value AS key FROM json_each(?1)
-        WHERE value NOT IN (SELECT image_key FROM banners UNION SELECT video_key FROM banners)
+        WHERE value NOT IN (SELECT image_key FROM banners UNION SELECT video_key FROM banners
+                            UNION SELECT image_key FROM hero_slides UNION SELECT image_tall_key FROM hero_slides)
           AND '/media/' || value NOT IN (SELECT src FROM product_images)`,
     )
       .bind(JSON.stringify(wanted))

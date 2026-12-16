@@ -7,6 +7,7 @@ import { AppError, handleError } from "./lib/errors";
 import { requestContext, sameOriginOnly } from "./middleware";
 import { authRoutes } from "./routes/auth";
 import { bannerRoutes } from "./routes/banners";
+import { heroRoutes } from "./routes/hero";
 import { bookingRoutes } from "./routes/bookings";
 import { dashboardRoutes } from "./routes/dashboard";
 import { homeRoutes } from "./routes/home";
@@ -47,6 +48,7 @@ app.get("/api/health", async (c) => {
 app.route("/api/auth", authRoutes);
 app.route("/api/settings", settingsRoutes);
 app.route("/api/banners", bannerRoutes);
+app.route("/api/hero", heroRoutes);
 app.route("/api/products", productRoutes);
 app.route("/api/stock", stockRoutes);
 app.route("/api/orders", orderRoutes);
