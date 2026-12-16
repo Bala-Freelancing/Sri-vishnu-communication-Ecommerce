@@ -68,28 +68,6 @@ const COLLECTION_PHOTOS: Record<Collection["slug"], { src: string; w: number; h:
   gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1400, h: 933 },
 };
 
-/** Opening picture card, shown only when the store has no product to put in the spotlight banner. */
-const Hero: FC<{ shop: ShopSettings }> = ({ shop }) => (
-  <section class="wrap">
-    <div class="hero">
-      <img class="hero-pic" src="/static/photos/hero-store.jpg" alt="" width={2000} height={1125} fetchpriority="high" decoding="async" />
-      <div class="hero-text">
-        <h1>{shop.tagline || "Phones and home appliances from top brands"}</h1>
-        <p class="hero-sub">
-          {shop.shopName}
-          {shop.city ? ` · ${shop.city}` : ""}
-        </p>
-      </div>
-      <p class="hero-actions">
-        <a class="btn btn-light" href="/products">
-          Shop collection
-        </a>
-        <WhatsAppButton shop={shop} label="Chat on WhatsApp" />
-      </p>
-    </div>
-  </section>
-);
-
 /** One name in the brand strip: a link when the brand has products in the store. */
 export interface StripBrand {
   name: string;
@@ -179,6 +157,87 @@ const Check: FC = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </svg>
+);
+
+/** The nine category banners (the shop's own studio pictures), in the order they play. */
+const CATEGORY_BANNERS = [
+  { key: "smartphones", title: "Smartphones", line: "Apple, Samsung, OnePlus, Google and more", href: "/category/mobiles" },
+  { key: "tvs", title: "Smart TVs", line: "4K and QLED screens for every room", href: "/category/smart-tvs" },
+  { key: "acs", title: "Air conditioners", line: "Inverter split and window ACs", href: "/category/air-conditioners" },
+  { key: "washers", title: "Washing machines", line: "Front load, top load and semi-automatic", href: "/category/washing-machines" },
+  { key: "audio", title: "Audio", line: "Earbuds, headphones and speakers", href: "/category/audio-wearables" },
+  { key: "watches", title: "Smartwatches", line: "Apple Watch, Galaxy Watch and more", href: "/category/audio-wearables" },
+  { key: "tablets", title: "Tablets", line: "iPad, Galaxy Tab, OnePlus Pad and more", href: "/category/tablets" },
+  { key: "kitchen", title: "Kitchen appliances", line: "Mixers, ovens, kettles and cooktops", href: "/category/kitchen-appliances" },
+  { key: "airfryers", title: "Air fryers", line: "Crisp food with little or no oil", href: "/category/kitchen-appliances?q=air+fryer" },
+] as const;
+
+/** The first screen: the category banners, full width. A swipeable row without JavaScript. */
+const CategoryHero: FC = () => (
+  <section class="cat-hero" aria-roledescription="carousel" aria-label="Shop by category" data-spotlight>
+    <div class="spot-track" data-spot-track tabindex={0} aria-live="off">
+      {CATEGORY_BANNERS.map((b, i) => (
+        <article class="cat-slide" id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={`${i + 1} of ${CATEGORY_BANNERS.length}: ${b.title}`}>
+          <a href={b.href}>
+            <picture>
+              <source media="(max-width: 700px)" srcset={`/static/banners/${b.key}-tall.jpg`} width="928" height="1152" />
+              <img src={`/static/banners/${b.key}-wide.jpg`} alt="" width={1584} height={672} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
+            </picture>
+            <span class="cat-text">
+              <span class="cat-eyebrow">Shop by category</span>
+              <span class="cat-title">{b.title}</span>
+              <span class="cat-line">{b.line}</span>
+              <span class="btn btn-gold">Shop {b.title.toLowerCase()}</span>
+            </span>
+          </a>
+        </article>
+      ))}
+    </div>
+    <div class="wrap">
+      <div class="spot-nav">
+        <nav class="spot-tabs" aria-label="Categories">
+          {CATEGORY_BANNERS.map((b, i) => (
+            <a href={`#cat-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
+              {b.title}
+            </a>
+          ))}
+        </nav>
+        <p class="spot-count" data-spot-count>
+          1 / {CATEGORY_BANNERS.length}
+        </p>
+        <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous category" hidden>
+          ‹
+        </button>
+        <button class="spot-arrow js-only" type="button" data-spot-next aria-label="Next category" hidden>
+          ›
+        </button>
+      </div>
+    </div>
+  </section>
+);
+
+/** The same banners further down the page, as a row of tall cards. */
+const CategoryStrip: FC = () => (
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">Shop by category</h2>
+        <a class="head-link" href="/products">
+          All products
+        </a>
+      </div>
+      <ul class="cat-strip">
+        {CATEGORY_BANNERS.map((b) => (
+          <li>
+            <a href={b.href}>
+              <img src={`/static/banners/${b.key}-tall.jpg`} alt="" width={928} height={1152} loading="lazy" decoding="async" />
+              <span class="cat-strip-name">{b.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 );
 
 /**
@@ -279,7 +338,6 @@ const Spotlight: FC<{ shop: ShopSettings; items: SpotlightProduct[] }> = ({ shop
           Added to your cart. <a href="/cart">View cart</a>
         </p>
       </div>
-      <script src={`/static/spotlight.js?v=${STORE_ASSET_VERSION}`} defer />
     </section>
   );
 };
@@ -335,14 +393,10 @@ export const HomePage: FC<{
   const tel = telHref(shop.phone);
   return (
     <>
-      {spotlight.length > 0 ? (
-        <>
-          <h1 class="sr-only">{shop.tagline || `${shop.shopName}: phones and home appliances${shop.city ? ` in ${shop.city}` : ""}`}</h1>
-          <Spotlight shop={shop} items={spotlight} />
-        </>
-      ) : (
-        <Hero shop={shop} />
-      )}
+      <h1 class="sr-only">{shop.tagline || `${shop.shopName}: phones and home appliances${shop.city ? ` in ${shop.city}` : ""}`}</h1>
+      <CategoryHero />
+      <Spotlight shop={shop} items={spotlight} />
+      <script src={`/static/spotlight.js?v=${STORE_ASSET_VERSION}`} defer />
 
       <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />
 
@@ -359,6 +413,8 @@ export const HomePage: FC<{
           </div>
         </section>
       )}
+
+      <CategoryStrip />
 
       <Collections counts={counts} />
 
