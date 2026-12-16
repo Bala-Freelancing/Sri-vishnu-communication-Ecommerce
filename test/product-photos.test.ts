@@ -132,7 +132,7 @@ describe("starter catalogue", () => {
     for (const st of statements) await ctx.env.DB.prepare(st).run();
   }
   const catalogue = JSON.parse(readFileSync(path.join(ROOT, "seed", "catalogue", "catalogue.json"), "utf8")) as {
-    products: { slug: string; images: [string, string][]; versions: { label: string; mrp: number; price: number }[] }[];
+    products: { slug: string; images: [string, string][]; retiredImages?: string[]; versions: { label: string; mrp: number; price: number }[] }[];
   };
 
   it("has a photo file for every entry, with names the media route accepts", () => {
@@ -183,6 +183,39 @@ describe("starter catalogue", () => {
     const page = await app.request(`${ORIGIN}/products/samsung-galaxy-s25-ultra`, {}, ctx.env);
     expect(page.status).toBe(200);
     expect(await page.text()).toContain("₹94,999");
+  });
+
+  it("replaces the earlier starter photos, but never when the owner has added photos", async () => {
+    const photos = (slug: string) =>
+      ctx.env.DB.prepare("SELECT i.src FROM product_images i JOIN products p ON p.id = i.product_id WHERE p.slug = ?1 ORDER BY i.position, i.id")
+        .bind(slug)
+        .all<{ src: string }>()
+        .then((r) => r.results.map((x) => x.src));
+    const entry = (slug: string) => catalogue.products.find((p) => p.slug === slug)!;
+    const setPhotos = async (slug: string, srcs: string[]) => {
+      await ctx.env.DB.prepare("DELETE FROM product_images WHERE product_id = (SELECT id FROM products WHERE slug = ?1)").bind(slug).run();
+      for (const [i, src] of srcs.entries()) {
+        await ctx.env.DB.prepare("INSERT INTO product_images (product_id, src, alt, position) SELECT id, ?2, '', ?3 FROM products WHERE slug = ?1").bind(slug, src, i).run();
+      }
+    };
+    // A live starter product still showing last release's starter photos…
+    const phone = entry("apple-iphone-16");
+    expect(phone.retiredImages?.length).toBeGreaterThan(0);
+    await setPhotos("apple-iphone-16", phone.retiredImages!);
+    // …and one where the owner has added a photo of their own next to the starter one.
+    const clip = entry("jbl-clip-5");
+    const owned = [clip.retiredImages![0]!, "/media/0123456789abcdef0123456789abcdef.jpg"];
+    await setPhotos("jbl-clip-5", owned);
+
+    const text = sql();
+    await run(text);
+    await run(text);
+    const after = await photos("apple-iphone-16");
+    expect(after).toHaveLength(phone.images.length);
+    for (const src of phone.retiredImages!) expect(after).not.toContain(src);
+    expect(await photos("jbl-clip-5")).toEqual(owned);
+    const audit = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE details LIKE '%starter photos replaced%' AND details LIKE '%apple-iphone-16%'").first<{ n: number }>();
+    expect(audit!.n).toBe(1);
   });
 
   it("opens the catalogue products in the admin with their photos", async () => {

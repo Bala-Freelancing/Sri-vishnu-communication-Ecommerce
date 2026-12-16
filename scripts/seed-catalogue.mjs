@@ -11,6 +11,8 @@
 //   product the owner has never touched (still a draft, never saved in /admin, no versions) gets
 //   its version and is published, so the owner's own products and edits are never changed;
 // - photos get a name made from their content, so uploading again just rewrites the same file;
+// - a product's new photos replace its earlier starter photos (retiredImages) only while every
+//   photo it has is a starter one, so photos the owner added are never touched;
 // - photos are uploaded before the products that use them, so a product never points at a
 //   missing picture.
 import { createHash } from "node:crypto";
@@ -24,7 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "seed", "catalogue");
 const BUCKET = "sri-vishnu-store-media";
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const CATEGORIES = ["mobiles", "tablets", "smart-tvs", "audio-wearables", "refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"];
+const CATEGORIES = ["mobiles", "tablets", "smart-tvs", "audio-wearables", "refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances", "accessories"];
 
 const mode = process.argv.includes("--remote") ? "--remote" : process.argv.includes("--local") ? "--local" : process.argv.includes("--sql") ? "sql" : null;
 if (!mode) {
@@ -59,6 +61,7 @@ export function validate(products, imageExists = () => true) {
         problems.push(`${where}: version needs whole-rupee prices with 0 < price ≤ MRP ≤ 10,00,000`);
       }
     }
+    if ((p.retiredImages ?? []).some((src) => !/^\/media\/[0-9a-f]{32}\.jpg$/.test(src))) problems.push(`${where}: bad retiredImages`);
     for (const [file, alt] of p.images ?? []) {
       if (!/^[a-z0-9-]+\.jpg$/.test(file) || !imageExists(file)) problems.push(`${where}: missing image ${file}`);
       if ((alt ?? "").length > 120) problems.push(`${where}: alt text over 120 characters`);
@@ -89,13 +92,25 @@ AND NOT EXISTS (SELECT 1 FROM products WHERE uid = ${q(uid)} OR slug = ${q(p.slu
       `INSERT INTO audit_log (created_at, user_id, action, ip, user_agent, details)
 SELECT ${now}, NULL, 'product.created', NULL, NULL, ${q(JSON.stringify({ uid, slug: p.slug, status: "draft", source: "starter-catalogue" }))} WHERE changes() > 0;`,
     );
-    p.images.forEach(([file, alt], i) => {
+    const srcs = p.images.map(([file]) => `/media/${keys[file]}`);
+    const retired = p.retiredImages ?? [];
+    const product = `(SELECT id FROM products WHERE uid = ${q(uid)})`;
+    // Every photo the product has is a starter one (old or new): the owner has added none.
+    const onlyStarter = `NOT EXISTS (SELECT 1 FROM product_images WHERE product_id = ${product} AND src NOT IN (${[...srcs, ...retired].map(q).join(", ")}))`;
+    p.images.forEach(([, alt], i) => {
       lines.push(
         `INSERT INTO product_images (product_id, colour_id, src, alt, position)
-SELECT id, NULL, ${q(`/media/${keys[file]}`)}, ${q(alt ?? "")}, ${i} FROM products WHERE uid = ${q(uid)}
-AND NOT EXISTS (SELECT 1 FROM product_images WHERE product_id = (SELECT id FROM products WHERE uid = ${q(uid)}) AND src = ${q(`/media/${keys[file]}`)});`,
+SELECT id, NULL, ${q(srcs[i])}, ${q(alt ?? "")}, ${i} FROM products WHERE uid = ${q(uid)}
+AND NOT EXISTS (SELECT 1 FROM product_images WHERE product_id = ${product} AND src = ${q(srcs[i])}) AND ${onlyStarter};`,
       );
     });
+    if (retired.length) {
+      lines.push(
+        `DELETE FROM product_images WHERE product_id = ${product} AND src IN (${retired.map(q).join(", ")}) AND ${onlyStarter};`,
+        `INSERT INTO audit_log (created_at, user_id, action, ip, user_agent, details)
+SELECT ${now}, NULL, 'product.updated', NULL, NULL, ${q(JSON.stringify({ uid, photos: "starter photos replaced", source: "starter-catalogue" }))} WHERE changes() > 0;`,
+      );
+    }
     // A starter product the owner has never touched: still a draft, never saved (updated_at is the
     // seed's created_at) and without versions. Only such a product gets the price and goes live.
     const [v] = p.versions;
@@ -146,16 +161,16 @@ const keys = Object.fromEntries(files.map((file) => [file, keyFor(read(file))]))
 const sql = buildSql(products, keys, Date.now());
 
 if (mode === "sql") {
+  // No process.exit here: it would cut off a long SQL text still being written to a pipe.
   process.stdout.write(sql);
-  process.exit(0);
+} else {
+  console.log(`Uploading ${files.length} photos to ${BUCKET} (${mode.slice(2)})…`);
+  for (const file of files) {
+    wrangler(["r2", "object", "put", `${BUCKET}/${keys[file]}`, `--file=${path.join(DIR, "images", file)}`, "--content-type=image/jpeg", "--cache-control=public, max-age=31536000, immutable", mode]);
+  }
+  const sqlFile = path.join(mkdtempSync(path.join(tmpdir(), "catalogue-")), "catalogue.sql");
+  writeFileSync(sqlFile, sql);
+  console.log(`Adding and pricing ${products.length} products…`);
+  console.log(wrangler(["d1", "execute", "DB", mode, `--file=${sqlFile}`, "--yes"]));
+  console.log(`Done. Check prices in /admin → Products and stock (set to ${STARTER_STOCK} each) in /admin → Stock.`);
 }
-
-console.log(`Uploading ${files.length} photos to ${BUCKET} (${mode.slice(2)})…`);
-for (const file of files) {
-  wrangler(["r2", "object", "put", `${BUCKET}/${keys[file]}`, `--file=${path.join(DIR, "images", file)}`, "--content-type=image/jpeg", "--cache-control=public, max-age=31536000, immutable", mode]);
-}
-const sqlFile = path.join(mkdtempSync(path.join(tmpdir(), "catalogue-")), "catalogue.sql");
-writeFileSync(sqlFile, sql);
-console.log(`Adding and pricing ${products.length} products…`);
-console.log(wrangler(["d1", "execute", "DB", mode, `--file=${sqlFile}`, "--yes"]));
-console.log(`Done. Check prices in /admin → Products and stock (set to ${STARTER_STOCK} each) in /admin → Stock.`);

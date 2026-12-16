@@ -119,7 +119,7 @@ describe("catalogue helpers", () => {
 describe("catalogue schema", () => {
   it("seeds phone and appliance categories, with brand-neutral wording", async () => {
     const { results } = await ctx.env.DB.prepare("SELECT slug, blurb FROM categories ORDER BY position").all<{ slug: string; blurb: string }>();
-    expect(results.map((r) => r.slug)).toEqual(["mobiles", "tablets", "smart-tvs", "audio-wearables", "refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"]);
+    expect(results.map((r) => r.slug)).toEqual(["mobiles", "tablets", "smart-tvs", "audio-wearables", "refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances", "accessories"]);
     for (const r of results) expect(r.blurb).not.toMatch(/xiaomi|redmi/i);
   });
   it("refuses a selling price above the MRP, negative stock and unknown status", async () => {
@@ -338,7 +338,7 @@ describe("store catalogue pages", () => {
     expect(html).not.toContain('class="features"');
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toContain('href="/collections/home-appliances"');
-    expect(html).toContain('href="/category/audio-wearables"');
+    expect(html).toContain('href="/collections/wearables"');
     expect(html).toContain("Wearables &amp; accessories");
     expect(html).toContain('href="/category/tablets"');
     expect(html).toContain("/static/photos/col-home.jpg");

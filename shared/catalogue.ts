@@ -145,7 +145,7 @@ export const COLLECTIONS = [
   { slug: "mobiles", name: "Mobiles", categories: ["mobiles"] },
   { slug: "smart-tvs", name: "Smart TVs", categories: ["smart-tvs"] },
   { slug: "home-appliances", name: "Home Appliances", categories: ["refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"] },
-  { slug: "wearables", name: "Wearables & accessories", categories: ["audio-wearables"] },
+  { slug: "wearables", name: "Wearables & accessories", categories: ["audio-wearables", "accessories"] },
   { slug: "gadgets", name: "Gadgets & others", categories: ["tablets"] },
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
