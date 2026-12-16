@@ -1,8 +1,7 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
-import { brandSlug, collectionHref, COLLECTIONS, type Brand, type Category, type Collection, type ProductSummary, type SpotlightProduct } from "../../shared/catalogue";
+import { brandSlug, collectionHref, COLLECTIONS, type Brand, type Category, type Collection, type ProductSummary } from "../../shared/catalogue";
 import { formatIst } from "../../shared/ist";
-import { formatRupees } from "../../shared/money";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, splitBrands, type ShopSettings } from "../../shared/settings";
 import type { StoreBanner } from "../services/banners";
@@ -153,12 +152,6 @@ const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
   </section>
 );
 
-const Check: FC = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
-
 /** The nine category banners (the shop's own studio pictures), in the order they play. */
 const CATEGORY_BANNERS = [
   { key: "smartphones", title: "Smartphones", line: "Apple, Samsung, OnePlus, Google and more", href: "/category/mobiles" },
@@ -217,130 +210,6 @@ const CategoryHero: FC = () => (
 );
 
 /** The same banners further down the page, as a row of tall cards. */
-const CategoryStrip: FC = () => (
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 class="section-title">Shop by category</h2>
-        <a class="head-link" href="/products">
-          All products
-        </a>
-      </div>
-      <ul class="cat-strip">
-        {CATEGORY_BANNERS.map((b) => (
-          <li>
-            <a href={b.href}>
-              <img src={`/static/banners/${b.key}-tall.jpg`} alt="" width={928} height={1152} loading="lazy" decoding="async" />
-              <span class="cat-strip-name">{b.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
-
-/**
- * The home page spotlight: a few products the owner chose, each for a time window.
- * Without JavaScript it is a row you swipe or scroll; spotlight.js adds auto-play, arrows and tabs.
- */
-const Spotlight: FC<{ shop: ShopSettings; items: SpotlightProduct[] }> = ({ shop, items }) => {
-  if (items.length === 0) return null;
-  return (
-    <section class="spotlight" aria-roledescription="carousel" aria-label="In the spotlight" data-spotlight>
-      <div class="wrap">
-        <div class="spot-track" data-spot-track tabindex={0} aria-live="off">
-          {items.map((p, i) => {
-            const off = p.mrpPaise > p.pricePaise ? Math.floor(((p.mrpPaise - p.pricePaise) * 100) / p.mrpPaise) : 0;
-            const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm interested in ${p.name} (${formatRupees(p.pricePaise)}). Is it available?`);
-            return (
-              <article class="spot-slide" id={`spot-${i + 1}`} aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}: ${p.name}`}>
-                <div class="spot-text">
-                  <p class="spot-eyebrow">{p.brand ? `${p.brand} · In the spotlight` : "In the spotlight"}</p>
-                  <h2>
-                    <a href={`/products/${p.slug}`}>{p.name}</a>
-                  </h2>
-                  {p.tagline && <p class="spot-tagline">{p.tagline}</p>}
-                  <p class="spot-price">
-                    <strong>{formatRupees(p.pricePaise)}</strong>
-                    {off > 0 && (
-                      <>
-                        <s>MRP {formatRupees(p.mrpPaise)}</s>
-                        <span class="spot-save">You save {formatRupees(p.mrpPaise - p.pricePaise)}</span>
-                      </>
-                    )}
-                  </p>
-                  {p.highlights.length > 0 && (
-                    <ul class="spot-points">
-                      {p.highlights.map((h) => (
-                        <li>
-                          <Check />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <p class="spot-actions">
-                    {p.stock > 0 ? (
-                      <>
-                        <button class="btn btn-light js-only" type="button" data-add-to-cart data-variant={String(p.variantId)} data-colour="" data-max={String(Math.min(p.stock, 10))} hidden>
-                          Add to cart
-                        </button>
-                        <a class="btn btn-ghost" href={`/products/${p.slug}`}>
-                          View details
-                        </a>
-                      </>
-                    ) : (
-                      <a class="btn btn-light" href={`/products/${p.slug}`}>
-                        View details
-                      </a>
-                    )}
-                    {ask && (
-                      <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
-                        <ChatIcon />
-                        WhatsApp
-                      </a>
-                    )}
-                  </p>
-                  <p class="spot-note">
-                    {p.stock > 0 ? "In stock" : "Out of stock, ask us when it's back"} · Price includes GST{shop.city ? ` · Pickup in ${shop.city}` : ""}
-                  </p>
-                </div>
-                <a class="spot-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
-                  {p.imageSrc && <img src={p.imageSrc} alt="" width={900} height={900} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />}
-                  {off > 0 && <span class="spot-badge">{off}% off</span>}
-                </a>
-              </article>
-            );
-          })}
-        </div>
-        {items.length > 1 && (
-          <div class="spot-nav">
-            <nav class="spot-tabs" aria-label="Spotlight products">
-              {items.map((p, i) => (
-                <a href={`#spot-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
-                  {p.name}
-                </a>
-              ))}
-            </nav>
-            <p class="spot-count" data-spot-count>
-              1 / {items.length}
-            </p>
-            <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous product" hidden>
-              ‹
-            </button>
-            <button class="spot-arrow js-only" type="button" data-spot-next aria-label="Next product" hidden>
-              ›
-            </button>
-          </div>
-        )}
-        <p class="cart-added spot-added" data-cart-added role="status" hidden>
-          Added to your cart. <a href="/cart">View cart</a>
-        </p>
-      </div>
-    </section>
-  );
-};
 
 /**
  * The promo slot under the collections, controlled from admin → Home promo: a new launch to
@@ -386,16 +255,14 @@ export const HomePage: FC<{
   counts: Map<string, number>;
   products: ProductSummary[];
   brands: Brand[];
-  spotlight: SpotlightProduct[];
   promo: StoreBanner | null;
-}> = ({ shop, counts, products, brands, spotlight, promo }) => {
+}> = ({ shop, counts, products, brands, promo }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
   return (
     <>
       <h1 class="sr-only">{shop.tagline || `${shop.shopName}: phones and home appliances${shop.city ? ` in ${shop.city}` : ""}`}</h1>
       <CategoryHero />
-      <Spotlight shop={shop} items={spotlight} />
       <script src={`/static/spotlight.js?v=${STORE_ASSET_VERSION}`} defer />
 
       <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />
@@ -413,8 +280,6 @@ export const HomePage: FC<{
           </div>
         </section>
       )}
-
-      <CategoryStrip />
 
       <Collections counts={counts} />
 
