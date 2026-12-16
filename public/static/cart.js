@@ -55,6 +55,20 @@
     });
   });
 
+  // ---- Header: the Shop menu closes on Escape, on a click outside it, or after choosing ----
+  const shopMenu = document.querySelector(".nav-shop");
+  if (shopMenu) {
+    document.addEventListener("click", (e) => {
+      if (shopMenu.open && !shopMenu.contains(e.target)) shopMenu.open = false;
+    });
+    shopMenu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && shopMenu.open) {
+        shopMenu.open = false;
+        shopMenu.querySelector("summary")?.focus();
+      }
+    });
+  }
+
   // ---- Product lists: filters always open on wider screens ----
   const filtersBox = document.querySelector(".filters-box");
   if (filtersBox && window.matchMedia("(min-width: 901px)").matches) {

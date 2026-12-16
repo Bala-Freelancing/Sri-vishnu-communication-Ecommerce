@@ -291,6 +291,12 @@ const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
             <p class="spot-count" data-spot-count>
               1 / {items.length}
             </p>
+            <button class="spot-arrow spot-hold js-only" type="button" data-spot-hold aria-pressed="false" aria-label="Pause the banner" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path class="icon-pause" d="M7 5h3v14H7zM14 5h3v14h-3z" />
+                <path class="icon-play" d="M8 5v14l11-7z" />
+              </svg>
+            </button>
             <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous banner" hidden>
               ‹
             </button>

@@ -1,5 +1,14 @@
 /* Store look: white and porcelain, carbon text, one steel-blue accent.
    Inter is self-hosted (no third-party requests, works with the strict CSP). */
+/* Cormorant Garamond (SIL OFL), self-hosted: editorial headings (page and section titles, banners). */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/static/fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Cinzel (SIL OFL), self-hosted: the shop name, set in capitals like the logo. */
 @font-face {
   font-family: "Cinzel";
@@ -27,20 +36,24 @@
 }
 
 :root {
-  --ink: #141414; /* Carbon */
-  --ink-2: #3a3d40;
-  --ink-3: #666a6e;
-  --line: #dcdcd6;
-  --grey: #f5f5f2; /* Porcelain */
-  --blue: #003f63; /* Sri Vishnu blue, from the shop's own site: header, footer and main buttons */
-  --blue-dark: #002a43;
-  --navy-deep: #00182a;
-  --gold: #d9a520; /* the logo's eagle */
-  --gold-light: #f1cf6b;
-  --tile: #f2f2f2; /* product photo tiles */
-  --beige: #d8c4b0; /* selected version / colour */
-  --green: #1f8a43; /* "in stock" */
+  /* Luxury showroom palette (owner's brief): midnight navy, royal blue, champagne gold, ivory, charcoal. */
+  --ink: #202124; /* Charcoal */
+  --ink-2: #3c3f44;
+  --ink-3: #62666b;
+  --line: #e2ddd1;
+  --grey: #f8f6f0; /* Ivory bands */
+  --blue: #083a53; /* Royal blue: header, primary buttons */
+  --blue-dark: #062c40;
+  --navy-deep: #051a2b; /* Midnight navy: banner, footer band, overlays */
+  --gold: #c5a059; /* Champagne gold: active states, fine borders, brand accents (sparingly) */
+  --gold-light: #dcc08a;
+  --gold-dark: #947744; /* Dark gold: rules and large type */
+  --gold-text: #7a6238; /* gold for small text on white (contrast 5.6:1) */
+  --tile: #f2f1ed; /* product photo tiles */
+  --beige: #e6d6b8; /* selected version / colour */
+  --green: #1f7a3f; /* "in stock" */
   --wa: #25d366;
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --wrap: 1360px;
   color-scheme: light;
 }
@@ -140,7 +153,7 @@ h3 {
   z-index: 50;
   background: var(--blue);
   color: #fff;
-  border-bottom: 1px solid rgba(217, 165, 32, 0.35);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.35);
 }
 .hdr-in {
   display: grid;
@@ -152,10 +165,10 @@ h3 {
   padding: 0 clamp(20px, 3vw, 40px);
   min-height: 76px;
 }
-/* The shop name in Cinzel, the capitals of the logo; other serif marks keep the system serif. */
+/* The shop name in Cinzel, the capitals of the logo; editorial titles in Cormorant Garamond. */
 .ftr-name,
 .story-mark {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-family: var(--serif);
 }
 .brand-name,
 .ftr-name,
@@ -217,6 +230,125 @@ h3 {
 .nav a[aria-current="page"] {
   border-bottom-color: var(--gold);
   color: var(--gold-light);
+}
+/* Shop: a menu of every category under the header. */
+.nav-shop {
+  position: relative;
+}
+.nav-shop summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid transparent;
+  color: #fff;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.nav-shop summary::-webkit-details-marker {
+  display: none;
+}
+.nav-shop summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.nav-shop[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+.nav-shop summary:hover,
+.nav-shop summary[aria-current="page"],
+.nav-shop[open] summary {
+  border-bottom-color: var(--gold);
+  color: var(--gold-light);
+}
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -20px;
+  z-index: 60;
+  min-width: 260px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  border-radius: 0 0 12px 12px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(5, 26, 43, 0.18);
+}
+.nav-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav .nav-panel a {
+  display: block;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.nav .nav-panel a:hover {
+  background: var(--grey);
+  color: var(--ink);
+}
+/* Search right in the header on wider screens; a search icon on phones. */
+.hdr-find {
+  display: flex;
+  align-items: center;
+  width: min(260px, 22vw);
+  margin-right: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.hdr-find:focus-within {
+  border-color: var(--gold);
+}
+.hdr-find input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 4px 0 16px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.hdr-find input::placeholder {
+  color: rgba(255, 255, 255, 0.66);
+}
+.hdr-find input:focus {
+  outline: none;
+}
+.hdr-find button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 38px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.hdr-find + .hdr-search {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .hdr-find {
+    display: none;
+  }
+  .hdr-find + .hdr-search {
+    display: inline-flex;
+  }
 }
 
 [hidden] {
@@ -424,7 +556,7 @@ h3 {
 }
 .ftr-in {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1.2fr;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 1.2fr));
   gap: 40px;
   max-width: var(--wrap);
   margin: 0 auto;
@@ -517,6 +649,15 @@ h3 {
   .nav {
     grid-area: nav;
     gap: 20px;
+  }
+  .nav-panel {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    max-height: 70svh;
+    overflow-y: auto;
+    border-radius: 12px;
   }
   .ftr-brand {
     grid-column: 1 / -1;
@@ -1140,7 +1281,7 @@ h3 {
   position: relative;
   display: block;
   height: 100%;
-  border-radius: 24px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--grey);
   color: #fff;
@@ -1157,30 +1298,50 @@ h3 {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .bento a:hover img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
-/* The name sits on a white label so it reads on any photo. */
+/* The name sits on a quiet scrim at the foot of the photo, in the editorial serif. */
+.bento a::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(5, 26, 43, 0.78), rgba(5, 26, 43, 0));
+}
 .bento-text {
   position: absolute;
-  left: 16px;
-  top: 16px;
-  display: grid;
-  gap: 0;
-  max-width: calc(100% - 32px);
-  padding: 12px 18px;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--ink);
+  left: clamp(18px, 2vw, 28px);
+  right: clamp(18px, 2vw, 28px);
+  bottom: clamp(16px, 1.8vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: #fff;
 }
 .bento-name {
-  font-size: clamp(18px, 1.8vw, 24px);
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 34px);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 .bento-count {
-  font-size: 14px;
-  color: var(--ink-3);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+.bento a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento a:hover img {
+    transform: none;
+  }
 }
 .also {
   margin: 24px 0 0;
@@ -1557,7 +1718,8 @@ button.btn {
   text-align: center;
 }
 .list-band h1 {
-  font-size: clamp(30px, 4vw, 44px);
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.6vw, 52px);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -2069,9 +2231,9 @@ button.btn {
 
 /* ---------- Display headings: the serif of the shop name, for the home page's big titles ---------- */
 .section-title.display {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  font-size: clamp(34px, 4.6vw, 54px);
-  font-weight: 400;
+  font-family: var(--serif);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.08;
 }
@@ -2361,7 +2523,7 @@ button.btn {
   align-items: end;
   column-gap: 24px;
   padding: 18px max(20px, calc((100vw - 1240px) / 2)) 20px;
-  background: rgba(0, 24, 42, 0.78);
+  background: rgba(5, 26, 43, 0.78);
 }
 .cat-eyebrow {
   grid-area: eyebrow;
@@ -2374,8 +2536,8 @@ button.btn {
 .cat-title {
   grid-area: title;
   margin-top: 4px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(26px, 3vw, 42px);
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -2507,10 +2669,10 @@ button.btn {
   border-radius: 20px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(0, 24, 42, 0.35);
+  box-shadow: 0 24px 60px rgba(5, 26, 43, 0.35);
 }
 .offer::backdrop {
-  background: rgba(0, 24, 42, 0.62);
+  background: rgba(5, 26, 43, 0.62);
 }
 .offer-card {
   position: relative;
@@ -2550,7 +2712,7 @@ button.btn {
   padding: 22px 24px 26px;
 }
 .offer-eyebrow {
-  color: #9a7412;
+  color: var(--gold-text);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -2558,8 +2720,8 @@ button.btn {
 }
 .offer-title {
   padding-right: 36px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(24px, 6vw, 30px);
+  font-family: var(--serif);
+  font-size: clamp(28px, 7vw, 34px);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -2807,4 +2969,43 @@ button.btn {
   gap: 8px 16px;
   margin: 12px 0 20px;
   list-style: none;
+}
+
+/* The top banner's pause / play button. */
+.spot-hold .icon-play,
+.spot-hold[aria-pressed="true"] .icon-pause {
+  display: none;
+}
+.spot-hold[aria-pressed="true"] .icon-play {
+  display: inline;
+}
+
+/* Tablets: the full shop name on its own row, and the banner's words below the picture so they
+   never cover the artwork's own lettering. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .hdr-in {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "brand brand" "nav search";
+    gap: 2px 16px;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 4px;
+  }
+  .brand {
+    grid-area: brand;
+    justify-self: center;
+    max-width: 100%;
+  }
+  .nav {
+    grid-area: nav;
+  }
+  .hdr-tools {
+    grid-area: search;
+  }
+  .cat-text {
+    position: static;
+    padding-top: 16px;
+    padding-bottom: 0;
+    background: none;
+  }
 }

@@ -7,7 +7,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "20";
+export const STORE_ASSET_VERSION = "21";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -62,7 +62,8 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
   // Both shop numbers in the top strip; the WhatsApp one only when it differs from the phone.
   const waTen = whatsAppNumber(shop.whatsappNumber)?.slice(2) ?? "";
   const waShown = waTen && !shop.phone.replace(/\D/g, "").endsWith(waTen) ? `${waTen.slice(0, 5)} ${waTen.slice(5)}` : "";
-  const numbers = [shop.phone, waShown].filter(Boolean).join(", ");
+  // Each number is its own link, so either can be tapped to call.
+  const numbers = [shop.phone, waShown].filter(Boolean).map((n) => ({ text: n, href: telHref(n) }));
   const year = new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear(); // IST
 
   return (
@@ -83,7 +84,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
           <meta property="og:url" content={canonical} />
           {meta.image && <meta property="og:image" content={meta.image} />}
           <meta name="twitter:card" content={meta.image ? "summary_large_image" : "summary"} />
-          <meta name="theme-color" content="#003f63" />
+          <meta name="theme-color" content="#083a53" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="preload" href="/static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
           <link rel="preload" href="/static/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
@@ -97,9 +98,15 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
           <a class="skip" href="#main">Skip to content</a>
           <div class="topbar">
             <div class="topbar-in">
-              {numbers ? (
+              {numbers.length ? (
                 <p>
-                  Call us: {tel ? <a href={tel}>{numbers}</a> : numbers}
+                  Call us:{" "}
+                  {numbers.map((n, i) => (
+                    <>
+                      {i > 0 && ", "}
+                      {n.href ? <a href={n.href}>{n.text}</a> : n.text}
+                    </>
+                  ))}
                 </p>
               ) : (
                 <p>{shop.openingHours ? `Open ${shop.openingHours}` : shop.shopName}</p>
@@ -116,7 +123,23 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
           <header class="hdr">
             <div class="hdr-in">
               <nav aria-label="Main" class="nav">
-                {NAV.map((n) => (
+                {/* Shop opens a menu of every category; it is a plain <details>, so it works without JavaScript. */}
+                <details class="nav-shop">
+                  <summary aria-current={active === "products" ? "page" : undefined}>Shop</summary>
+                  <div class="nav-panel">
+                    <ul>
+                      <li>
+                        <a href="/products">All products</a>
+                      </li>
+                      {categories.map((c) => (
+                        <li>
+                          <a href={`/category/${c.slug}`}>{c.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+                {NAV.filter((n) => n.key !== "products").map((n) => (
                   <a href={n.href} aria-current={n.key === active ? "page" : undefined}>
                     {n.label}
                   </a>
@@ -130,6 +153,18 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
                 </span>
               </a>
               <div class="hdr-tools">
+                <form class="hdr-find" method="get" action="/search" role="search">
+                  <label class="sr" for="hdr-q">
+                    Search products
+                  </label>
+                  <input id="hdr-q" name="q" type="search" placeholder="Search phones, TVs, brands" maxlength={60} autocomplete="off" />
+                  <button type="submit" aria-label="Search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5" />
+                    </svg>
+                  </button>
+                </form>
                 <a class="hdr-icon hdr-search" href="/search" aria-label="Search products">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />

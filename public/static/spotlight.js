@@ -79,8 +79,19 @@ document.querySelectorAll("[data-spotlight]").forEach((root) => {
     go(index + step);
     restart();
   });
+  // The visitor's own pause button wins over hover and focus.
+  let held = false;
+  const hold = root.querySelector("[data-spot-hold]");
+  if (hold && (calm || n < 2)) hold.remove();
+  hold?.addEventListener("click", () => {
+    held = !held;
+    hold.setAttribute("aria-pressed", String(held));
+    hold.setAttribute("aria-label", held ? "Play the banner" : "Pause the banner");
+    pause(held);
+  });
   // Stop moving while the visitor is reading or using it.
   const pause = (on) => {
+    on = on || held;
     paused = on;
     root.classList.toggle("is-paused", on);
     if (!on) restart(); // a fresh full interval, matching the restarted progress bar

@@ -38,12 +38,14 @@ details. Treat every change accordingly.
 
 ## Look
 
-Sabina template layout in the shop's own colours (owner's request): white pages, Porcelain (#F5F5F2) bands,
-light grey (#F2F2F2) photo tiles, Carbon (#141414) text, **Sri Vishnu blue (#003F63)** for the header, footer and
-primary buttons, logo gold (#D9A520) as a small accent (logo, active nav, the banner's eyebrow and buttons),
-beige (#D8C4B0) for the selected version or colour, green (#1F8A43) only for "in stock", WhatsApp green
-(#25D366) only on WhatsApp buttons. Inter for text; the shop name and the banner headline in self-hosted
-Cinzel (like the logo's capitals); other big titles in a system serif. The header carries the gold eagle from the
+Sabina template layout in the luxury showroom palette of the owner's brief: white pages, ivory (#F8F6F0) bands,
+light warm-grey photo tiles, charcoal (#202124) text, **royal blue (#083A53)** for the header and primary buttons,
+**midnight navy (#051A2B)** for the banner band, footer accents and overlays, **champagne gold (#C5A059)** used
+sparingly (active nav, selected states, fine borders, the banner's eyebrow and buttons; dark gold #947744 for rules,
+#7A6238 for small gold text on white), beige for the selected version or colour, green (#1F7A3F) only for
+"in stock", WhatsApp green (#25D366) only on WhatsApp buttons. Inter for text, product titles, prices and
+navigation; the shop name in self-hosted Cinzel (like the logo's capitals); editorial headings (page and section
+titles, banner and offer headlines, showroom tiles) in self-hosted Cormorant Garamond. The header carries the gold eagle from the
 logo (`public/static/logo-eagle.png`) and "A brand is a promise"; a thin strip above it shows the shop numbers.
 The first screen is the top banner, a full-width carousel on navy run from admin → Banners → Top banner
 (`hero_slides`): the owner's own pictures (a wide cut and an optional phone cut, linking to a page on the site)
@@ -53,8 +55,9 @@ product banner and no second row of category cards on the home page (owner's req
 (admin → Daily offers, `daily_offers`, planned ahead with dates; the latest-starting live one wins) pops up as a
 white card in a native `<dialog>` on any ordinary page, once per browser session per offer version (offer.js,
 sessionStorage); without JavaScript it never shows. No glows, emoji icons or
-decorative badges. Layout follows Sabina: 3-column header (Shop / About /
-Contact, centred name, search and cart icons), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
+decorative badges. Layout follows Sabina: 3-column header (a Shop menu of every category,
+About, Contact; centred name; a search field and cart; each shop number its own call link in the top strip;
+on tablets and phones the name gets its own row), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
 (Mobiles, Smart TVs, Home Appliances, Audio & wearables, Gadgets & others = tablets + accessories; kinds inside a
 category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES`), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
