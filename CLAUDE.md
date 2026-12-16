@@ -54,8 +54,7 @@ none), a thin strip of the showroom's brands (Shop details), New arrivals grid (
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
-quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS
-only and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes: each banner slide's staggered entrance, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)
