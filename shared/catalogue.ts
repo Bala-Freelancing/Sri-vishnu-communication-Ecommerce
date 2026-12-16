@@ -186,3 +186,30 @@ export interface SpotlightProduct {
 export const SPOTLIGHT_MAX = 6;
 /** How many of the newest products fill the spotlight when the owner has picked none. */
 export const SPOTLIGHT_FALLBACK = 4;
+
+/** Price bands for the list filters, on the "from" price (the cheapest version), in paise. */
+export const PRICE_RANGES = [
+  { key: "under-10k", label: "Under ₹10,000", min: 0, max: 1_000_000 },
+  { key: "10k-25k", label: "₹10,000 – ₹25,000", min: 1_000_000, max: 2_500_000 },
+  { key: "25k-50k", label: "₹25,000 – ₹50,000", min: 2_500_000, max: 5_000_000 },
+  { key: "50k-1l", label: "₹50,000 – ₹1,00,000", min: 5_000_000, max: 10_000_000 },
+  { key: "over-1l", label: "Over ₹1,00,000", min: 10_000_000, max: Number.MAX_SAFE_INTEGER },
+] as const;
+export type PriceRange = (typeof PRICE_RANGES)[number];
+
+/** The filters a product list can carry in its address (all optional). */
+export interface ListFilters {
+  brand: string | null;
+  price: PriceRange | null;
+  inStock: boolean;
+}
+
+/** Products passing the filters. A product with no price yet never matches a price band. */
+export function applyFilters(products: ProductSummary[], f: ListFilters, skip?: keyof ListFilters): ProductSummary[] {
+  return products.filter(
+    (p) =>
+      (skip === "brand" || !f.brand || brandSlug(p.brand) === f.brand) &&
+      (skip === "price" || !f.price || (p.fromPricePaise > 0 && p.fromPricePaise >= f.price.min && p.fromPricePaise < f.price.max)) &&
+      (skip === "inStock" || !f.inStock || p.inStock),
+  );
+}

@@ -55,6 +55,13 @@
     });
   });
 
+  // ---- Product lists: filters always open on wider screens ----
+  const filtersBox = document.querySelector(".filters-box");
+  if (filtersBox && window.matchMedia("(min-width: 901px)").matches) {
+    filtersBox.open = true;
+    filtersBox.classList.add("filters-auto");
+  }
+
   // ---- Product page: quantity stepper ----
   const qtyBox = document.querySelector("[data-qty]");
   const qtyInput = document.querySelector("[data-qty-input]");

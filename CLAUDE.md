@@ -59,7 +59,9 @@ Contact, centred name, search and cart icons), the top banner first, a thin stri
 category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES`), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
-grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a
+compact grey title band, a sidebar of radio-style filters (category and its kinds, brand, price band, in stock; with counts;
+folded into "Filters" on phones), a result count and sort links above the grid, removable filter chips with
+Clear all, and "Show more" pages of 24 (all plain links, no JavaScript needed); product pages have thumbnails, version/colour pills, a
 quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 

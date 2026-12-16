@@ -2,7 +2,7 @@
 import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
-  categoryTypes, imagesForColour, pickVariant, stockState, type CategoryType,
+  applyFilters, categoryTypes, imagesForColour, pickVariant, PRICE_RANGES, stockState, type CategoryType, type ListFilters,
   brandSlug, type Brand, type Category, type Collection, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
@@ -37,11 +37,12 @@ const Picture: FC<{ src: string; alt: string; eager?: boolean; width: number; he
     </span>
   );
 
-export const ProductCard: FC<{ p: ProductSummary }> = ({ p }) => (
-  <article class="card">
+export const ProductCard: FC<{ p: ProductSummary; anchor?: string | undefined }> = ({ p, anchor }) => (
+  <article class="card" id={anchor}>
     <a class="card-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
       <Picture src={p.imageSrc} alt={p.imageAlt} width={400} height={400} />
     </a>
+    {p.brand && <p class="card-brand">{p.brand}</p>}
     <h3 class="card-name">
       <a href={`/products/${p.slug}`}>{p.name}</a>
     </h3>
@@ -66,8 +67,8 @@ export const ProductGrid: FC<{ products: ProductSummary[] }> = ({ products }) =>
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "new", label: "Newest" },
-  { key: "price-low", label: "Price: low to high" },
-  { key: "price-high", label: "Price: high to low" },
+  { key: "price-low", label: "Price: low–high" },
+  { key: "price-high", label: "Price: high–low" },
 ];
 
 export interface ProductsPageProps {
@@ -88,36 +89,80 @@ export interface ProductsPageProps {
   base: string;
   /** A kind of product inside the category (Audio, Smartwatches, Air fryers), or null for all of it. */
   type?: CategoryType | null;
+  /** Every product of the list before the filters, for the filter counts. Defaults to `products`. */
+  all?: ProductSummary[];
+  filters?: ListFilters;
+  /** How many pages of PAGE_SIZE are shown ("Show more"). */
+  page?: number;
 }
 
-export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, q, sort, base, type = null }) => {
-  const href = (changes: { q?: string; sort?: SortKey; type?: string | null }) => {
+const NO_FILTERS: ListFilters = { brand: null, price: null, inStock: false };
+
+/** Products shown per page of a list; "Show more" adds the next page. */
+export const PAGE_SIZE = 24;
+
+const plural = (n: number) => (n === 1 ? "1 product" : `${n} products`);
+
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, all = products, filters = NO_FILTERS, page = 1, q, sort, base, type = null }) => {
+  type Changes = { q?: string; sort?: SortKey; type?: string | null; brand?: string | null; price?: string | null; stock?: boolean; page?: number };
+  const href = (changes: Changes) => {
     const params = new URLSearchParams();
-    const nq = changes.q ?? q;
-    const ns = changes.sort ?? sort;
-    const nt = changes.type === undefined ? type?.slug : changes.type;
+    const pick = <T,>(k: keyof Changes, now: T) => (k in changes ? (changes[k] as T) : now);
+    const nt = pick("type", type?.slug ?? null);
+    const nq = pick("q", q);
+    const ns = pick("sort", sort);
+    const nb = pick("brand", filters.brand);
+    const np = pick("price", filters.price?.key ?? null);
+    const nst = pick("stock", filters.inStock);
+    const pg = pick("page", 1);
     if (nt) params.set("type", nt);
     if (nq) params.set("q", nq);
+    if (nb) params.set("brand", nb);
+    if (np) params.set("price", np);
+    if (nst) params.set("stock", "in");
     if (ns !== "new") params.set("sort", ns);
+    if (pg > 1) params.set("page", String(pg));
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
   const types = category ? categoryTypes(category.slug) : [];
   const title = type ? type.name : kind === "collection" ? collection!.name : kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
   const lead = type
-    ? `${products.length === 1 ? "1 product" : `${products.length} products`} in ${category!.name}.`
+    ? `In ${category!.name}.`
     : kind === "collection"
       ? `${inCollection.map((x) => x.name).join(", ")}.`
       : kind === "category"
-      ? category!.blurb
-      : kind === "brand"
-        ? `${brand!.count === 1 ? "1 product" : `${brand!.count} products`} from ${brand!.name} at ${shop.shopName}.`
-        : kind === "search"
-          ? q
-            ? `${products.length === 1 ? "1 product" : `${products.length} products`} found.`
-            : "Search by product name, model or brand."
-          : "Phones, TVs and home appliances from every brand we stock.";
-  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || category?.name.toLowerCase() || brand?.name || "a product"}. Do you have it?`);
+        ? `${category!.blurb}.`
+        : kind === "brand"
+          ? `${brand!.name} at ${shop.shopName}.`
+          : kind === "search"
+            ? q
+              ? ""
+              : "Search by product name, model or brand."
+            : "Phones, TVs and home appliances from every brand we stock.";
+  // Counts for each filter choice, with the other filters applied: what a click would show.
+  const brandCounts = new Map<string, { name: string; count: number }>();
+  for (const p of applyFilters(all, filters, "brand")) {
+    const slug = brandSlug(p.brand);
+    if (!slug) continue;
+    const b = brandCounts.get(slug) ?? { name: p.brand, count: 0 };
+    b.count += 1;
+    brandCounts.set(slug, b);
+  }
+  const byPrice = applyFilters(all, filters, "price");
+  const priceCounts = PRICE_RANGES.map((r) => ({ r, count: applyFilters(byPrice, { brand: null, price: r, inStock: false }).length })).filter((x) => x.count > 0 || filters.price?.key === x.r.key);
+  const inStockCount = applyFilters(all, filters, "inStock").filter((p) => p.inStock).length;
+  const shown = products.slice(0, page * PAGE_SIZE);
+  const firstNew = (page - 1) * PAGE_SIZE;
+  const chips: { label: string; href: string }[] = [
+    ...(type ? [{ label: type.name, href: href({ type: null }) }] : []),
+    ...(q ? [{ label: `“${q}”`, href: kind === "search" ? "/products" : href({ q: "" }) }] : []),
+    ...(filters.brand ? [{ label: brandCounts.get(filters.brand)?.name ?? filters.brand, href: href({ brand: null }) }] : []),
+    ...(filters.price ? [{ label: filters.price.label, href: href({ price: null }) }] : []),
+    ...(filters.inStock ? [{ label: "In stock", href: href({ stock: false }) }] : []),
+  ];
+  const clearAll = kind === "search" ? (q ? `/search?q=${encodeURIComponent(q)}` : "/search") : type ? `${base}?type=${type.slug}` : base;
+  const ask = whatsAppLink(shop.whatsappNumber, `Hi ${shop.shopName}, I'm looking for ${q || type?.name.toLowerCase() || category?.name.toLowerCase() || brand?.name || "a product"}. Do you have it?`);
   const Dot: FC<{ on: boolean }> = ({ on }) => <span class={on ? "radio on" : "radio"} aria-hidden="true" />;
   return (
     <>
@@ -128,102 +173,188 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
         </div>
       </section>
       <section class="wrap list-layout">
-        <aside class="filters">
-          <h2>{kind === "brand" ? "Brands" : kind === "search" ? "Search" : "All products"}</h2>
-          <p class="filters-sub">Shop by category or brand. Prices include GST.</p>
-          <form class="filter-search" method="get" action={kind === "all" || kind === "search" ? "/search" : base} role="search">
-            <label class="sr" for="q">Search products</label>
-            <input id="q" name="q" type="search" value={q} placeholder={kind === "collection" ? `Search ${collection!.name.toLowerCase()}` : kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
-            {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
-            {type && <input type="hidden" name="type" value={type.slug} />}
-          </form>
-          <nav aria-label="Categories">
-            <ul class="radio-list">
-              <li>
-                <a href="/products" aria-current={kind === "all" ? "page" : undefined}>
-                  <Dot on={kind === "all"} />
-                  All products
-                </a>
-              </li>
-              {categories.map((c) => (
+        {/* On phones the filters fold into "Filters"; on wider screens they are always open (store.css). */}
+        <details class="filters-box">
+          <summary class="filters-toggle">
+            Filters{chips.length > 0 ? ` (${chips.length})` : ""}
+          </summary>
+          <aside class="filters" aria-label="Filters">
+            <form class="filter-search" method="get" action={kind === "all" || kind === "search" ? "/search" : base} role="search">
+              <label class="sr" for="q">
+                Search products
+              </label>
+              <input id="q" name="q" type="search" value={q} placeholder={kind === "collection" ? `Search ${collection!.name.toLowerCase()}` : kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
+              {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
+              {type && <input type="hidden" name="type" value={type.slug} />}
+            </form>
+            <nav aria-label="Categories">
+              <h2 class="filters-title">Category</h2>
+              <ul class="radio-list">
                 <li>
-                  <a href={`/category/${c.slug}`} aria-current={category?.id === c.id && !type ? "page" : undefined}>
-                    <Dot on={category?.id === c.id || inCollection.some((x) => x.id === c.id)} />
-                    {c.name}
+                  <a href="/products" aria-current={kind === "all" ? "page" : undefined}>
+                    <Dot on={kind === "all"} />
+                    All products
                   </a>
-                  {category?.id === c.id && types.length > 0 && (
-                    <ul class="radio-list sub">
-                      {types.map((t) => (
-                        <li>
-                          <a href={href({ type: t.slug })} aria-current={type?.slug === t.slug ? "page" : undefined}>
-                            <Dot on={type?.slug === t.slug} />
-                            {t.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </li>
-              ))}
-            </ul>
-          </nav>
-          {brands.length > 0 && (
-            <nav aria-label="Brands">
-              <h3>Brands</h3>
-              <ul class="radio-list">
-                {brands.map((b) => (
+                {categories.map((c) => (
                   <li>
-                    <a href={`/brands/${b.slug}`} aria-current={brand?.slug === b.slug ? "page" : undefined}>
-                      <Dot on={brand?.slug === b.slug} />
-                      {b.name}
+                    <a href={`/category/${c.slug}`} aria-current={category?.id === c.id && !type ? "page" : undefined}>
+                      <Dot on={category?.id === c.id || inCollection.some((x) => x.id === c.id)} />
+                      {c.name}
                     </a>
+                    {category?.id === c.id && types.length > 0 && (
+                      <ul class="radio-list sub">
+                        {types.map((t) => (
+                          <li>
+                            <a href={href({ type: t.slug })} aria-current={type?.slug === t.slug ? "page" : undefined}>
+                              <Dot on={type?.slug === t.slug} />
+                              {t.name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
             </nav>
-          )}
-          {products.length > 1 && (
-            <nav aria-label="Sort">
-              <h3>Sort by</h3>
-              <ul class="radio-list">
-                {SORTS.map((x) => (
+            {!brand && brandCounts.size > 1 && (
+              <nav aria-label="Brand">
+                <h2 class="filters-title">Brand</h2>
+                <ul class="radio-list">
+                  {[...brandCounts.entries()]
+                    .sort((x, y) => x[1].name.localeCompare(y[1].name))
+                    .map(([slug, b]) => (
+                      <li>
+                        <a href={href({ brand: filters.brand === slug ? null : slug })} aria-current={filters.brand === slug ? "true" : undefined} rel="nofollow">
+                          <Dot on={filters.brand === slug} />
+                          {b.name}
+                          <span class="filter-count">{b.count}</span>
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </nav>
+            )}
+            {brand && brands.length > 1 && (
+              <nav aria-label="Brands">
+                <h2 class="filters-title">Brands</h2>
+                <ul class="radio-list">
+                  {brands.map((b) => (
+                    <li>
+                      <a href={`/brands/${b.slug}`} aria-current={brand.slug === b.slug ? "page" : undefined}>
+                        <Dot on={brand.slug === b.slug} />
+                        {b.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            {priceCounts.length > 1 && (
+              <nav aria-label="Price">
+                <h2 class="filters-title">Price</h2>
+                <ul class="radio-list">
+                  {priceCounts.map(({ r, count }) => (
+                    <li>
+                      <a href={href({ price: filters.price?.key === r.key ? null : r.key })} aria-current={filters.price?.key === r.key ? "true" : undefined} rel="nofollow">
+                        <Dot on={filters.price?.key === r.key} />
+                        {r.label}
+                        <span class="filter-count">{count}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            {(inStockCount > 0 || filters.inStock) && (
+              <nav aria-label="Availability">
+                <h2 class="filters-title">Availability</h2>
+                <ul class="radio-list">
                   <li>
-                    <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
-                      <Dot on={x.key === sort} />
-                      {x.key === "new" && q ? "Best match" : x.label}
+                    <a href={href({ stock: !filters.inStock })} aria-current={filters.inStock ? "true" : undefined} rel="nofollow">
+                      <Dot on={filters.inStock} />
+                      In stock only
+                      <span class="filter-count">{inStockCount}</span>
                     </a>
                   </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </aside>
+                </ul>
+              </nav>
+            )}
+            <p class="filters-sub">Prices include GST.</p>
+          </aside>
+        </details>
 
         <div class="list-main">
-          {(type || q) && (
+          {(all.length > 0 || chips.length > 0) && (
+            <div class="list-tools">
+              <p class="list-count" role="status">
+                {plural(products.length)}
+              </p>
+              {products.length > 1 && (
+                <nav class="sort-links" aria-label="Sort">
+                  <span>Sort</span>
+                  {SORTS.map((x) => (
+                    <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
+                      {x.key === "new" && q ? "Best match" : x.label}
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
+          )}
+          {chips.length > 0 && (
             <p class="active-filters">
-              {type && (
-                <a href={href({ type: null })} rel="nofollow">
-                  {type.name}
+              {chips.map((c) => (
+                <a href={c.href} rel="nofollow">
+                  {c.label}
                   <span aria-hidden="true"> ×</span>
                   <span class="sr-only"> (remove this filter)</span>
                 </a>
-              )}
-              {q && (
-                <a href={href({ q: "" }) === "/search" ? "/products" : href({ q: "" })} rel="nofollow">
-                  “{q}”<span aria-hidden="true"> ×</span>
-                  <span class="sr-only"> (clear the search)</span>
+              ))}
+              {chips.length > 1 && (
+                <a class="clear-all" href={clearAll} rel="nofollow">
+                  Clear all
                 </a>
               )}
             </p>
           )}
-          {products.length ? (
-            <ProductGrid products={products} />
+          {shown.length ? (
+            <>
+              <div class="grid">
+                {shown.map((p, i) => (
+                  <ProductCard p={p} anchor={i === firstNew && page > 1 ? "more" : undefined} />
+                ))}
+              </div>
+              {products.length > shown.length && (
+                <p class="show-more">
+                  <a class="btn btn-outline" href={`${href({ page: page + 1 })}#more`} rel="nofollow">
+                    Show more products
+                  </a>
+                  <span>
+                    Showing {shown.length} of {products.length}
+                  </span>
+                </p>
+              )}
+            </>
           ) : (
             <div class="empty">
-              <p class="lead">{q ? `Nothing matches “${q}”.` : kind === "search" ? "Type what you are looking for." : "No products here yet."}</p>
-              {q && <p>Check the spelling, try fewer words or a brand name, or browse a category:</p>}
-              {q && (
+              <p class="lead">
+                {chips.length > (q ? 1 : 0) || (all.length > 0 && !q)
+                  ? "No products match these filters."
+                  : q
+                    ? `Nothing matches “${q}”.`
+                    : kind === "search"
+                      ? "Type what you are looking for."
+                      : "No products here yet."}
+              </p>
+              {all.length > 0 && chips.length > 0 && (
+                <p>
+                  <a href={clearAll}>Clear the filters</a>
+                </p>
+              )}
+              {q && all.length === 0 && <p>Check the spelling, try fewer words or a brand name, or browse a category:</p>}
+              {q && all.length === 0 && (
                 <ul class="empty-links">
                   {categories.map((c) => (
                     <li>

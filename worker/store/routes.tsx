@@ -2,7 +2,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { bookingInputSchema } from "../../shared/bookings";
-import { categoryTypes, COLLECTIONS } from "../../shared/catalogue";
+import { applyFilters, categoryTypes, COLLECTIONS, PRICE_RANGES, type ListFilters } from "../../shared/catalogue";
 import { cartToOrderLines, parseCart, type CartLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 import { orderInputSchema } from "../../shared/orders";
@@ -102,7 +102,17 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
   const sortParam = c.req.query("sort") as SortKey;
   const sort: SortKey = SORTS.includes(sortParam) ? sortParam : "new";
   // An empty search shows nothing rather than the whole catalogue.
-  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, type: type ?? undefined });
+  const all = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, type: type ?? undefined });
+  // Filters from the address; unknown values are ignored. A brand page has no brand filter.
+  const brandParam = c.req.query("brand") ?? "";
+  const filters: ListFilters = {
+    brand: !brand && /^[a-z0-9-]{1,40}$/.test(brandParam) ? brandParam : null,
+    price: PRICE_RANGES.find((r) => r.key === c.req.query("price")) ?? null,
+    inStock: c.req.query("stock") === "in",
+  };
+  const products = applyFilters(all, filters);
+  const pageNo = Math.min(Math.max(Number(c.req.query("page")) || 1, 1), 50);
+  const filtered = filters.brand !== null || filters.price !== null || filters.inStock;
   const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
   const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
   return renderPage(c, {
@@ -131,9 +141,9 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
           : `Phones, TVs and home appliances from leading brands, with prices and stock at ${shop.shopName}.`,
       path: type ? `${base}?type=${type.slug}` : base,
       // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
-      noindex: kind === "search" || q !== "" || sort !== "new",
+      noindex: kind === "search" || q !== "" || sort !== "new" || filtered || pageNo > 1,
     }),
-    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} q={q} sort={sort} base={base} type={type} />,
+    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} all={all} filters={filters} page={pageNo} q={q} sort={sort} base={base} type={type} />,
   });
 }
 
