@@ -82,6 +82,8 @@ quantity stepper, a black Add to cart button and accordions. No banners or slide
   (idempotency key), are validated and rate-limited per IP, and never trust prices or
   stock sent by the browser.
 - **Bookings are never hard-deleted.** Cancel with a reason; keep history.
+- **Orders are requests.** Both order forms say so, say no payment is taken online, carry a privacy line,
+  and ask pickup or delivery (`orders.fulfilment`, default pickup; the shop confirms any delivery charge).
 - **Migrations must be backward-compatible.** The Deploy workflow applies them *before*
   the new code goes live: add tables/columns (with defaults); rename or drop only in a
   later release. Never edit a migration that has merged.
@@ -100,6 +102,11 @@ quantity stepper, a black Add to cart button and accordions. No banners or slide
   Never commit secrets.
 - Passwords: PBKDF2-SHA256, iterations from `PASSWORD_HASH_ITERATIONS` (30000 on the
   free plan). `scripts/owner.mjs` must stay format-compatible with `worker/lib/password.ts`.
+
+## Third parties
+
+The store CSP allows one third-party frame: the Google map on the Contact page (`frame-src https://www.google.com`),
+from the location in Shop details. Nothing else loads from outside the shop's own address.
 
 ## SEO
 

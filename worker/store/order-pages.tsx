@@ -2,7 +2,7 @@
 import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import { formatRupees } from "../../shared/money";
-import { MAX_QTY, type Order } from "../../shared/orders";
+import { FULFILMENT_LABEL, MAX_QTY, type Fulfilment, type Order } from "../../shared/orders";
 import type { ShopSettings } from "../../shared/settings";
 import { orderMessage, type LinePreview } from "../services/orders";
 import { ChatIcon } from "./Layout";
@@ -13,7 +13,36 @@ export interface OrderFormValues {
   name: string;
   phone: string;
   note: string;
+  fulfilment: Fulfilment;
 }
+
+/** Pickup or delivery, and what happens to the customer's details: shared by both order forms. */
+export const OrderChoices: FC<{ fulfilment: Fulfilment }> = ({ fulfilment }) => (
+  <>
+    <fieldset class="field choice-radios">
+      <legend>How would you like to receive it?</legend>
+      {(["pickup", "delivery"] as const).map((f) => (
+        <label>
+          <input type="radio" name="fulfilment" value={f} checked={fulfilment === f} />
+          {FULFILMENT_LABEL[f]}
+        </label>
+      ))}
+    </fieldset>
+    <p class="privacy-note">
+      Your name and number are used only to confirm and deliver this order, and are never shared or used for marketing. <a href="/privacy">Privacy</a>
+    </p>
+  </>
+);
+
+/** Sets out that this is a request, not a sale: shown beside both order forms. */
+export const RequestNote: FC = () => (
+  <div class="request-note">
+    <p>
+      <strong>This is an order request.</strong> The shop calls or messages you to confirm stock, the final price and pickup or delivery. Your order is confirmed only then.
+    </p>
+    <p>No payment is taken on this website. You pay at the showroom, or on delivery.</p>
+  </div>
+);
 
 export interface OrderFormProps {
   line: LinePreview;
@@ -104,12 +133,14 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
                 {values.note}
               </textarea>
             </Field>
+            <OrderChoices fulfilment={values.fulfilment} />
+            <RequestNote />
             <p class="actions">
               <button class="btn btn-primary" type="submit">
-                Continue to WhatsApp
+                Send order request on WhatsApp
               </button>
             </p>
-            <p class="note">We save your order first, then open WhatsApp with the details typed in. You pay at the showroom or on delivery; nothing is charged here.</p>
+            <p class="note">We save your request first, then open WhatsApp with the details typed in.</p>
           </form>
         )}
       </div>
@@ -123,8 +154,8 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
     // cart.js removes these items from the browser's cart: they have been ordered.
     <section class="page order" data-ordered={order.items.map((i) => i.variantId).join(",")}>
       <div class="wrap narrow">
-        <h1>Order #{order.number} saved</h1>
-        <p class="lead">Thank you, {order.customerName}. One last step: send the order to {shop.shopName} on WhatsApp so the shop can confirm it.</p>
+        <h1>Order request #{order.number} saved</h1>
+        <p class="lead">Thank you, {order.customerName}. One last step: send the request to {shop.shopName} on WhatsApp. The shop then confirms stock, the final price and {order.fulfilment === "delivery" ? "delivery" : "pickup"} with you; nothing is paid on this website.</p>
         <ul class="order-lines">
           {order.items.map((i) => (
             <li>

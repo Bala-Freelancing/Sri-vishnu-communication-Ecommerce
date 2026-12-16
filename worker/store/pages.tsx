@@ -9,7 +9,7 @@ import type { StoreBanner } from "../services/banners";
 import type { StoreHeroSlide } from "../services/hero";
 import { ChatIcon, enquiryText, STORE_ASSET_VERSION } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
-import { mapsLink } from "./site";
+import { mapEmbed, mapsLink } from "./site";
 
 export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
   const href = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
@@ -503,7 +503,8 @@ export const InfoPage: FC<{ title: string; intro: string; updated: string; secti
 
 export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="page">
-    <div class="wrap">
+    <div class="wrap contact-grid">
+      <div>
       <h1>Contact &amp; directions</h1>
       <p class="lead">Message us on WhatsApp for prices and availability, or drop in to see the products in person.</p>
       <div class="actions">
@@ -527,6 +528,9 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
           )}
         </p>
       )}
+      </div>
+      {/* The showroom on a map, from the location in Shop details; the button above opens it in Maps. */}
+      <iframe class="contact-map" src={mapEmbed(shop)} title={`Map: ${shop.shopName}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" />
     </div>
   </section>
 );

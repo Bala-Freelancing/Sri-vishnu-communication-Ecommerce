@@ -23,6 +23,8 @@ export const storeSecurityHeaders = secureHeaders({
     imgSrc: ["'self'", "data:"],
     fontSrc: ["'self'"],
     connectSrc: ["'self'"],
+    // Only the Google map on the Contact page.
+    frameSrc: ["https://www.google.com"],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],
     formAction: ["'self'"],

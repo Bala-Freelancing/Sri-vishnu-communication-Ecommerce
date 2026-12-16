@@ -107,6 +107,10 @@ export function OrderDetailPage() {
                 </a>
               )}
             </p>
+            <p className="mt-3 text-sm text-neutral-700">
+              <span className="font-medium">{order.fulfilment === "delivery" ? "Wants delivery" : "Will pick up"}</span>
+              {order.fulfilment === "delivery" && " (confirm the area and any charge)"}
+            </p>
             {order.note && <p className="mt-3 whitespace-pre-line text-sm text-neutral-700">“{order.note}”</p>}
           </Card>
 

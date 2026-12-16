@@ -1,13 +1,15 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
 import type { CartPreview } from "../../shared/cart";
-import { Field } from "./order-pages";
+import type { Fulfilment } from "../../shared/orders";
+import { Field, OrderChoices, RequestNote } from "./order-pages";
 
 export interface CartFormValues {
   uid: string;
   name: string;
   phone: string;
   note: string;
+  fulfilment: Fulfilment;
   /** The cart as JSON text, sent back with the form. */
   cart: string;
 }
@@ -50,6 +52,9 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
             <strong data-cart-total>{preview?.totalText ?? ""}</strong>
           </p>
           <p class="note">Prices include GST. The shop confirms stock and the final amount with you before you pay.</p>
+          <p class="cart-continue">
+            <a href="/products">‹ Continue shopping</a>
+          </p>
         </div>
 
         <form method="post" action="/order" class="order-form cart-form" data-cart-form novalidate>
@@ -77,12 +82,14 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
               {values.note}
             </textarea>
           </Field>
+          <OrderChoices fulfilment={values.fulfilment} />
+          <RequestNote />
           <p class="actions">
             <button class="btn btn-primary" type="submit" data-cart-submit>
-              Send order on WhatsApp
+              Send order request on WhatsApp
             </button>
           </p>
-          <p class="note">We save your order first, then open WhatsApp with the details typed in. Nothing is charged here.</p>
+          <p class="note">We save your request first, then open WhatsApp with the details typed in.</p>
         </form>
       </div>
     </div>

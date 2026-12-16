@@ -1,4 +1,4 @@
-import { orderNumber, type Order, type OrderInput, type OrderItem, type OrderStatus, type OrderSummary } from "../../shared/orders";
+import { orderNumber, type Fulfilment, type Order, type OrderInput, type OrderItem, type OrderStatus, type OrderSummary } from "../../shared/orders";
 import { formatRupees } from "../../shared/money";
 import { AppError } from "../lib/errors";
 import { randomName } from "../lib/image";
@@ -91,10 +91,10 @@ export async function createOrder(db: D1Database, input: OrderInput, uid: string
   await db.batch([
     db
       .prepare(
-        `INSERT INTO orders (uid, token, customer_name, customer_phone, note, total_paise, ip_hash, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8) ON CONFLICT (uid) DO NOTHING`,
+        `INSERT INTO orders (uid, token, customer_name, customer_phone, note, fulfilment, total_paise, ip_hash, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?9, ?6, ?7, ?8, ?8) ON CONFLICT (uid) DO NOTHING`,
       )
-      .bind(uid, token, input.name, input.phone, input.note, total, ipDigest, now),
+      .bind(uid, token, input.name, input.phone, input.note, total, ipDigest, now, input.fulfilment),
     // Only when the order above was really inserted: a retry that lost the race adds no lines.
     db
       .prepare(
@@ -123,6 +123,7 @@ interface OrderRow {
   customer_name: string;
   customer_phone: string;
   note: string;
+  fulfilment: Fulfilment;
   cancel_reason: string;
   total_paise: number;
   created_at: number;
@@ -131,7 +132,7 @@ interface OrderRow {
   item_count: number;
 }
 
-const ORDER_SELECT = `SELECT o.id, o.status, o.customer_name, o.customer_phone, o.note, o.cancel_reason, o.total_paise, o.created_at, o.updated_at,
+const ORDER_SELECT = `SELECT o.id, o.status, o.customer_name, o.customer_phone, o.note, o.fulfilment, o.cancel_reason, o.total_paise, o.created_at, o.updated_at,
   (SELECT product_name || ', ' || variant_label FROM order_items WHERE order_id = o.id ORDER BY id LIMIT 1) AS first_item,
   (SELECT COUNT(*) FROM order_items WHERE order_id = o.id) AS item_count
   FROM orders o`;
@@ -167,7 +168,7 @@ async function itemsOf(db: D1Database, orderId: number): Promise<OrderItem[]> {
 
 async function withItems(db: D1Database, row: OrderRow | null): Promise<Order | null> {
   if (!row) return null;
-  return { ...toSummary(row), note: row.note, cancelReason: row.cancel_reason, updatedAt: row.updated_at, items: await itemsOf(db, row.id) };
+  return { ...toSummary(row), note: row.note, fulfilment: row.fulfilment, cancelReason: row.cancel_reason, updatedAt: row.updated_at, items: await itemsOf(db, row.id) };
 }
 
 export const getOrder = async (db: D1Database, id: number) => withItems(db, await db.prepare(`${ORDER_SELECT} WHERE o.id = ?1`).bind(id).first<OrderRow>());
@@ -198,6 +199,7 @@ export function orderMessage(shopName: string, order: Order): string {
     ...lines,
     `Total: ${formatRupees(order.totalPaise)}`,
     `Name: ${order.customerName}`,
+    order.fulfilment === "delivery" ? "I'd like it delivered: please confirm the area and any charge." : "I'll pick it up from the showroom.",
     ...(order.note ? [`Note: ${order.note}`] : []),
   ].join("\n");
 }

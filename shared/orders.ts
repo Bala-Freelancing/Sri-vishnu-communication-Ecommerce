@@ -34,10 +34,14 @@ export const orderLineSchema = z.object({
   qty: z.number().int().min(1, "Choose at least 1").max(MAX_QTY, `You can order up to ${MAX_QTY} of one item here`),
 });
 
+export const FULFILMENT_LABEL = { pickup: "Pick up from the showroom", delivery: "Delivery (the shop confirms the area and any charge)" } as const;
+export type Fulfilment = keyof typeof FULFILMENT_LABEL;
+
 export const orderInputSchema = z.object({
   name: customerName,
   phone: customerPhone,
   note: customerNote,
+  fulfilment: z.enum(["pickup", "delivery"], "Choose pickup or delivery").default("pickup"),
   lines: z.array(orderLineSchema).min(1, "Choose something to order").max(MAX_LINES, `At most ${MAX_LINES} items in one order`),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
@@ -68,6 +72,8 @@ export interface OrderSummary {
 
 export interface Order extends OrderSummary {
   note: string;
+  /** What the customer asked for; the shop confirms delivery when it calls. */
+  fulfilment: Fulfilment;
   cancelReason: string;
   items: OrderItem[];
   updatedAt: number;

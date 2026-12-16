@@ -120,9 +120,32 @@ describe("placing an order", () => {
     expect(done.status).toBe(200);
     expect(done.headers.get("cache-control")).toBe("no-store");
     const html = await done.text();
-    expect(html).toContain(`Order #${o.number} saved`);
+    expect(html).toContain(`Order request #${o.number} saved`);
     expect(html).toContain("https://wa.me/919876543210?text=");
     expect(decodeURIComponent(html.match(/wa\.me\/919876543210\?text=([^"]+)"/)![1]!.replace(/&amp;/g, "&"))).toContain(`Order #${o.number}`);
+  });
+
+  it("keeps the customer's pickup or delivery choice, tells the shop, and treats anything else as pickup", async () => {
+    const p = await addProduct(5);
+    const form = await (await app.request(`${ORIGIN}/order?variant=${p.variants[0]!.id}`, {}, ctx.env)).text();
+    expect(form).toContain('<input type="radio" name="fulfilment" value="pickup" checked=""/>');
+    expect(form).toContain("This is an order request.");
+    expect(form).toContain("No payment is taken on this website.");
+    expect(form).toContain('class="privacy-note"');
+
+    const res = await submit({ ...lineFields(p), fulfilment: "delivery" }, freshIp());
+    expect(res.status).toBe(303);
+    const done = await (await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env)).text();
+    expect(decodeURIComponent(done.match(/wa\.me\/919876543210\?text=([^"]+)"/)![1]!.replace(/&amp;/g, "&").replace(/&#39;/g, "'"))).toContain("I'd like it delivered");
+    const list = await orders();
+    const o = list.orders[0]!;
+    const full = (await (await call(ctx.env, `/api/orders/${o.id}`, { cookie })).json()) as Order;
+    expect(full.fulfilment).toBe("delivery");
+
+    const odd = await submit({ ...lineFields(p), fulfilment: "drone" }, freshIp());
+    expect(odd.status).toBe(303);
+    const latest = await ctx.env.DB.prepare("SELECT fulfilment FROM orders ORDER BY id DESC LIMIT 1").first<{ fulfilment: string }>();
+    expect(latest!.fulfilment).toBe("pickup");
   });
 
   it("returns the first order when the same form is sent twice", async () => {

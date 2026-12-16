@@ -75,6 +75,15 @@ export function localBusinessJsonLd(shop: ShopSettings, origin: string): Record<
 }
 
 /** A Google Maps link for the shop: the saved link, else its position, else its address. */
+/** The showroom's location for an embedded Google map (no key needed); the store CSP allows this frame only. */
+export function mapEmbed(shop: ShopSettings): string {
+  const query =
+    shop.latitude !== null && shop.longitude !== null
+      ? `${shop.latitude},${shop.longitude}`
+      : [shop.shopName, formatAddress(shop)].filter(Boolean).join(", ");
+  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+}
+
 export function mapsLink(shop: ShopSettings): string {
   if (shop.mapUrl) return shop.mapUrl;
   const query =

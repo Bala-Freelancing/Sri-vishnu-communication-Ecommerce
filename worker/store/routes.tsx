@@ -273,7 +273,7 @@ async function cartPage(c: Context<AppEnv>, values: CartFormValues, errors: Reco
   });
 }
 
-storeRoutes.get("/cart", (c) => cartPage(c, { uid: crypto.randomUUID(), name: "", phone: "", note: "", cart: "" }, {}));
+storeRoutes.get("/cart", (c) => cartPage(c, { uid: crypto.randomUUID(), name: "", phone: "", note: "", fulfilment: "pickup", cart: "" }, {}));
 
 // ---- Orders: the single-item form, saving an order (single item or cart), and the confirmation page ----
 
@@ -291,7 +291,7 @@ async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId:
 
 storeRoutes.get("/order", (c) =>
   // The quantity chosen on the product page; the form keeps it within the stock and the order limit.
-  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: positiveId(c.req.query("qty")) ?? 1, name: "", phone: "", note: "" }, {}),
+  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: positiveId(c.req.query("qty")) ?? 1, name: "", phone: "", note: "", fulfilment: "pickup" }, {}),
 );
 
 /** Field errors from a failed order validation, keyed the way the forms show them. */
@@ -310,7 +310,7 @@ storeRoutes.post("/order", sameOriginOnly, smallBody, async (c) => {
   // A filled honeypot is a bot: answer as if it worked, save nothing.
   if (text("website") !== "") return c.redirect("/", 303);
   const uid = UID.test(text("uid")) ? text("uid") : crypto.randomUUID();
-  const contact = { name: text("name"), phone: text("phone"), note: text("note") };
+  const contact = { name: text("name"), phone: text("phone"), note: text("note"), fulfilment: text("fulfilment") === "delivery" ? ("delivery" as const) : ("pickup" as const) };
 
   // From the cart page: a JSON list of choices. From a product's order form: one variant.
   const fromCart = "cart" in body;
@@ -355,7 +355,9 @@ storeRoutes.get("/order/:token", async (c) => {
 
 // ---- Pre-bookings for upcoming launches ----
 
-function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Record<string, string>, status: 200 | 400 | 429 = 200) {
+async function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Record<string, string>, status: 200 | 400 | 429 = 200) {
+  // Launches the owner has switched on are offered as suggestions in the product field.
+  const launches = (await activeBanners(c.env.DB, Date.now())).filter((b) => b.kind === "launch").map((b) => b.productName ?? b.headline);
   return renderPage(c, {
     active: null,
     // The form carries a fresh idempotency key, so it is never cached; the page itself can be found in Google.
@@ -367,7 +369,7 @@ function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Reco
       path: "/pre-book",
       noindex: status !== 200,
     }),
-    body: (shop) => <PreBookPage shop={shop} values={values} errors={errors} />,
+    body: (shop) => <PreBookPage shop={shop} values={values} errors={errors} launches={launches} />,
   });
 }
 
