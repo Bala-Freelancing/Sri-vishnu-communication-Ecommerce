@@ -1,8 +1,8 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
-import { whatsAppLink } from "../../shared/india";
+import { telHref, whatsAppLink } from "../../shared/india";
 import { formatRupees } from "../../shared/money";
-import { MAX_QTY, type Order } from "../../shared/orders";
+import { FULFILMENT_LABEL, type Fulfilment, type Order } from "../../shared/orders";
 import type { ShopSettings } from "../../shared/settings";
 import { orderMessage, type LinePreview } from "../services/orders";
 import { ChatIcon } from "./Layout";
@@ -13,7 +13,36 @@ export interface OrderFormValues {
   name: string;
   phone: string;
   note: string;
+  fulfilment: Fulfilment;
 }
+
+/** Pickup or delivery, and what happens to the customer's details: shared by both order forms. */
+export const OrderChoices: FC<{ fulfilment: Fulfilment }> = ({ fulfilment }) => (
+  <>
+    <fieldset class="field choice-radios">
+      <legend>How would you like to receive it?</legend>
+      {(["pickup", "delivery"] as const).map((f) => (
+        <label>
+          <input type="radio" name="fulfilment" value={f} checked={fulfilment === f} />
+          {FULFILMENT_LABEL[f]}
+        </label>
+      ))}
+    </fieldset>
+    <p class="privacy-note">
+      We save your name, number and order so the shop can confirm it with you. When you continue, the order is sent to the shop on WhatsApp (a Meta service) from your own phone. We never sell your details or use them for marketing. <a href="/privacy">Privacy</a>
+    </p>
+  </>
+);
+
+/** Sets out that this is a request, not a sale: shown beside both order forms. */
+export const RequestNote: FC = () => (
+  <div class="request-note">
+    <p>
+      <strong>This is an order request.</strong> The shop calls or messages you to confirm stock, the final price and pickup or delivery. Your order is confirmed only then.
+    </p>
+    <p>No payment is taken on this website. You pay at the showroom, or on delivery.</p>
+  </div>
+);
 
 export interface OrderFormProps {
   line: LinePreview;
@@ -36,8 +65,8 @@ export const Field: FC<{ id: string; label: string; error?: string | undefined; 
 );
 
 export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
-  const out = line.stock <= 0;
-  const maxQty = Math.min(MAX_QTY, Math.max(1, line.stock));
+  const out = line.limit <= 0;
+  const maxQty = Math.max(1, line.limit);
   const qty = Math.min(Math.max(values.qty, 1), maxQty);
   const choice = [line.variantLabel, line.colourName].filter(Boolean).join(", ");
   return (
@@ -46,7 +75,7 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href={`/products/${line.productSlug}`}>‹ {line.productName}</a>
         </nav>
-        <h1>Place your order</h1>
+        <h1>Request this order</h1>
         <p class="lead">
           {line.productName}
           {choice ? ` · ${choice}` : ""}
@@ -79,7 +108,7 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
               </p>
             )}
             <Field id="qty" label="Quantity" error={errors.qty ?? errors.lines}>
-              <select id="qty" name="qty">
+              <select id="qty" name="qty" data-order-qty data-unit={String(line.pricePaise)}>
                 {Array.from({ length: maxQty }, (_, i) => i + 1).map((n) => (
                   <option value={String(n)} selected={n === qty}>
                     {n}
@@ -87,6 +116,12 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
                 ))}
               </select>
             </Field>
+            <p class="order-subtotal">
+              Estimated subtotal{" "}
+              <output for="qty" data-order-total>
+                {formatRupees(line.pricePaise * qty)}
+              </output>
+            </p>
             <Field id="name" label="Your name" error={errors.name}>
               <input id="name" name="name" value={values.name} maxlength={80} autocomplete="name" required aria-describedby={errors.name ? "name-error" : undefined} />
             </Field>
@@ -98,12 +133,14 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
                 {values.note}
               </textarea>
             </Field>
+            <OrderChoices fulfilment={values.fulfilment} />
+            <RequestNote />
             <p class="actions">
               <button class="btn btn-primary" type="submit">
-                Continue to WhatsApp
+                Send order request on WhatsApp
               </button>
             </p>
-            <p class="note">We save your order first, then open WhatsApp with the details typed in. You pay at the showroom or on delivery; nothing is charged here.</p>
+            <p class="note">We save your request first, then open WhatsApp with the details typed in.</p>
           </form>
         )}
       </div>
@@ -117,8 +154,8 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
     // cart.js removes these items from the browser's cart: they have been ordered.
     <section class="page order" data-ordered={order.items.map((i) => i.variantId).join(",")}>
       <div class="wrap narrow">
-        <h1>Order #{order.number} saved</h1>
-        <p class="lead">Thank you, {order.customerName}. One last step: send the order to {shop.shopName} on WhatsApp so the shop can confirm it.</p>
+        <h1>Order request #{order.number} saved</h1>
+        <p class="lead">Thank you, {order.customerName}. One last step: send the request to {shop.shopName} on WhatsApp. The shop then confirms stock, the final price and {order.fulfilment === "delivery" ? "delivery" : "pickup"} with you; nothing is paid on this website.</p>
         <ul class="order-lines">
           {order.items.map((i) => (
             <li>
@@ -129,21 +166,38 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
             </li>
           ))}
           <li class="order-total">
-            <span>Total</span>
+            <span>Estimated total</span>
             <strong>{formatRupees(order.totalPaise)}</strong>
           </li>
         </ul>
+        <p class="order-how">{order.fulfilment === "delivery" ? "You asked for delivery: the shop confirms the area and any charge." : "You will pick it up from the showroom."}</p>
         {href ? (
           <p class="actions">
             <a class="btn btn-wa" href={href} rel="noopener" target="_blank">
               <ChatIcon />
-              Send order on WhatsApp
+              Send order request on WhatsApp
             </a>
           </p>
         ) : (
           <p class="note">The shop's WhatsApp number is not set yet. Please call the shop and quote order #{order.number}.</p>
         )}
         <p class="note">Your order stays saved even if you do not send the message; the shop will see it and may call you on {order.customerPhone}.</p>
+        {/* WhatsApp may not open (no app, a desktop without WhatsApp, a blocked pop-up): the order is
+            already saved, and the customer can reach the shop another way with the same details. */}
+        <details class="order-recover">
+          <summary>WhatsApp didn't open?</summary>
+          <p>Your order #{order.number} is already saved with {shop.shopName}. You can:</p>
+          <ul>
+            {telHref(shop.phone) && (
+              <li>
+                Call the shop on <a href={telHref(shop.phone)}>{shop.phone}</a> and quote order #{order.number}.
+              </li>
+            )}
+            <li>Copy the details below into any message to the shop.</li>
+            <li>Come back to this page later: its address stays valid, so you can bookmark it.</li>
+          </ul>
+          <pre class="order-message">{orderMessage(shop.shopName, order)}</pre>
+        </details>
       </div>
     </section>
   );

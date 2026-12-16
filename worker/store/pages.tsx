@@ -7,9 +7,9 @@ import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, splitBrands, type ShopSettings } from "../../shared/settings";
 import type { StoreBanner } from "../services/banners";
 import type { StoreHeroSlide } from "../services/hero";
-import { ChatIcon, enquiryText, STORE_ASSET_VERSION } from "./Layout";
+import { ChatIcon, enquiryText, STORE_ASSET_VERSION, whatsAppDisplay } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
-import { mapsLink } from "./site";
+import { mapEmbed, mapsLink } from "./site";
 
 export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
   const href = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
@@ -26,6 +26,7 @@ export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop
 const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
+  const wa = whatsAppDisplay(shop);
   return (
     <dl class="details">
       {address && (
@@ -48,6 +49,16 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
           </dd>
         </div>
       )}
+      {wa && (
+        <div>
+          <dt>WhatsApp</dt>
+          <dd>
+            <a href={whatsAppLink(shop.whatsappNumber, enquiryText(shop))} rel="noopener" target="_blank">
+              {wa}
+            </a>
+          </dd>
+        </div>
+      )}
       {shop.email && (
         <div>
           <dt>Email</dt>
@@ -60,13 +71,13 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-/** Stock photos for the collection tiles (public/static/photos, see CREDITS.md). */
+/** Tile photos made from the shop's own product photos (scripts/showroom-tiles.py, see CREDITS.md). */
 const COLLECTION_PHOTOS: Record<Collection["slug"], { src: string; w: number; h: number }> = {
-  mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 1050 },
-  "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 934 },
-  "home-appliances": { src: "/static/photos/col-home.jpg", w: 1400, h: 933 },
-  wearables: { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
-  gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1400, h: 933 },
+  mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 700 },
+  "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 700 },
+  "home-appliances": { src: "/static/photos/col-home.jpg", w: 1000, h: 760 },
+  wearables: { src: "/static/photos/col-audio.jpg", w: 1000, h: 760 },
+  gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1000, h: 760 },
 };
 
 /** One name in the brand strip: a link when the brand has products in the store. */
@@ -142,8 +153,8 @@ const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
               <a href={collectionHref(col)}>
                 <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" decoding="async" />
                 <span class="bento-text">
-                  <span class="bento-name">{col.name}</span>
                   <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
+                  <span class="bento-name">{col.name}</span>
                 </span>
               </a>
             </li>
@@ -160,11 +171,11 @@ const CATEGORY_BANNERS = [
   { key: "tvs", title: "Smart TVs", line: "4K and QLED screens for every room", href: "/category/smart-tvs" },
   { key: "acs", title: "Air conditioners", line: "Inverter split and window ACs", href: "/category/air-conditioners" },
   { key: "washers", title: "Washing machines", line: "Front load, top load and semi-automatic", href: "/category/washing-machines" },
-  { key: "audio", title: "Audio", line: "Earbuds, headphones and speakers", href: "/category/audio-wearables" },
-  { key: "watches", title: "Smartwatches", line: "Apple Watch, Galaxy Watch and more", href: "/category/audio-wearables" },
+  { key: "audio", title: "Audio", line: "Earbuds, headphones and speakers", href: "/category/audio-wearables?type=audio" },
+  { key: "watches", title: "Smartwatches", line: "Apple Watch, Galaxy Watch and more", href: "/category/audio-wearables?type=smartwatches" },
   { key: "tablets", title: "Tablets", line: "iPad, Galaxy Tab, OnePlus Pad and more", href: "/category/tablets" },
   { key: "kitchen", title: "Kitchen appliances", line: "Mixers, ovens, kettles and cooktops", href: "/category/kitchen-appliances" },
-  { key: "airfryers", title: "Air fryers", line: "Crisp food with little or no oil", href: "/category/kitchen-appliances?q=air+fryer" },
+  { key: "airfryers", title: "Air fryers", line: "Crisp food with little or no oil", href: "/category/kitchen-appliances?type=air-fryers" },
 ] as const;
 
 /** The first screen: the category banners, full width. A swipeable row without JavaScript. */
@@ -291,6 +302,12 @@ const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
             <p class="spot-count" data-spot-count>
               1 / {items.length}
             </p>
+            <button class="spot-arrow spot-hold js-only" type="button" data-spot-hold aria-pressed="false" aria-label="Pause the banner" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path class="icon-pause" d="M7 5h3v14H7zM14 5h3v14h-3z" />
+                <path class="icon-play" d="M8 5v14l11-7z" />
+              </svg>
+            </button>
             <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous banner" hidden>
               ‹
             </button>
@@ -458,7 +475,7 @@ export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands:
         </p>
         <h3>How ordering works</h3>
         <ol class="plain-list">
-          <li>Add products to your cart, or tap “Order now” on a product.</li>
+          <li>Add products to your cart, or tap “Request order” on a product.</li>
           <li>Enter your name and mobile number. We save the order and open WhatsApp with the details filled in.</li>
           <li>The shop confirms price, stock and pickup or delivery with you. You pay at the showroom or on delivery.</li>
         </ol>
@@ -470,7 +487,7 @@ export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands:
             Contact &amp; directions
           </a>
         </p>
-        <img class="story-pic-wide" src="/static/photos/col-mobiles.jpg" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
+        <img class="story-pic-wide" src="/static/photos/col-mobiles.jpg" alt="" width={1400} height={700} loading="lazy" decoding="async" />
       </div>
     </section>
   </>
@@ -497,7 +514,8 @@ export const InfoPage: FC<{ title: string; intro: string; updated: string; secti
 
 export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
   <section class="page">
-    <div class="wrap">
+    <div class="wrap contact-grid">
+      <div>
       <h1>Contact &amp; directions</h1>
       <p class="lead">Message us on WhatsApp for prices and availability, or drop in to see the products in person.</p>
       <div class="actions">
@@ -521,6 +539,10 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
           )}
         </p>
       )}
+      </div>
+      {/* The showroom on a map, from the location in Shop details; the button above opens it in Maps. */}
+      {/* width/height give the frame its size before the stylesheet does: Google lays the map out for the size it is first given. */}
+      <iframe class="contact-map" src={mapEmbed(shop)} title={`Map: ${shop.shopName}`} width={640} height={480} loading="lazy" referrerpolicy="no-referrer-when-downgrade" />
     </div>
   </section>
 );

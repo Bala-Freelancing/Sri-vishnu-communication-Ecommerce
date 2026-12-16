@@ -2,7 +2,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { bookingInputSchema } from "../../shared/bookings";
-import { COLLECTIONS } from "../../shared/catalogue";
+import { categoryTypes, COLLECTIONS, PRICE_RANGES, type ListFilters } from "../../shared/catalogue";
 import { cartToOrderLines, parseCart, type CartLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 import { orderInputSchema } from "../../shared/orders";
@@ -13,13 +13,13 @@ import { createBooking, getBookingByToken } from "../services/bookings";
 import { previewCart } from "../services/cart";
 import { activeBanners } from "../services/banners";
 import { liveHeroSlides } from "../services/hero";
-import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, newArrivals, publishedSlugs, type SortKey } from "../services/catalogue";
+import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProductPage, listProducts, newArrivals, publishedSlugs, type ProductListPage, type SortKey } from "../services/catalogue";
 import { NEW_ARRIVALS } from "../../shared/home";
 import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
 import type { AppEnv } from "../types";
 import { BookingDonePage, PreBookPage, type BookingFormValues } from "./booking-pages";
 import { CartPage, type CartFormValues } from "./cart-pages";
-import { breadcrumbJsonLd, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
+import { breadcrumbJsonLd, PAGE_SIZE, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
 import { INFO_UPDATED, privacyText, shippingText, termsText, type InfoText } from "./info";
 import { OrderDonePage, OrderFormPage, type OrderFormValues } from "./order-pages";
 import { AboutPage, ContactPage, HomePage, InfoPage } from "./pages";
@@ -92,19 +92,41 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
   const brand = kind === "brand" && slug ? await findBrand(db, slug) : null;
   // Only groups of several categories have a page of their own; a single one is its category page.
   const collection = kind === "collection" ? (COLLECTIONS.find((x) => x.slug === slug && x.categories.length > 1) ?? null) : null;
+  // A collection that is now a single category (old links to /collections/wearables) moves to its category.
+  const single = kind === "collection" && !collection ? COLLECTIONS.find((x) => x.slug === slug) : undefined;
+  if (single) return c.redirect(`/category/${single.categories[0]}`, 301);
   if ((kind === "category" && !category) || (kind === "brand" && !brand) || (kind === "collection" && !collection)) return storeNotFound(c);
+  // A kind of product inside the category (Audio, Smartwatches, Air fryers); an unknown one is ignored.
+  const type = category ? (categoryTypes(category.slug).find((t) => t.slug === c.req.query("type")) ?? null) : null;
   const q = (c.req.query("q") ?? "").trim().slice(0, 60);
   const sortParam = c.req.query("sort") as SortKey;
   const sort: SortKey = SORTS.includes(sortParam) ? sortParam : "new";
-  // An empty search shows nothing rather than the whole catalogue.
-  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort });
+  // Filters from the address; unknown values are ignored. A brand page has no brand filter.
+  const brandParam = c.req.query("brand") ?? "";
+  const filters: ListFilters = {
+    brand: !brand && /^[a-z0-9-]{1,40}$/.test(brandParam) ? brandParam : null,
+    price: PRICE_RANGES.find((r) => r.key === c.req.query("price")) ?? null,
+    inStock: c.req.query("stock") === "in",
+  };
+  // A page past the end is a 404 (below); 1000 pages of 24 is far past any list this shop will have.
+  const pageNo = Math.min(Math.max(Math.floor(Number(c.req.query("page"))) || 1, 1), 1000);
+  // Filtering, counting, sorting and paging happen in the database. An empty search shows nothing
+  // rather than the whole catalogue.
+  const list: ProductListPage =
+    kind === "search" && !q
+      ? { products: [], total: 0, brands: [], prices: new Map(), inStock: 0, unfiltered: 0 }
+      : await listProductPage(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, kind: type?.slug }, filters, PAGE_SIZE, (pageNo - 1) * PAGE_SIZE);
+  if (pageNo > 1 && list.products.length === 0) return storeNotFound(c);
+  const filtered = filters.brand !== null || filters.price !== null || filters.inStock;
   const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
   const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
   return renderPage(c, {
     active: "products",
     categories,
     meta: (shop) => ({
-      title: category
+      title: type
+        ? `${type.name} — ${shop.shopName}`
+        : category
         ? `${category.name} — ${shop.shopName}`
         : collection
           ? `${collection.name} — ${shop.shopName}`
@@ -113,18 +135,26 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
           : kind === "search"
             ? `Search${q ? `: ${q}` : ""} — ${shop.shopName}`
             : `All products — ${shop.shopName}`,
-      description: category
+      description: type
+        ? `${type.name} in ${category!.name.toLowerCase()} with prices at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
+        : category
         ? `${category.blurb}. See prices and stock, and order on WhatsApp from ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`
         : collection
           ? `${inCollection.map((x) => x.name).join(", ")} with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
         : brand
           ? `${brand.name} products with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
           : `Phones, TVs and home appliances from leading brands, with prices and stock at ${shop.shopName}.`,
-      path: base,
-      // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
-      noindex: kind === "search" || q !== "" || sort !== "new",
+      // Each page of a plain list is its own canonical page; filtered and re-sorted ones are not indexed.
+      path: (() => {
+        const params = new URLSearchParams();
+        if (type) params.set("type", type.slug);
+        if (pageNo > 1) params.set("page", String(pageNo));
+        const qs = params.toString();
+        return qs ? `${base}?${qs}` : base;
+      })(),
+      noindex: kind === "search" || q !== "" || sort !== "new" || filtered,
     }),
-    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} q={q} sort={sort} base={base} />,
+    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} list={list} filters={filters} page={pageNo} q={q} sort={sort} base={base} type={type} />,
   });
 }
 
@@ -141,12 +171,25 @@ storeRoutes.get("/collections/:slug", slugged("collection"));
 storeRoutes.get("/products/:slug", async (c) => {
   const slug = c.req.param("slug");
   const product = SLUG.test(slug) ? await getProductBySlug(c.env.DB, slug) : null;
-  if (!product) return storeNotFound(c);
+  if (!product) {
+    // A product whose address changed: the old one moves permanently to the new one, keeping the query.
+    const moved = SLUG.test(slug)
+      ? await c.env.DB.prepare("SELECT p.slug FROM product_redirects r JOIN products p ON p.id = r.product_id WHERE r.old_slug = ?1 AND p.status = 'published'").bind(slug).first<{ slug: string }>()
+      : null;
+    if (moved) return c.redirect(`/products/${moved.slug}${new URL(c.req.url).search}`, 301);
+    return storeNotFound(c);
+  }
   const site = siteInfo(c);
   const id = (v: string | undefined) => (v && /^\d{1,9}$/.test(v) ? Number(v) : undefined);
   const path = `/products/${product.slug}`;
   const url = `${site.origin}${path}`;
   const firstImage = product.images[0]?.src;
+  // Related: the same category, the same brand first, never the product itself.
+  const sameCategory = await listProducts(c.env.DB, { categorySlug: product.category.slug, limit: 24 });
+  const related = sameCategory
+    .filter((p) => p.id !== product.id)
+    .sort((a, b) => Number(b.brand === product.brand.trim()) - Number(a.brand === product.brand.trim()))
+    .slice(0, 4);
   return renderPage(c, {
     active: "products",
     meta: (shop) => {
@@ -169,7 +212,7 @@ storeRoutes.get("/products/:slug", async (c) => {
         ],
       };
     },
-    body: (shop) => <ProductPage shop={shop} product={product} url={url} variantId={id(c.req.query("variant"))} colourId={id(c.req.query("colour"))} />,
+    body: (shop) => <ProductPage shop={shop} product={product} url={url} variantId={id(c.req.query("variant"))} colourId={id(c.req.query("colour"))} related={related} />,
   });
 });
 
@@ -178,6 +221,7 @@ storeRoutes.get("/products/:slug", async (c) => {
 storeRoutes.get("/contact", (c) =>
   renderPage(c, {
     active: "contact",
+    noFloat: true,
     meta: (shop) => ({
       title: `Contact & directions — ${shop.shopName}`,
       description: `Address, opening hours, phone and WhatsApp for ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`,
@@ -241,6 +285,7 @@ async function cartPage(c: Context<AppEnv>, values: CartFormValues, errors: Reco
   const preview = cart ? await previewCart(c.env.DB, cart) : null;
   return renderPage(c, {
     active: "cart",
+    noFloat: true,
     noStore: true,
     status,
     meta: (shop) => ({ title: `Your cart — ${shop.shopName}`, description: `Your cart at ${shop.shopName}.`, path: "/cart", noindex: true }),
@@ -248,7 +293,7 @@ async function cartPage(c: Context<AppEnv>, values: CartFormValues, errors: Reco
   });
 }
 
-storeRoutes.get("/cart", (c) => cartPage(c, { uid: crypto.randomUUID(), name: "", phone: "", note: "", cart: "" }, {}));
+storeRoutes.get("/cart", (c) => cartPage(c, { uid: crypto.randomUUID(), name: "", phone: "", note: "", fulfilment: "pickup", cart: "" }, {}));
 
 // ---- Orders: the single-item form, saving an order (single item or cart), and the confirmation page ----
 
@@ -257,15 +302,17 @@ async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId:
   if (!line) return storeNotFound(c);
   return renderPage(c, {
     active: "products",
+    noFloat: true,
     noStore: true,
     status,
-    meta: (shop) => ({ title: `Place your order — ${shop.shopName}`, description: `Order ${line.productName} from ${shop.shopName}.`, path: "/order", noindex: true }),
+    meta: (shop) => ({ title: `Request this order — ${shop.shopName}`, description: `Send an order request for ${line.productName} to ${shop.shopName}.`, path: "/order", noindex: true }),
     body: () => <OrderFormPage line={line} values={values} errors={errors} />,
   });
 }
 
 storeRoutes.get("/order", (c) =>
-  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: 1, name: "", phone: "", note: "" }, {}),
+  // The quantity chosen on the product page; the form keeps it within the stock and the order limit.
+  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: positiveId(c.req.query("qty")) ?? 1, name: "", phone: "", note: "", fulfilment: "pickup" }, {}),
 );
 
 /** Field errors from a failed order validation, keyed the way the forms show them. */
@@ -284,7 +331,7 @@ storeRoutes.post("/order", sameOriginOnly, smallBody, async (c) => {
   // A filled honeypot is a bot: answer as if it worked, save nothing.
   if (text("website") !== "") return c.redirect("/", 303);
   const uid = UID.test(text("uid")) ? text("uid") : crypto.randomUUID();
-  const contact = { name: text("name"), phone: text("phone"), note: text("note") };
+  const contact = { name: text("name"), phone: text("phone"), note: text("note"), fulfilment: text("fulfilment") === "delivery" ? ("delivery" as const) : ("pickup" as const) };
 
   // From the cart page: a JSON list of choices. From a product's order form: one variant.
   const fromCart = "cart" in body;
@@ -321,6 +368,7 @@ storeRoutes.get("/order/:token", async (c) => {
   if (!order) return storeNotFound(c);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     noStore: true,
     meta: (shop) => ({ title: `Order #${order.number} — ${shop.shopName}`, description: `Your order with ${shop.shopName}.`, path: `/order/${token}`, noindex: true }),
     body: (shop) => <OrderDonePage shop={shop} order={order} />,
@@ -329,9 +377,12 @@ storeRoutes.get("/order/:token", async (c) => {
 
 // ---- Pre-bookings for upcoming launches ----
 
-function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Record<string, string>, status: 200 | 400 | 429 = 200) {
+async function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Record<string, string>, status: 200 | 400 | 429 = 200) {
+  // Launches the owner has switched on are offered as suggestions in the product field.
+  const launches = (await activeBanners(c.env.DB, Date.now())).filter((b) => b.kind === "launch").map((b) => b.productName ?? b.headline);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     // The form carries a fresh idempotency key, so it is never cached; the page itself can be found in Google.
     noStore: true,
     status,
@@ -341,7 +392,7 @@ function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors: Reco
       path: "/pre-book",
       noindex: status !== 200,
     }),
-    body: (shop) => <PreBookPage shop={shop} values={values} errors={errors} />,
+    body: (shop) => <PreBookPage shop={shop} values={values} errors={errors} launches={launches} />,
   });
 }
 
@@ -373,6 +424,7 @@ storeRoutes.get("/pre-book/:token", async (c) => {
   if (!booking) return storeNotFound(c);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     noStore: true,
     meta: (shop) => ({ title: `Pre-booking ${booking.number} — ${shop.shopName}`, description: `Your pre-booking with ${shop.shopName}.`, path: `/pre-book/${token}`, noindex: true }),
     body: (shop) => <BookingDonePage shop={shop} booking={booking} />,

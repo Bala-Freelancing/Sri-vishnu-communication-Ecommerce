@@ -1,4 +1,5 @@
 import { HERO_MAX_SHOWN, type HeroKind, type HeroSlide } from "../../shared/hero";
+import { SHOWN_MRP } from "./catalogue";
 
 interface Row {
   id: number;
@@ -90,7 +91,7 @@ export async function liveHeroSlides(db: D1Database, now: number): Promise<Store
          SELECT * FROM hero_slides
           WHERE is_active = 1 AND (show_from IS NULL OR show_from <= ?1) AND (show_until IS NULL OR show_until > ?1)),
        v AS (
-         SELECT product_id, price_paise, mrp_paise,
+         SELECT product_id, price_paise, ${SHOWN_MRP},
                 ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY stock > 0 DESC, price_paise, position, id) AS rn
            FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT product_id FROM live))
        SELECT h.id, h.kind, h.image_key, h.image_tall_key, h.image_alt, h.headline, h.subtext, h.button_label, h.link,

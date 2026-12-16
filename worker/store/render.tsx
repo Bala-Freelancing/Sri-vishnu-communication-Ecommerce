@@ -23,6 +23,8 @@ export const storeSecurityHeaders = secureHeaders({
     imgSrc: ["'self'", "data:"],
     fontSrc: ["'self'"],
     connectSrc: ["'self'"],
+    // Only the Google map on the Contact page.
+    frameSrc: ["https://www.google.com"],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],
     formAction: ["'self'"],
@@ -44,6 +46,8 @@ export interface PageSpec {
   noStore?: boolean;
   /** Categories the route already loaded, so the footer doesn't load them again. */
   categories?: Category[];
+  /** No floating WhatsApp button (pages with forms). */
+  noFloat?: boolean;
 }
 
 export async function renderPage(c: Context<AppEnv>, spec: PageSpec) {
@@ -60,7 +64,7 @@ export async function renderPage(c: Context<AppEnv>, spec: PageSpec) {
   c.header("Cache-Control", status === 200 && !spec.noStore ? PAGE_CACHE : "no-store");
   if (site.noindex || meta.noindex) c.header("X-Robots-Tag", "noindex");
   return c.html(
-    <Layout meta={meta} shop={shop} site={site} active={spec.active} categories={categories} popup={offer ? <OfferPopup offer={offer} shop={shop} /> : undefined}>
+    <Layout meta={meta} shop={shop} site={site} active={spec.active} categories={categories} float={!spec.noFloat} popup={offer ? <OfferPopup offer={offer} shop={shop} /> : undefined}>
       {spec.body(shop)}
     </Layout>,
     status,

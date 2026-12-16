@@ -3,7 +3,7 @@
 // before launch; the date below changes whenever the text does.
 import type { ShopSettings } from "../../shared/settings";
 
-export const INFO_UPDATED = "10 December 2026";
+export const INFO_UPDATED = "16 December 2026";
 
 export interface InfoText {
   title: string;
@@ -23,7 +23,7 @@ export function privacyText(shop: ShopSettings): InfoText {
       {
         heading: "What we collect",
         paras: [
-          "When you place an order or a pre-booking, we save your name, your mobile number, the products you chose and any note you write.",
+          "When you send an order request or a pre-booking, we save your name, your mobile number, the products you chose, whether you want pickup or delivery, and any note you write.",
           "To stop abuse of the forms we also keep a one-way code made from your internet address. It cannot be turned back into the address.",
           "Your cart is kept only in your own browser until you send an order. We do not use advertising or tracking cookies.",
         ],
@@ -32,14 +32,18 @@ export function privacyText(shop: ShopSettings): InfoText {
         heading: "How we use it",
         paras: [
           "Only to confirm and fulfil your order or pre-booking: to call or message you about stock, price, pickup or delivery.",
-          "We do not sell or share your details with anyone for marketing.",
+          "The shop's staff can see your order in the shop's order book. We do not sell your details, and we do not share them with anyone for marketing.",
         ],
       },
       {
         heading: "WhatsApp",
         paras: [
-          "When you choose to send your order on WhatsApp, the message goes through WhatsApp, which has its own privacy policy. You can skip that step; your order stays saved with us.",
+          "When you continue to WhatsApp, your order (the products, total, your name, pickup or delivery and your note) is sent from your own WhatsApp account to the shop's number. WhatsApp is run by Meta and has its own privacy policy. You can skip that step: your order stays saved with us and the shop can call you instead.",
         ],
+      },
+      {
+        heading: "Map",
+        paras: ["The Contact page shows a Google map of the showroom, loaded from Google. Google's privacy policy applies to that map."],
       },
       {
         heading: "Your choices",

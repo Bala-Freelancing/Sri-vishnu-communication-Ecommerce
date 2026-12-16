@@ -101,7 +101,7 @@ describe("catalogue helpers", () => {
     expect(stockState(4)).toBe("in_stock");
   });
   it("preselects the asked variant, else the cheapest in stock, else the first", () => {
-    const v = (id: number, pricePaise: number, stock: number) => ({ id, label: String(id), mrpPaise: pricePaise, pricePaise, stock });
+    const v = (id: number, pricePaise: number, stock: number) => ({ id, label: String(id), mrpPaise: pricePaise, pricePaise, stock, stockChecked: true });
     const list = [v(1, 100, 0), v(2, 300, 5), v(3, 200, 5)];
     expect(pickVariant(list, 2)?.id).toBe(2);
     expect(pickVariant(list, 99)?.id).toBe(3);
@@ -338,13 +338,15 @@ describe("store catalogue pages", () => {
     expect(html).not.toContain('class="features"');
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toContain('href="/collections/home-appliances"');
-    expect(html).toContain('href="/collections/wearables"');
-    expect(html).toContain("Wearables &amp; accessories");
+    expect(html).toContain('href="/category/audio-wearables"');
+    expect(html).toContain("Audio &amp; wearables");
+    // Gadgets & others: tablets and accessories together, not tablets alone.
+    expect(html).toContain('href="/collections/gadgets"');
     expect(html).toContain('href="/category/tablets"');
     expect(html).toContain("/static/photos/col-home.jpg");
     // The showroom photo carries the visit card.
     expect(html).toMatch(/class="showroom"[\s\S]*?class="showroom-pic"[\s\S]*?Get directions/);
-    expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
+    expect(html).toMatch(/0 products<\/span><span class="bento-name">Smart TVs/);
     expect(html).toContain('href="/search"');
     expect(html).toContain('href="/cart"');
     expect(html).not.toContain("Secret Draft");

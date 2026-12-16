@@ -1,5 +1,14 @@
 /* Store look: white and porcelain, carbon text, one steel-blue accent.
    Inter is self-hosted (no third-party requests, works with the strict CSP). */
+/* Cormorant Garamond (SIL OFL), self-hosted: editorial headings (page and section titles, banners). */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/static/fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Cinzel (SIL OFL), self-hosted: the shop name, set in capitals like the logo. */
 @font-face {
   font-family: "Cinzel";
@@ -27,20 +36,24 @@
 }
 
 :root {
-  --ink: #141414; /* Carbon */
-  --ink-2: #3a3d40;
-  --ink-3: #666a6e;
-  --line: #dcdcd6;
-  --grey: #f5f5f2; /* Porcelain */
-  --blue: #003f63; /* Sri Vishnu blue, from the shop's own site: header, footer and main buttons */
-  --blue-dark: #002a43;
-  --navy-deep: #00182a;
-  --gold: #d9a520; /* the logo's eagle */
-  --gold-light: #f1cf6b;
-  --tile: #f2f2f2; /* product photo tiles */
-  --beige: #d8c4b0; /* selected version / colour */
-  --green: #1f8a43; /* "in stock" */
+  /* Luxury showroom palette (owner's brief): midnight navy, royal blue, champagne gold, ivory, charcoal. */
+  --ink: #202124; /* Charcoal */
+  --ink-2: #3c3f44;
+  --ink-3: #62666b;
+  --line: #e2ddd1;
+  --grey: #f8f6f0; /* Ivory bands */
+  --blue: #083a53; /* Royal blue: header, primary buttons */
+  --blue-dark: #062c40;
+  --navy-deep: #051a2b; /* Midnight navy: banner, footer band, overlays */
+  --gold: #c5a059; /* Champagne gold: active states, fine borders, brand accents (sparingly) */
+  --gold-light: #dcc08a;
+  --gold-dark: #947744; /* Dark gold: rules and large type */
+  --gold-text: #7a6238; /* gold for small text on white (contrast 5.6:1) */
+  --tile: #f2f1ed; /* product photo tiles */
+  --beige: #e6d6b8; /* selected version / colour */
+  --green: #1f7a3f; /* "in stock" */
   --wa: #25d366;
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --wrap: 1360px;
   color-scheme: light;
 }
@@ -140,7 +153,7 @@ h3 {
   z-index: 50;
   background: var(--blue);
   color: #fff;
-  border-bottom: 1px solid rgba(217, 165, 32, 0.35);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.35);
 }
 .hdr-in {
   display: grid;
@@ -152,10 +165,10 @@ h3 {
   padding: 0 clamp(20px, 3vw, 40px);
   min-height: 76px;
 }
-/* The shop name in Cinzel, the capitals of the logo; other serif marks keep the system serif. */
+/* The shop name in Cinzel, the capitals of the logo; editorial titles in Cormorant Garamond. */
 .ftr-name,
 .story-mark {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-family: var(--serif);
 }
 .brand-name,
 .ftr-name,
@@ -217,6 +230,125 @@ h3 {
 .nav a[aria-current="page"] {
   border-bottom-color: var(--gold);
   color: var(--gold-light);
+}
+/* Shop: a menu of every category under the header. */
+.nav-shop {
+  position: relative;
+}
+.nav-shop summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid transparent;
+  color: #fff;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.nav-shop summary::-webkit-details-marker {
+  display: none;
+}
+.nav-shop summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.nav-shop[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+.nav-shop summary:hover,
+.nav-shop summary[aria-current="page"],
+.nav-shop[open] summary {
+  border-bottom-color: var(--gold);
+  color: var(--gold-light);
+}
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: -20px;
+  z-index: 60;
+  min-width: 260px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  border-radius: 0 0 12px 12px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(5, 26, 43, 0.18);
+}
+.nav-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav .nav-panel a {
+  display: block;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.nav .nav-panel a:hover {
+  background: var(--grey);
+  color: var(--ink);
+}
+/* Search right in the header on wider screens; a search icon on phones. */
+.hdr-find {
+  display: flex;
+  align-items: center;
+  width: min(260px, 22vw);
+  margin-right: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.hdr-find:focus-within {
+  border-color: var(--gold);
+}
+.hdr-find input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 4px 0 16px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.hdr-find input::placeholder {
+  color: rgba(255, 255, 255, 0.66);
+}
+.hdr-find input:focus {
+  outline: none;
+}
+.hdr-find button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 38px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.hdr-find + .hdr-search {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .hdr-find {
+    display: none;
+  }
+  .hdr-find + .hdr-search {
+    display: inline-flex;
+  }
 }
 
 [hidden] {
@@ -424,7 +556,7 @@ h3 {
 }
 .ftr-in {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1.2fr;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 1.2fr));
   gap: 40px;
   max-width: var(--wrap);
   margin: 0 auto;
@@ -442,6 +574,13 @@ h3 {
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+}
+/* A long email address breaks inside its column instead of widening the page (768-1024px). */
+.ftr-col a,
+.ftr-col p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .ftr-col h2 {
   margin: 0 0 6px;
@@ -517,6 +656,15 @@ h3 {
   .nav {
     grid-area: nav;
     gap: 20px;
+  }
+  .nav-panel {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    max-height: 70svh;
+    overflow-y: auto;
+    border-radius: 12px;
   }
   .ftr-brand {
     grid-column: 1 / -1;
@@ -925,6 +1073,19 @@ h3 {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
+.order-subtotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #e6e6e6);
+  border-bottom: 1px solid var(--line, #e6e6e6);
+  font-weight: 500;
+}
+.order-subtotal output {
+  font-size: 22px;
+  font-weight: 700;
+}
 .order-total {
   font-size: 18px;
 }
@@ -1127,7 +1288,7 @@ h3 {
   position: relative;
   display: block;
   height: 100%;
-  border-radius: 24px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--grey);
   color: #fff;
@@ -1144,30 +1305,50 @@ h3 {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .bento a:hover img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
-/* The name sits on a white label so it reads on any photo. */
+/* The name sits on a quiet scrim at the foot of the photo, in the editorial serif. */
+.bento a::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(5, 26, 43, 0.78), rgba(5, 26, 43, 0));
+}
 .bento-text {
   position: absolute;
-  left: 16px;
-  top: 16px;
-  display: grid;
-  gap: 0;
-  max-width: calc(100% - 32px);
-  padding: 12px 18px;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--ink);
+  left: clamp(18px, 2vw, 28px);
+  right: clamp(18px, 2vw, 28px);
+  bottom: clamp(16px, 1.8vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: #fff;
 }
 .bento-name {
-  font-size: clamp(18px, 1.8vw, 24px);
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 34px);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 .bento-count {
-  font-size: 14px;
-  color: var(--ink-3);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+.bento a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento a:hover img {
+    transform: none;
+  }
 }
 .also {
   margin: 24px 0 0;
@@ -1539,12 +1720,14 @@ button.btn {
 
 /* ---------- Product lists: grey band + sidebar ---------- */
 .list-band {
-  padding: clamp(48px, 7vw, 96px) 0;
+  padding: clamp(28px, 4vw, 48px) 0;
   background: var(--grey);
   text-align: center;
 }
 .list-band h1 {
-  font-size: clamp(34px, 5vw, 56px);
+  font-variant-numeric: lining-nums;
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.6vw, 52px);
   font-weight: 500;
   letter-spacing: -0.02em;
 }
@@ -1558,7 +1741,7 @@ button.btn {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: clamp(28px, 4vw, 56px);
-  padding-top: 48px;
+  padding-top: 32px;
   padding-bottom: 24px;
 }
 .filters h2 {
@@ -1615,6 +1798,83 @@ button.btn {
 }
 .radio.on {
   box-shadow: inset 0 0 0 4px var(--ink);
+}
+/* Filters fold away on phones; cart.js opens them on wider screens and hides the toggle. */
+.filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filters-box[open] .filters-toggle {
+  margin-bottom: 16px;
+}
+.filters-auto .filters-toggle {
+  display: none;
+}
+.filters-title {
+  margin: 26px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.filter-count {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.list-count {
+  font-weight: 500;
+}
+.sort-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.sort-links span {
+  margin-right: 4px;
+  color: var(--ink-3);
+}
+.sort-links a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sort-links a:hover {
+  background: var(--grey);
+}
+.sort-links a[aria-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.active-filters .clear-all {
+  border-color: transparent;
+  text-decoration: underline;
+}
+.show-more {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 40px;
+  color: var(--ink-3);
+  font-size: 14px;
 }
 .list-main .grid {
   margin-top: 0;
@@ -1691,6 +1951,10 @@ button.btn {
 }
 .stock-out {
   color: var(--ink-3);
+}
+/* A placeholder count: no claim either way. */
+.stock-ask {
+  color: var(--ink-2);
 }
 .buy .price {
   margin-top: 10px;
@@ -1926,6 +2190,7 @@ button.btn {
 @media (max-width: 900px) {
   .list-layout {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
   .filters nav {
     overflow-x: auto;
@@ -1974,9 +2239,9 @@ button.btn {
 
 /* ---------- Display headings: the serif of the shop name, for the home page's big titles ---------- */
 .section-title.display {
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  font-size: clamp(34px, 4.6vw, 54px);
-  font-weight: 400;
+  font-family: var(--serif);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.08;
 }
@@ -2265,8 +2530,9 @@ button.btn {
   grid-template-areas: "eyebrow btn" "title btn" "line btn" "price btn";
   align-items: end;
   column-gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1240px) / 2)) 20px;
-  background: rgba(0, 24, 42, 0.78);
+  padding: 56px max(20px, calc((100vw - 1240px) / 2)) 22px;
+  /* The artwork fades into the navy of the words, with no hard edge. */
+  background: linear-gradient(to top, rgba(5, 26, 43, 0.94) 0%, rgba(5, 26, 43, 0.86) 58%, rgba(5, 26, 43, 0) 100%);
 }
 .cat-eyebrow {
   grid-area: eyebrow;
@@ -2279,8 +2545,8 @@ button.btn {
 .cat-title {
   grid-area: title;
   margin-top: 4px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(26px, 3vw, 42px);
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.4vw, 48px);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -2412,10 +2678,10 @@ button.btn {
   border-radius: 20px;
   background: #fff;
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(0, 24, 42, 0.35);
+  box-shadow: 0 24px 60px rgba(5, 26, 43, 0.35);
 }
 .offer::backdrop {
-  background: rgba(0, 24, 42, 0.62);
+  background: rgba(5, 26, 43, 0.62);
 }
 .offer-card {
   position: relative;
@@ -2455,7 +2721,7 @@ button.btn {
   padding: 22px 24px 26px;
 }
 .offer-eyebrow {
-  color: #9a7412;
+  color: var(--gold-text);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -2463,8 +2729,8 @@ button.btn {
 }
 .offer-title {
   padding-right: 36px;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: clamp(24px, 6vw, 30px);
+  font-family: var(--serif);
+  font-size: clamp(28px, 7vw, 34px);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -2677,5 +2943,904 @@ button.btn {
   }
   to {
     transform: scale(1.05);
+  }
+}
+
+/* Inside a category: its kinds (Audio, Smartwatches, Air fryers), indented under it. */
+.radio-list.sub {
+  margin: 4px 0 6px 26px;
+}
+/* Filters in force above the grid, each removable. */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.active-filters a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.active-filters a:hover {
+  border-color: var(--ink);
+}
+.empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 20px;
+  list-style: none;
+}
+
+/* The top banner's pause / play button. */
+.spot-hold .icon-play,
+.spot-hold[aria-pressed="true"] .icon-pause {
+  display: none;
+}
+.spot-hold[aria-pressed="true"] .icon-play {
+  display: inline;
+}
+
+/* Tablets: the full shop name on its own row, and the banner's words below the picture so they
+   never cover the artwork's own lettering. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .hdr-in {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "brand brand" "nav search";
+    gap: 2px 16px;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 4px;
+  }
+  .brand {
+    grid-area: brand;
+    justify-self: center;
+    max-width: 100%;
+  }
+  .nav {
+    grid-area: nav;
+  }
+  .hdr-tools {
+    grid-area: search;
+  }
+  .cat-text {
+    position: static;
+    padding-top: 16px;
+    padding-bottom: 0;
+    background: none;
+  }
+}
+
+/* Product page: what is being ordered when there is one version or colour, and the model number. */
+.buy-model {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.buy-config {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+.buy-config div {
+  display: flex;
+  gap: 8px;
+}
+.buy-config dt {
+  color: var(--ink-3);
+}
+.buy-config dd {
+  margin: 0;
+  font-weight: 600;
+}
+.to-confirm {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.related {
+  border-top: 1px solid var(--line);
+}
+
+/* Order forms: pickup or delivery, the privacy line and the "request, not a sale" note. */
+.choice-radios {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice-radios legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.choice-radios label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.choice-radios input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+.privacy-note {
+  margin: -6px 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.request-note {
+  padding: 14px 16px;
+  border-left: 3px solid var(--gold);
+  background: var(--grey);
+  font-size: 14px;
+}
+.request-note p {
+  margin: 0;
+}
+.request-note p + p {
+  margin-top: 6px;
+}
+.cart-continue {
+  margin-top: 18px;
+}
+.cart-continue a {
+  color: var(--ink);
+}
+
+/* Content pages: titles in the editorial serif; product names stay in Inter (functional type). */
+.page:not(.product) h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
+}
+.page:not(.product) h2 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+}
+/* Contact: the details beside the map. */
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.contact-map {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--grey);
+}
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pre-booking: what happens next, as numbered steps. */
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  padding-left: 40px;
+  color: var(--ink-2);
+}
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.booking-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--gold);
+  background: var(--grey);
+}
+.booking-status span {
+  color: var(--ink-3);
+}
+
+/* ---------- Final refinements (owner's review) ---------- */
+/* Top banner controls: every category tab visible on wide screens, quieter shapes. */
+.cat-hero .spot-tabs {
+  gap: 6px;
+}
+.cat-hero .spot-tabs a {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13.5px;
+}
+.cat-hero .spot-tabs a:hover {
+  border-color: rgba(197, 160, 89, 0.6);
+  color: #fff;
+}
+.cat-hero .spot-tabs a[aria-current="true"] {
+  border-color: var(--gold);
+  background: rgba(197, 160, 89, 0.16);
+  color: var(--gold-light);
+}
+.cat-hero .spot-arrow {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 20px;
+}
+.cat-hero .spot-arrow:hover {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+}
+.cat-hero .spot-arrow:focus-visible,
+.cat-hero .spot-tabs a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (min-width: 1025px) {
+  .cat-hero .spot-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* Below that, the tabs scroll on their own row (with a fade showing there are more) and the
+   counter, pause and arrows sit on the left of the next row, clear of the WhatsApp button. */
+@media (max-width: 1024px) {
+  .cat-hero .spot-nav {
+    flex-wrap: wrap;
+  }
+  .cat-hero .spot-tabs {
+    flex-basis: 100%;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+    padding-right: 24px;
+  }
+  .cat-hero .spot-count {
+    order: 1;
+    margin: 0 4px 0 0;
+  }
+  .cat-hero .spot-hold,
+  .cat-hero .spot-arrow {
+    order: 2;
+  }
+}
+/* Tablets and phones: the artwork fades into the navy band below it. */
+@media (max-width: 1024px) {
+  .cat-slide picture {
+    position: relative;
+    display: block;
+  }
+  .cat-slide picture::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 22%;
+    background: linear-gradient(to top, var(--navy-deep), rgba(5, 26, 43, 0));
+    pointer-events: none;
+  }
+}
+
+/* Explore the showroom: 10px corners, the count and the name in the same place on every tile. */
+.bento a {
+  border-radius: 10px;
+  background: #ebebea;
+}
+/* A solid navy band at the foot of every tile: the same place, size and alignment on each. */
+.bento-text {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 14px clamp(18px, 2vw, 26px) 16px;
+  background: var(--navy-deep);
+}
+.bento-count {
+  padding: 0;
+  border: 0;
+  color: var(--gold-light);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.bento-name {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+}
+.bento a::after {
+  content: none;
+}
+.bento img {
+  height: calc(100% - 78px);
+}
+
+/* The floating WhatsApp button never covers the banner's controls, forms or the footer. */
+.wa-float {
+  transition: opacity 0.2s, transform 0.2s;
+}
+.wa-float.is-clear {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .wa-float {
+    right: 14px;
+    bottom: 14px;
+    width: 50px;
+    height: 50px;
+  }
+  /* Room at the end of the page so nothing sits under the button. */
+  main {
+    padding-bottom: 24px;
+  }
+}
+
+/* Cart: the estimate stands out beside a full-width send button. */
+.cart-total strong {
+  font-size: 24px;
+}
+.cart-form-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+.cart-form-total small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.cart-form-total strong {
+  font-size: 28px;
+  font-weight: 700;
+}
+.cart-form .actions .btn-block {
+  width: 100%;
+}
+.cart-form .actions {
+  display: block;
+}
+
+/* Order confirmation: how it will be received, and what to do if WhatsApp does not open. */
+.order-how {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.order-recover {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.order-recover summary {
+  font-weight: 500;
+  cursor: pointer;
+}
+.order-recover ul {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+.order-message {
+  margin: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--grey);
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  user-select: all;
+}
+
+/* ==========================================================================
+   Module 30 — final refinements
+   One set of corners and control sizes: 6px for buttons, fields and chips; 10px for photos,
+   cards and tiles; 14px for large panels. Controls are 44px tall (48px full width).
+   ========================================================================== */
+:root {
+  --r-ctl: 6px;
+  --r-pic: 10px;
+  --r-panel: 14px;
+}
+.btn,
+.btn-block {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-ctl);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.btn-block {
+  min-height: 48px;
+}
+.btn.is-sending {
+  opacity: 0.6;
+  cursor: progress;
+}
+.hdr-find,
+.tools input[type="search"],
+.filter-search input,
+.field input,
+.field select,
+.field textarea,
+.choices a,
+.chips a,
+.active-filters a,
+.sort-links a,
+.brand-links a,
+.filters-toggle,
+.filters .radio-list a {
+  border-radius: var(--r-ctl);
+}
+.card-pic,
+.cart-pic,
+.thumbs a,
+.bento a,
+.gallery-main {
+  border-radius: var(--r-pic);
+}
+.visit,
+.showroom,
+.split,
+.about-pic,
+.cart-form,
+.contact-map,
+.offer,
+.order-recover {
+  border-radius: var(--r-panel);
+}
+
+/* ---- Product lists: numbered pages ---- */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 48px 0 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.pager ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager ol a,
+.pager-gap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+}
+.pager-gap {
+  border-color: transparent;
+  color: var(--ink-3);
+}
+.pager ol a:hover {
+  border-color: var(--ink);
+}
+.pager ol a[aria-current="page"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+.pager-step {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+a.pager-step:hover {
+  text-decoration: underline;
+}
+.pager .pager-step:last-of-type {
+  justify-self: end;
+}
+.pager-count {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ---- Product lists: "Sort by" is a compact menu where the filters fold away ---- */
+.sort-menu {
+  display: none;
+}
+@media (max-width: 900px) {
+  .list-layout {
+    position: relative;
+    gap: 16px;
+    padding-top: 20px;
+  }
+  .filters-toggle {
+    min-width: 112px;
+    justify-content: center;
+    gap: 8px;
+    border-color: var(--ink);
+  }
+  .sort-links {
+    display: none;
+  }
+  .sort-menu {
+    display: block;
+    position: absolute;
+    top: 20px;
+    left: 136px;
+    z-index: 5;
+  }
+  .sort-menu summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 112px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--ink);
+    border-radius: var(--r-ctl);
+    background: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sort-menu summary::-webkit-details-marker,
+  .filters-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .sort-menu summary::after,
+  .filters-toggle::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sort-menu[open] summary::after,
+  .filters-box[open] .filters-toggle::after {
+    margin-top: 3px;
+    transform: rotate(225deg);
+  }
+  .sort-menu nav {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-ctl);
+    background: #fff;
+  }
+  .sort-menu nav a {
+    padding: 11px 12px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .sort-menu nav a[aria-current] {
+    background: var(--grey);
+    font-weight: 600;
+  }
+  .list-tools {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+}
+
+/* ---- Explore the showroom on phones and tablets: the photo whole, a compact navy label under it ---- */
+@media (max-width: 800px) {
+  .bento {
+    grid-auto-rows: auto;
+    gap: 12px;
+  }
+  .bento li {
+    display: flex;
+  }
+  .bento a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    background: var(--navy-deep);
+  }
+  .bento img {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    background: #ebebea;
+  }
+  .bento li:nth-child(1) img {
+    aspect-ratio: 2 / 1;
+  }
+  .bento-text {
+    position: static;
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    max-width: none;
+    padding: 10px 12px 12px;
+    border-radius: 0;
+  }
+  .bento-count {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .bento-name {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 380px) {
+  .bento-name {
+    font-size: 16px;
+  }
+}
+
+/* ---- Product page on phones: less empty space, a calmer gallery and a sticky action bar ---- */
+.buy-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .page {
+    padding-top: 32px;
+  }
+  .page.product {
+    padding-top: 16px;
+    padding-bottom: 104px;
+  }
+  .product .crumbs {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .product-grid {
+    gap: 20px;
+  }
+  .buy-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .buy-bar.is-away {
+    transform: translateY(110%);
+  }
+  .buy-bar [data-add-to-cart] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .buy-bar .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .buy-bar-price {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .buy-bar-price strong {
+    font-size: 17px;
+  }
+  .buy-bar-price span,
+  .buy-bar-added {
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .buy-bar-added {
+    color: var(--blue);
+    font-weight: 600;
+  }
+  /* The bar takes the place of the floating WhatsApp button on product pages. */
+  body:has(.buy-bar) .wa-float {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .buy-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .buy-bar [data-add-to-cart] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buy-bar {
+    transition: none;
+  }
+}
+
+/* The shop name is never cut short on the narrowest phones. */
+@media (max-width: 380px) {
+  .brand-name {
+    font-size: 14.5px;
+    letter-spacing: 0.03em;
+  }
+  .brand img {
+    width: 38px;
+  }
+}
+@media (max-width: 340px) {
+  .brand-name {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .brand img {
+    width: 34px;
+  }
+}
+@media (max-width: 400px) {
+  .topbar {
+    font-size: 12px;
+  }
+  .topbar-in {
+    gap: 10px;
+  }
+  .topbar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .topbar a {
+    white-space: nowrap;
+  }
+}
+.topbar-short {
+  display: none;
+}
+@media (max-width: 400px) {
+  .topbar p {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .topbar-long {
+    display: none;
+  }
+  .topbar-short {
+    display: inline;
+  }
+  .topbar-in {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/* Breadcrumb links are told apart from the current page by more than colour. */
+.crumbs a {
+  text-decoration: underline;
+  text-decoration-color: #c9c3b6;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.crumbs a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Phones: Previous and Next on one row, the page numbers on the next, wrapping if needed. */
+@media (max-width: 560px) {
+  .pager {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pager ol {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pager .pager-step:last-of-type {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pager ol a,
+  .pager-gap {
+    min-width: 40px;
+    height: 40px;
+  }
+}
+
+/* Every section title in the editorial serif, as the page titles are: one heading voice across the store. */
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.2vw, 46px);
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+/* Product page on wider screens: the photos stay in view while the details scroll past. */
+@media (min-width: 901px) {
+  .product .gallery {
+    position: sticky;
+    top: 112px;
+    align-self: start;
+  }
+}
+
+/* Contact: the map fills its whole column, as tall as the details beside it (at least 4:3). */
+.contact-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (min-width: 901px) {
+  .contact-grid {
+    align-items: stretch;
+  }
+  .contact-map {
+    height: 100%;
+    min-height: 460px;
+    aspect-ratio: auto;
   }
 }

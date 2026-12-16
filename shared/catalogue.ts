@@ -14,6 +14,8 @@ export interface Variant {
   mrpPaise: number;
   pricePaise: number;
   stock: number;
+  /** False while the stock is a placeholder the owner has not set or confirmed. */
+  stockChecked: boolean;
 }
 
 export interface Colour {
@@ -50,7 +52,10 @@ export interface ProductSummary {
   fromPricePaise: number;
   /** MRP of that same cheapest variant. */
   fromMrpPaise: number;
+  /** Some version is in stock by a count the owner set or confirmed (the "In stock" filter). */
   inStock: boolean;
+  /** Some version can be ordered (any stock above 0, confirmed or not). */
+  orderable: boolean;
 }
 
 export interface ProductDetail {
@@ -145,10 +150,30 @@ export const COLLECTIONS = [
   { slug: "mobiles", name: "Mobiles", categories: ["mobiles"] },
   { slug: "smart-tvs", name: "Smart TVs", categories: ["smart-tvs"] },
   { slug: "home-appliances", name: "Home Appliances", categories: ["refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"] },
-  { slug: "wearables", name: "Wearables & accessories", categories: ["audio-wearables", "accessories"] },
-  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets"] },
+  { slug: "wearables", name: "Audio & wearables", categories: ["audio-wearables"] },
+  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets", "accessories"] },
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
+/**
+ * Kinds of product inside a category, set on each product in admin (products.kind).
+ * `/category/audio-wearables?type=smartwatches` lists the watches.
+ */
+export const CATEGORY_TYPES = [
+  { category: "audio-wearables", slug: "audio", name: "Audio" },
+  { category: "audio-wearables", slug: "smartwatches", name: "Smartwatches" },
+  { category: "kitchen-appliances", slug: "air-fryers", name: "Air fryers" },
+] as const;
+export type CategoryType = (typeof CATEGORY_TYPES)[number];
+/** A product's kind inside its category (products.kind); "" when its category has none or it is not set. */
+export const PRODUCT_KINDS = ["", "audio", "smartwatches", "air-fryers"] as const;
+export type ProductKind = (typeof PRODUCT_KINDS)[number];
+// Every type slug must be a kind the database allows (migration 0017's CHECK).
+const _kindsCovered: readonly ProductKind[] = CATEGORY_TYPES.map((t) => t.slug);
+void _kindsCovered;
+export const categoryTypes = (categorySlug: string) => CATEGORY_TYPES.filter((t) => t.category === categorySlug);
+/** Categories whose kinds cover every product: a product there must have one (Audio or Smartwatches). */
+export const KIND_REQUIRED: readonly string[] = ["audio-wearables"];
+
 export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
 
 /** A product in the home page spotlight, priced from its best version. */
@@ -171,3 +196,21 @@ export interface SpotlightProduct {
 export const SPOTLIGHT_MAX = 6;
 /** How many of the newest products fill the spotlight when the owner has picked none. */
 export const SPOTLIGHT_FALLBACK = 4;
+
+/** Price bands for the list filters, on the "from" price (the cheapest version), in paise. */
+export const PRICE_RANGES = [
+  { key: "under-10k", label: "Under ₹10,000", min: 0, max: 1_000_000 },
+  { key: "10k-25k", label: "₹10,000 – ₹25,000", min: 1_000_000, max: 2_500_000 },
+  { key: "25k-50k", label: "₹25,000 – ₹50,000", min: 2_500_000, max: 5_000_000 },
+  { key: "50k-1l", label: "₹50,000 – ₹1,00,000", min: 5_000_000, max: 10_000_000 },
+  { key: "over-1l", label: "Over ₹1,00,000", min: 10_000_000, max: Number.MAX_SAFE_INTEGER },
+] as const;
+export type PriceRange = (typeof PRICE_RANGES)[number];
+
+/** The filters a product list can carry in its address (all optional). */
+export interface ListFilters {
+  brand: string | null;
+  price: PriceRange | null;
+  inStock: boolean;
+}
+

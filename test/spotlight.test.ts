@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AdminProduct } from "../shared/products";
@@ -169,9 +169,12 @@ describe("collections", () => {
     expect(html).toContain('<link rel="canonical" href="http://localhost/collections/home-appliances"');
   });
 
-  it("has no page for a single-category collection or an unknown one", async () => {
-    expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(404);
-    expect((await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).status).toBe(404);
+  it("sends a single-category collection to its category, and has no page for an unknown one", async () => {
+    const moved = await app.request(`${ORIGIN}/collections/wearables`, {}, ctx.env);
+    expect(moved.status).toBe(301);
+    expect(moved.headers.get("Location")).toBe("/category/audio-wearables");
+    expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(301);
+    expect((await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).status).toBe(200);
     expect((await app.request(`${ORIGIN}/collections/nothing`, {}, ctx.env)).status).toBe(404);
     const xml = await (await app.request(`${ORIGIN}/sitemap.xml`, {}, ctx.env)).text();
     expect(xml).toContain("/collections/home-appliances</loc>");
@@ -206,17 +209,31 @@ describe("brands in the showroom", () => {
 });
 
 describe("store header", () => {
+  it("has a Shop menu of every category, a header search and a banner pause button", async () => {
+    const html = await home();
+    const menu = html.match(/<details class="nav-shop">[\s\S]*?<\/details>/)![0];
+    expect(menu).toContain("<summary");
+    expect(menu).toContain('href="/products">All products');
+    for (const slug of ["mobiles", "smart-tvs", "accessories"]) expect(menu).toContain(`href="/category/${slug}"`);
+    expect(html).toMatch(/<form class="hdr-find" method="get" action="\/search" role="search"><label class="sr" for="hdr-q">/);
+    expect(html).toContain('data-spot-hold="true" aria-pressed="false" aria-label="Pause the banner" hidden=""');
+    // The editorial serif is served by the shop itself.
+    const css = readFileSync(path.join(__dirname, "..", "public", "static", "store.css"), "utf8");
+    expect(css).toContain('url("/static/fonts/cormorant-garamond-latin-wght-normal.woff2")');
+    expect(statSync(path.join(__dirname, "..", "public", "static", "fonts", "cormorant-garamond-latin-wght-normal.woff2")).size).toBeGreaterThan(20_000);
+  });
+
   it("shows the logo, the shop name and both shop numbers once each", async () => {
     await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '99407 97694', whatsapp_number = '919943697694' WHERE id = 1").run();
     let html = await home();
     expect(html).toContain('src="/static/logo-eagle.png"');
     expect(html).toMatch(/class="brand-name">[^<]+</);
-    expect(html).toContain("Call us: <a href=\"tel:");
-    expect(html).toContain("99407 97694, 99436 97694");
+    // Each number is its own call link.
+    expect(html).toMatch(/Call us: <\/span><a href="tel:\+?9?1?9940797694">99407 97694<\/a>, <a href="tel:\+?9?1?9943697694">99436 97694<\/a>/);
     // The same number for calls and WhatsApp is listed once.
     await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '+91 99436 97694' WHERE id = 1").run();
     html = await home();
-    expect(html).not.toContain(", 99436 97694");
+    expect(html).not.toContain(">99436 97694</a>");
     expect(html).toContain("+91 99436 97694");
   });
 });

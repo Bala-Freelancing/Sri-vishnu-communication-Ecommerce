@@ -15,6 +15,8 @@ export interface StockRow {
   label: string;
   pricePaise: number;
   stock: number;
+  /** False while the count is the starter catalogue's placeholder; the store then says "Check showroom availability". */
+  stockChecked: boolean;
   /** Version's last change: sent back with an edit so two tabs cannot overwrite each other. */
   updatedAt: number;
 }

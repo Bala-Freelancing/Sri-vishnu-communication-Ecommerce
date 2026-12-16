@@ -79,8 +79,19 @@ document.querySelectorAll("[data-spotlight]").forEach((root) => {
     go(index + step);
     restart();
   });
+  // The visitor's own pause button wins over hover and focus.
+  let held = false;
+  const hold = root.querySelector("[data-spot-hold]");
+  if (hold && (calm || n < 2)) hold.remove();
+  hold?.addEventListener("click", () => {
+    held = !held;
+    hold.setAttribute("aria-pressed", String(held));
+    hold.setAttribute("aria-label", held ? "Play the banner" : "Pause the banner");
+    pause(held);
+  });
   // Stop moving while the visitor is reading or using it.
   const pause = (on) => {
+    on = on || held;
     paused = on;
     root.classList.toggle("is-paused", on);
     if (!on) restart(); // a fresh full interval, matching the restarted progress bar
@@ -102,12 +113,15 @@ document.querySelectorAll("[data-spotlight]").forEach((root) => {
   "use strict";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
   const items = document.querySelectorAll("main > section:not(.spotlight):not(.cat-hero), main > .section");
+  const show = (el) => {
+    el.classList.add("is-in");
+    seen.unobserve(el);
+  };
   const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add("is-in");
-        seen.unobserve(e.target);
+        // In view, or already scrolled past (a jump with End, an anchor or find-in-page): show it.
+        if (e.isIntersecting || e.boundingClientRect.top < 0) show(e.target);
       }
     },
     { rootMargin: "0px 0px -8% 0px" },
@@ -116,4 +130,20 @@ document.querySelectorAll("[data-spotlight]").forEach((root) => {
     el.classList.add("reveal");
     seen.observe(el);
   });
+  // A jump far down the page skips sections without crossing them: never leave one hidden above.
+  let pending = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        for (const el of items) if (!el.classList.contains("is-in") && el.getBoundingClientRect().top < window.innerHeight) show(el);
+      });
+    },
+    { passive: true },
+  );
+  // Printing shows everything.
+  window.addEventListener("beforeprint", () => items.forEach(show));
 })();

@@ -1,10 +1,11 @@
 import {
-  brandSlug, SPOTLIGHT_MAX, SPOTLIGHT_FALLBACK,
+  brandSlug, PRICE_RANGES, SPOTLIGHT_MAX, SPOTLIGHT_FALLBACK,
+  type ListFilters, type ProductKind,
   type Brand, type Category, type Colour, type ProductDetail, type ProductImage, type ProductSummary, type SpecRow, type SpotlightProduct, type Variant,
 } from "../../shared/catalogue";
 import { likePattern } from "../lib/db";
 
-/** Most products one list page ever loads. The shop has about 50 to 100. */
+/** Most products a single call returns (home rows, related products). List pages page in SQL instead. */
 export const LIST_LIMIT = 200;
 
 export type SortKey = "new" | "price-low" | "price-high";
@@ -17,6 +18,8 @@ export interface ListOptions {
   brandNames?: string[] | undefined;
   /** Search words matched against name and tagline. */
   q?: string;
+  /** A kind of product inside the category (products.kind, see CATEGORY_TYPES). */
+  kind?: ProductKind | undefined;
   sort?: SortKey;
   limit?: number;
   /** Only the products the owner picked for New arrivals, in the owner's order. */
@@ -44,6 +47,7 @@ interface VariantRow {
   mrp_paise: number;
   price_paise: number;
   stock: number;
+  stock_checked?: number;
 }
 interface ImageRow {
   id: number;
@@ -60,8 +64,19 @@ export function cheapest(variants: Pick<VariantRow, "price_paise" | "mrp_paise" 
   return pool.reduce<(typeof variants)[number] | undefined>((b, v) => (!b || v.price_paise < b.price_paise ? v : b), undefined);
 }
 
-/** Published products as list cards. Three queries however many products there are. */
-export async function listProducts(db: D1Database, opts: ListOptions = {}): Promise<ProductSummary[]> {
+/**
+ * The MRP the store shows: the real one once the owner entered or checked it, else the selling price, so
+ * no discount is claimed from the starter catalogue's researched MRPs (product_variants.mrp_checked).
+ */
+export const SHOWN_MRP = "CASE WHEN mrp_checked = 1 THEN mrp_paise ELSE price_paise END AS mrp_paise";
+
+// The "from" price (cheapest in-stock version, else the cheapest; the same as cheapest()) and
+// whether a version is in stock by a count the owner confirmed, as SQL on a products row `p`.
+const FROM_PRICE = `COALESCE((SELECT v.price_paise FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1 ORDER BY v.stock > 0 DESC, v.price_paise LIMIT 1), 0)`;
+const CONFIRMED_IN_STOCK = `EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1 AND v.stock > 0 AND v.stock_checked = 1)`;
+
+/** WHERE clauses for which products a list covers, and its order (price, search relevance or newest). */
+function scope(opts: ListOptions) {
   const where = ["p.status = 'published'"];
   const binds: unknown[] = [];
   if (opts.categorySlug) {
@@ -77,26 +92,157 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
     binds.push(JSON.stringify(opts.brandNames));
   }
   if (opts.newArrivals) where.push("p.new_arrival_position IS NOT NULL");
-  const words = (opts.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+  if (opts.kind) {
+    where.push("p.kind = ?");
+    binds.push(opts.kind);
+  }
+  const phrase = (opts.q ?? "").trim().replace(/\s+/g, " ");
+  const words = phrase.split(" ").filter(Boolean).slice(0, 5);
   for (const w of words) {
     where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')");
     binds.push(likePattern(w), likePattern(w), likePattern(w));
   }
-  const { results: products } = await db
+  // Searching: best match first. The whole name, then a name that starts with the words (with or
+  // without the brand), then the words as one phrase in the name, then every word somewhere in the
+  // name; a match only in the tagline or brand comes last, and accessories follow the products
+  // they go with ("iPhone" lists iPhones before iPhone chargers).
+  const orderBinds: unknown[] = [];
+  let order = opts.newArrivals ? "p.new_arrival_position, p.id" : "p.created_at DESC, p.id DESC";
+  if (opts.sort === "price-low" || opts.sort === "price-high") {
+    // Products with no price yet go last whichever way the list is sorted.
+    order = `${FROM_PRICE} = 0, ${FROM_PRICE} ${opts.sort === "price-low" ? "ASC" : "DESC"}, ${order}`;
+  } else if (words.length && !opts.newArrivals) {
+    const esc = (v: string) => v.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const allInName = words.map(() => "p.name LIKE ? ESCAPE '\\'").join(" AND ");
+    order = `CASE
+        WHEN lower(p.name) = lower(?) THEN 0
+        WHEN p.name LIKE ? ESCAPE '\\' OR (p.brand || ' ' || p.name) LIKE ? ESCAPE '\\' OR p.name LIKE ? ESCAPE '\\' THEN 1
+        WHEN p.name LIKE ? ESCAPE '\\' THEN 2
+        WHEN ${allInName} THEN 3
+        ELSE 4 END,
+      c.slug = 'accessories', ${order}`;
+    orderBinds.push(phrase, `${esc(phrase)}%`, `${esc(phrase)}%`, `% ${esc(phrase)}%`, likePattern(phrase), ...words.map(likePattern));
+  }
+  return { where, binds, order, orderBinds };
+}
+
+/** Published products as list cards. Three queries however many products there are. */
+export async function listProducts(db: D1Database, opts: ListOptions = {}): Promise<ProductSummary[]> {
+  const { where, binds, order, orderBinds } = scope(opts);
+  const { results } = await db
     .prepare(
       `SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name
        FROM products p JOIN categories c ON c.id = p.category_id
        WHERE ${where.join(" AND ")}
-       ORDER BY ${opts.newArrivals ? "p.new_arrival_position, p.id" : "p.created_at DESC, p.id DESC"} LIMIT ?`,
+       ORDER BY ${order} LIMIT ?`,
     )
-    .bind(...binds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
+    .bind(...binds, ...orderBinds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
     .all<SummaryRow>();
-  if (!products.length) return [];
+  return cardsFor(db, results);
+}
 
+/** One page of a product list with its filters applied, and the counts the filter sidebar shows. */
+export interface ProductListPage {
+  /** The page of products that pass the filters (`limit` from `offset`). */
+  products: ProductSummary[];
+  /** How many products pass the filters. */
+  total: number;
+  /** For each filter choice, how many products a click would show (the other filters applied). */
+  brands: { slug: string; name: string; count: number }[];
+  prices: Map<string, number>;
+  inStock: number;
+  /** How many products the list has before the filters. */
+  unfiltered: number;
+}
+
+type Clause = readonly [sql: string, binds: readonly unknown[]];
+
+/** Clauses joined with AND ("1" when there are none), with their binds in order. */
+function joined(parts: (Clause | null)[]) {
+  const on = parts.filter((x): x is Clause => x !== null);
+  return { sql: on.length ? on.map(([sql]) => `(${sql})`).join(" AND ") : "1", binds: on.flatMap(([, b]) => b) };
+}
+
+/**
+ * A product list filtered, counted, sorted and paged in the database, so it works the same for
+ * 50 products or 5,000: the brand spellings (only when filtering by brand), then one batch with
+ * the counts and the page of products, then their versions and photos.
+ */
+export async function listProductPage(db: D1Database, opts: ListOptions, f: ListFilters, limit: number, offset = 0): Promise<ProductListPage> {
+  const names = f.brand ? ((await brandGroups(db)).find((g) => g.slug === f.brand)?.names ?? []) : [];
+  const s = scope(opts);
+  // The filters, as SQL on a row with columns brand, fp (the from price) and st (confirmed stock).
+  const brandSql: Clause | null = f.brand ? ["brand IN (SELECT value FROM json_each(?))", [JSON.stringify(names)]] : null;
+  const priceSql: Clause | null = f.price ? ["fp > 0 AND fp >= ? AND fp < ?", [f.price.min, f.price.max]] : null;
+  const stockSql: Clause | null = f.inStock ? ["st = 1", []] : null;
+  const forBrand = joined([priceSql, stockSql]);
+  const forPrice = joined([brandSql, stockSql]);
+  const forStock = joined([brandSql, priceSql]);
+  const all = joined([brandSql, priceSql, stockSql]);
+  const band = `CASE ${PRICE_RANGES.map(() => "WHEN fp > 0 AND fp >= ? AND fp < ? THEN ?").join(" ")} END`;
+  const bandBinds = PRICE_RANGES.flatMap((r) => [r.min, r.max, r.key]);
+  const covered = `FROM products p JOIN categories c ON c.id = p.category_id WHERE ${s.where.join(" AND ")}`;
+
+  const [countRes, rowRes] = await db.batch([
+    db
+      .prepare(
+        `WITH b AS (SELECT p.brand AS brand, ${FROM_PRICE} AS fp, ${CONFIRMED_IN_STOCK} AS st ${covered})
+         SELECT 'brand' AS k, brand AS v, COUNT(*) AS n FROM b WHERE ${forBrand.sql} GROUP BY brand
+         UNION ALL SELECT 'price', ${band}, COUNT(*) FROM b WHERE ${forPrice.sql} GROUP BY 2
+         UNION ALL SELECT 'stock', '', COUNT(*) FROM b WHERE st = 1 AND ${forStock.sql}
+         UNION ALL SELECT 'total', '', COUNT(*) FROM b WHERE ${all.sql}
+         UNION ALL SELECT 'unfiltered', '', COUNT(*) FROM b`,
+      )
+      .bind(...s.binds, ...forBrand.binds, ...bandBinds, ...forPrice.binds, ...forStock.binds, ...all.binds),
+    db
+      .prepare(
+        `SELECT id, slug, name, tagline, brand, category_slug, category_name FROM (
+           SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name,
+                  ${FROM_PRICE} AS fp, ${CONFIRMED_IN_STOCK} AS st, ROW_NUMBER() OVER (ORDER BY ${s.order}) AS rn
+           ${covered}
+         ) WHERE ${all.sql} ORDER BY rn LIMIT ? OFFSET ?`,
+      )
+      .bind(...s.orderBinds, ...s.binds, ...all.binds, limit, offset),
+  ]);
+
+  const brands = new Map<string, { slug: string; name: string; count: number; best: number }>();
+  const prices = new Map<string, number>();
+  let inStock = 0;
+  let total = 0;
+  let unfiltered = 0;
+  for (const r of countRes!.results as { k: string; v: string | null; n: number }[]) {
+    if (r.k === "brand" && r.v !== null) {
+      const slug = brandSlug(r.v);
+      if (!slug) continue;
+      const g = brands.get(slug);
+      if (!g) brands.set(slug, { slug, name: r.v.trim(), count: r.n, best: r.n });
+      else {
+        g.count += r.n;
+        // The most common spelling is the one shown.
+        if (r.n > g.best) Object.assign(g, { best: r.n, name: r.v.trim() });
+      }
+    } else if (r.k === "price" && r.v) prices.set(r.v, r.n);
+    else if (r.k === "stock") inStock = r.n;
+    else if (r.k === "total") total = r.n;
+    else if (r.k === "unfiltered") unfiltered = r.n;
+  }
+  return {
+    products: await cardsFor(db, rowRes!.results as unknown as SummaryRow[]),
+    total,
+    brands: [...brands.values()].map(({ slug, name, count }) => ({ slug, name, count })),
+    prices,
+    inStock,
+    unfiltered,
+  };
+}
+
+/** List cards for product rows, in their order: one batch for the versions and photos of all of them. */
+async function cardsFor(db: D1Database, products: SummaryRow[]): Promise<ProductSummary[]> {
+  if (!products.length) return [];
   const ids = JSON.stringify(products.map((p) => p.id));
   const [variantRes, imageRes] = await db.batch([
     db
-      .prepare("SELECT id, product_id, label, mrp_paise, price_paise, stock FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))")
+      .prepare(`SELECT id, product_id, label, ${SHOWN_MRP}, price_paise, stock, stock_checked FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))`)
       .bind(ids),
     db
       .prepare("SELECT id, product_id, colour_id, src, alt FROM product_images WHERE product_id IN (SELECT value FROM json_each(?1)) ORDER BY colour_id IS NOT NULL, position, id")
@@ -106,7 +252,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
   const imageBy = new Map<number, ImageRow>();
   for (const img of imageRes!.results as unknown as ImageRow[]) if (!imageBy.has(img.product_id)) imageBy.set(img.product_id, img);
 
-  const cards = products.map((p): ProductSummary => {
+  return products.map((p): ProductSummary => {
     const variants = variantsBy.get(p.id) ?? [];
     const best = cheapest(variants);
     const img = imageBy.get(p.id);
@@ -123,12 +269,10 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
       variantCount: variants.length,
       fromPricePaise: best?.price_paise ?? 0,
       fromMrpPaise: best?.mrp_paise ?? 0,
-      inStock: variants.some((v) => v.stock > 0),
+      inStock: variants.some((v) => v.stock > 0 && v.stock_checked !== 0),
+      orderable: variants.some((v) => v.stock > 0),
     };
   });
-  if (opts.sort === "price-low") cards.sort((a, b) => priceKey(a, 1) - priceKey(b, 1));
-  if (opts.sort === "price-high") cards.sort((a, b) => priceKey(b, -1) - priceKey(a, -1));
-  return cards;
 }
 
 /** The home page's New arrivals row: the owner's picks, else the newest products. */
@@ -137,10 +281,6 @@ export async function newArrivals(db: D1Database, limit: number): Promise<Produc
   return picked.length ? picked : listProducts(db, { limit });
 }
 
-/** Products with no price yet go last whichever way the list is sorted. */
-function priceKey(p: ProductSummary, direction: 1 | -1): number {
-  return p.fromPricePaise === 0 ? direction * Number.MAX_SAFE_INTEGER : p.fromPricePaise;
-}
 
 function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
   const m = new Map<K, T[]>();
@@ -233,12 +373,12 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
   if (!product) return null;
 
   const [variantRes, colourRes, imageRes] = await db.batch([
-    db.prepare("SELECT id, label, mrp_paise, price_paise, stock FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id").bind(product.id),
+    db.prepare(`SELECT id, label, ${SHOWN_MRP}, price_paise, stock, stock_checked FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id`).bind(product.id),
     db.prepare("SELECT id, name, swatch FROM product_colours WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
     db.prepare("SELECT id, colour_id, src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
   ]);
 
-  const variants = (variantRes!.results as unknown as VariantRow[]).map((v): Variant => ({ id: v.id, label: v.label, mrpPaise: v.mrp_paise, pricePaise: v.price_paise, stock: v.stock }));
+  const variants = (variantRes!.results as unknown as VariantRow[]).map((v): Variant => ({ id: v.id, label: v.label, mrpPaise: v.mrp_paise, pricePaise: v.price_paise, stock: v.stock, stockChecked: v.stock_checked !== 0 }));
   const colours = colourRes!.results as unknown as Colour[];
   const images = (imageRes!.results as unknown as ImageRow[]).map((i): ProductImage => ({ id: i.id, colourId: i.colour_id, src: i.src, alt: i.alt }));
   const highlights = parseJson<unknown[]>(product.highlights, []).filter((h): h is string => typeof h === "string");
@@ -286,7 +426,7 @@ export async function spotlightProducts(db: D1Database, now: number): Promise<Sp
          SELECT p.id, p.slug, p.name, p.brand, p.tagline, p.highlights, ids.k
            FROM (SELECT * FROM picked UNION ALL SELECT * FROM newest) ids JOIN products p ON p.id = ids.id),
        v AS (
-         SELECT product_id, id, price_paise, mrp_paise, stock,
+         SELECT product_id, id, price_paise, ${SHOWN_MRP}, stock,
                 ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY stock > 0 DESC, price_paise, position, id) AS rn
            FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT id FROM s))
        SELECT s.id, s.slug, s.name, s.brand, s.tagline, s.highlights, v.id AS variant_id, v.price_paise, v.mrp_paise, v.stock,

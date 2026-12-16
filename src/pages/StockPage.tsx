@@ -48,7 +48,7 @@ export function StockPage() {
   const [saved, setSaved] = useState<number | null>(null);
 
   async function save(row: StockRow) {
-    const text = (edits[row.variantId] ?? "").trim();
+    const text = (edits[row.variantId] ?? String(row.stock)).trim();
     if (!/^\d{1,6}$/.test(text)) return setMessage(`Enter a whole number for ${row.productName}, ${row.label}.`);
     setMessage(null);
     setBusy(row.variantId);
@@ -165,11 +165,16 @@ export function StockPage() {
                             Save
                           </Button>
                         )}
+                        {!changed && !r.stockChecked && saved !== r.variantId && (
+                          <Button type="submit" variant="secondary" loading={busy === r.variantId} className="px-3 py-1" aria-label={`Confirm ${r.stock} for ${r.productName}, ${r.label}`}>
+                            Confirm
+                          </Button>
+                        )}
                         {saved === r.variantId && !changed && <span className="text-xs text-green-700">Saved</span>}
                       </form>
                     </td>
                     <td className="px-4 py-2.5">
-                      {r.stock === 0 ? <Badge tone="red">Out of stock</Badge> : r.stock <= LOW_STOCK ? <Badge tone="amber">Low</Badge> : null}
+                      {r.stock === 0 ? <Badge tone="red">Out of stock</Badge> : !r.stockChecked ? <Badge tone="blue">Placeholder: confirm</Badge> : r.stock <= LOW_STOCK ? <Badge tone="amber">Low</Badge> : null}
                     </td>
                   </tr>
                 );

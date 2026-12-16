@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { Category } from "../../shared/catalogue";
+import { categoryTypes, KIND_REQUIRED, type Category, type ProductKind } from "../../shared/catalogue";
 import { createProductSchema, spotlightProblem, updateProductSchema, type AdminProduct, type ProductRow } from "../../shared/products";
 import { AppError } from "../lib/errors";
 import { conflict, diff, isUniqueViolation, notFound } from "../lib/db";
@@ -15,8 +15,14 @@ productRoutes.use("*", requireAuth);
 
 const fieldError = (status: 400 | 409, field: string, message: string) => new AppError(status, status === 409 ? "CONFLICT" : "VALIDATION", message, { fields: { [field]: [message] } });
 
-async function assertCategory(db: D1Database, id: number) {
-  if (!(await db.prepare("SELECT 1 AS ok FROM categories WHERE id = ?1").bind(id).first())) throw fieldError(400, "categoryId", "Choose a category from the list");
+/** The category must exist, and a kind must belong to it (Smartwatches only in Audio & wearables). */
+async function assertCategory(db: D1Database, id: number, kind: ProductKind = "", kindSent = false) {
+  const row = await db.prepare("SELECT slug FROM categories WHERE id = ?1").bind(id).first<{ slug: string }>();
+  if (!row) throw fieldError(400, "categoryId", "Choose a category from the list");
+  const kinds = categoryTypes(row.slug);
+  if (kind && !kinds.some((t) => t.slug === kind)) throw fieldError(400, "kind", "This kind does not belong to the chosen category");
+  // Only a form that has the Kind field is held to it, so an older admin page can still save.
+  if (!kind && kindSent && KIND_REQUIRED.includes(row.slug)) throw fieldError(400, "kind", `Choose ${kinds.map((t) => t.name).join(" or ")}`);
 }
 
 /** A rename that collides with another version or colour, caught by the UNIQUE index. */
@@ -28,8 +34,9 @@ function mapUnique(err: unknown): never {
 
 // Variants and colours go in with json_each, so one save is a handful of statements however many rows.
 // `product` is an SQL expression for the product id (a bound ?1, or a lookup by uid before the id is known).
-const insertVariants = (product: string) => `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, updated_at)
-  SELECT ${product}, json_extract(value, '$.label'), json_extract(value, '$.mrpPaise'), json_extract(value, '$.pricePaise'), json_extract(value, '$.stock'), CAST(key AS INTEGER), ?3
+const insertVariants = (product: string) => `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, updated_at, mrp_checked)
+  SELECT ${product}, json_extract(value, '$.label'), json_extract(value, '$.mrpPaise'), json_extract(value, '$.pricePaise'), json_extract(value, '$.stock'), CAST(key AS INTEGER), ?3,
+         CASE WHEN json_extract(value, '$.mrpChecked') = 0 THEN 0 ELSE 1 END
   FROM json_each(?2) WHERE json_extract(value, '$.id') IS NULL`;
 const insertColours = (product: string) => `INSERT INTO product_colours (product_id, name, swatch, position)
   SELECT ${product}, json_extract(value, '$.name'), json_extract(value, '$.swatch'), CAST(key AS INTEGER)
@@ -66,7 +73,8 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
   const db = c.env.DB;
   const existing = await getAdminProduct(db, { uid: input.uid });
   if (existing) return c.json<AdminProduct>(existing, 200);
-  await assertCategory(db, input.categoryId);
+  const kind = input.kind ?? "";
+  await assertCategory(db, input.categoryId, kind, input.kind !== undefined);
   const spotlight = spotlightProblem(input);
   if (spotlight) throw new AppError(400, "VALIDATION", spotlight, { fields: { spotlightUntil: [spotlight] } });
   const images = input.images ?? [];
@@ -79,12 +87,12 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, spotlight_from, spotlight_until, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?11, ?11)`,
+          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, spotlight_from, spotlight_until, created_at, updated_at, kind)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?11, ?11, ?14)`,
         )
         .bind(
           input.uid, input.slug, input.name, input.categoryId, input.brand, input.tagline, input.description, JSON.stringify(input.highlights), JSON.stringify(input.specs), input.status, now,
-          input.spotlightFrom ?? null, input.spotlightUntil ?? null,
+          input.spotlightFrom ?? null, input.spotlightUntil ?? null, kind,
         ),
       db.prepare(insertVariants(BY_UID)).bind(input.uid, variants, now),
       db.prepare(insertColours(BY_UID)).bind(input.uid, colours),
@@ -107,7 +115,9 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   const before = await getAdminProduct(db, { id });
   if (!before) throw notFound("Product");
   if (before.updatedAt !== input.updatedAt) throw conflict();
-  await assertCategory(db, input.categoryId);
+  // An older admin page sends no kind: keep the saved one while the category stays the same.
+  const kind: ProductKind = input.kind ?? (input.categoryId === before.categoryId ? before.kind : "");
+  await assertCategory(db, input.categoryId, kind, input.kind !== undefined);
 
   // Versions and colours the form names must still exist: if not, another tab changed them.
   const variantIds = new Set(before.variants.map((v) => v.id));
@@ -130,6 +140,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   const after = {
     name: input.name,
     categoryId: input.categoryId,
+    kind,
     brand: input.brand,
     tagline: input.tagline,
     description: input.description,
@@ -140,7 +151,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
     spotlightUntil: input.spotlightUntil === undefined ? before.spotlightUntil : input.spotlightUntil,
   };
   const beforeFields = {
-    name: before.name, categoryId: before.categoryId, brand: before.brand, tagline: before.tagline, description: before.description,
+    name: before.name, categoryId: before.categoryId, kind: before.kind, brand: before.brand, tagline: before.tagline, description: before.description,
     highlights: JSON.stringify(before.highlights), specs: JSON.stringify(before.specs), status: before.status,
     spotlightFrom: before.spotlightFrom, spotlightUntil: before.spotlightUntil,
   };
@@ -154,10 +165,10 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
       db
         .prepare(
           `UPDATE products SET name = ?1, category_id = ?2, brand = ?3, tagline = ?4, description = ?5, highlights = ?6, specs = ?7, status = ?8, updated_at = ?9,
-             spotlight_from = ?12, spotlight_until = ?13
+             spotlight_from = ?12, spotlight_until = ?13, kind = ?14
            WHERE id = ?10 AND updated_at = ?11`,
         )
-        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt, after.spotlightFrom, after.spotlightUntil),
+        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt, after.spotlightFrom, after.spotlightUntil, after.kind),
       auditIfChanged(c, "product.updated", {
         id,
         slug: before.slug,
@@ -175,9 +186,13 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
         .bind(id, stamp, variants),
       db
         .prepare(
-          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, position = j.pos, updated_at = ?2
+          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, stock_checked = CASE WHEN product_variants.stock <> j.stock THEN 1 ELSE product_variants.stock_checked END,
+               -- Ticked or unticked on the form wins; from an older form, typing a new MRP or price counts as checking it.
+               mrp_checked = CASE WHEN j.checked IS NOT NULL THEN j.checked WHEN product_variants.mrp_paise <> j.mrp OR product_variants.price_paise <> j.price THEN 1 ELSE product_variants.mrp_checked END,
+               position = j.pos, updated_at = ?2
            FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.label') AS label, json_extract(value, '$.mrpPaise') AS mrp,
-                        json_extract(value, '$.pricePaise') AS price, json_extract(value, '$.stock') AS stock, CAST(key AS INTEGER) AS pos FROM json_each(?3)) AS j
+                        json_extract(value, '$.pricePaise') AS price, json_extract(value, '$.stock') AS stock, CAST(key AS INTEGER) AS pos,
+                        json_extract(value, '$.mrpChecked') AS checked FROM json_each(?3)) AS j
            WHERE product_variants.id = j.id AND product_variants.product_id = ?1 AND ${won}`,
         )
         .bind(id, stamp, variants),

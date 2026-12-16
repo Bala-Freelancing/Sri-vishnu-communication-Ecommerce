@@ -1,13 +1,15 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
 import type { CartPreview } from "../../shared/cart";
-import { Field } from "./order-pages";
+import type { Fulfilment } from "../../shared/orders";
+import { Field, OrderChoices, RequestNote } from "./order-pages";
 
 export interface CartFormValues {
   uid: string;
   name: string;
   phone: string;
   note: string;
+  fulfilment: Fulfilment;
   /** The cart as JSON text, sent back with the form. */
   cart: string;
 }
@@ -22,7 +24,7 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
     <div class="wrap">
       <h1>Your cart</h1>
       <noscript>
-        <p class="lead">The cart needs JavaScript. You can still order any product with its “Order now” button, or message us on WhatsApp.</p>
+        <p class="lead">The cart needs JavaScript. You can still request any product with its “Request order” button, or message us on WhatsApp.</p>
       </noscript>
       <div class="cart-grid">
         <div>
@@ -46,10 +48,13 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
             ))}
           </ul>
           <p class="cart-total" data-cart-total-row hidden={!preview}>
-            <span>Total</span>
+            <span>Estimated subtotal</span>
             <strong data-cart-total>{preview?.totalText ?? ""}</strong>
           </p>
           <p class="note">Prices include GST. The shop confirms stock and the final amount with you before you pay.</p>
+          <p class="cart-continue">
+            <a href="/products">‹ Continue shopping</a>
+          </p>
         </div>
 
         <form method="post" action="/order" class="order-form cart-form" data-cart-form novalidate>
@@ -77,12 +82,20 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
               {values.note}
             </textarea>
           </Field>
+          <OrderChoices fulfilment={values.fulfilment} />
+          <RequestNote />
+          <p class="cart-form-total">
+            <span>
+              Estimated subtotal <small>incl. GST</small>
+            </span>
+            <strong data-cart-total-copy>{preview?.totalText ?? ""}</strong>
+          </p>
           <p class="actions">
-            <button class="btn btn-primary" type="submit" data-cart-submit>
-              Send order on WhatsApp
+            <button class="btn btn-primary btn-block" type="submit" data-cart-submit>
+              Send order request on WhatsApp
             </button>
           </p>
-          <p class="note">We save your order first, then open WhatsApp with the details typed in. Nothing is charged here.</p>
+          <p class="note">We save your request first, then open WhatsApp with the details typed in.</p>
         </form>
       </div>
     </div>

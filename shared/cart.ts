@@ -36,6 +36,8 @@ export interface CartPreviewLine {
   colourName: string;
   imageSrc: string;
   stock: number;
+  /** How many may be asked for: the stock when the owner confirmed it, else the per-order cap. */
+  limit: number;
   /** Prices as text, e.g. "₹12,999". */
   unitText: string;
   lineText: string;

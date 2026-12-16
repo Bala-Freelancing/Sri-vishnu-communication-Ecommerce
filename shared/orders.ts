@@ -23,6 +23,16 @@ export const NEXT_STATUS: Record<OrderStatus, readonly ("confirmed" | "ready" | 
 };
 
 export const MAX_QTY = 10;
+
+/**
+ * How many of one version can be asked for. A count the owner set or confirmed is a real limit;
+ * a placeholder count is not, so only the general per-order cap applies (the shop confirms
+ * availability when it calls). 0 means it cannot be ordered.
+ */
+export function orderLimit(stock: number, stockChecked: boolean): number {
+  if (stock <= 0) return 0;
+  return stockChecked ? Math.min(stock, MAX_QTY) : MAX_QTY;
+}
 export const MAX_LINES = 20;
 
 /** The number the customer and the owner both see. */
@@ -34,10 +44,14 @@ export const orderLineSchema = z.object({
   qty: z.number().int().min(1, "Choose at least 1").max(MAX_QTY, `You can order up to ${MAX_QTY} of one item here`),
 });
 
+export const FULFILMENT_LABEL = { pickup: "Pick up from the showroom", delivery: "Delivery (the shop confirms the area and any charge)" } as const;
+export type Fulfilment = keyof typeof FULFILMENT_LABEL;
+
 export const orderInputSchema = z.object({
   name: customerName,
   phone: customerPhone,
   note: customerNote,
+  fulfilment: z.enum(["pickup", "delivery"], "Choose pickup or delivery").default("pickup"),
   lines: z.array(orderLineSchema).min(1, "Choose something to order").max(MAX_LINES, `At most ${MAX_LINES} items in one order`),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
@@ -60,6 +74,8 @@ export interface OrderSummary {
   customerName: string;
   customerPhone: string;
   totalPaise: number;
+  /** Pickup or delivery, as the customer asked. */
+  fulfilment: Fulfilment;
   /** First item, e.g. "Redmi Note 14 Pro 5G, 8 GB + 128 GB". */
   firstItem: string;
   itemCount: number;

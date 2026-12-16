@@ -120,9 +120,61 @@ describe("placing an order", () => {
     expect(done.status).toBe(200);
     expect(done.headers.get("cache-control")).toBe("no-store");
     const html = await done.text();
-    expect(html).toContain(`Order #${o.number} saved`);
+    expect(html).toContain(`Order request #${o.number} saved`);
     expect(html).toContain("https://wa.me/919876543210?text=");
     expect(decodeURIComponent(html.match(/wa\.me\/919876543210\?text=([^"]+)"/)![1]!.replace(/&amp;/g, "&"))).toContain(`Order #${o.number}`);
+  });
+
+  it("keeps the customer's pickup or delivery choice, tells the shop, and treats anything else as pickup", async () => {
+    const p = await addProduct(5);
+    const form = await (await app.request(`${ORIGIN}/order?variant=${p.variants[0]!.id}`, {}, ctx.env)).text();
+    expect(form).toContain('<input type="radio" name="fulfilment" value="pickup" checked=""/>');
+    expect(form).toContain("This is an order request.");
+    expect(form).toContain("No payment is taken on this website.");
+    expect(form).toContain('class="privacy-note"');
+
+    const res = await submit({ ...lineFields(p), fulfilment: "delivery" }, freshIp());
+    expect(res.status).toBe(303);
+    const done = await (await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env)).text();
+    expect(decodeURIComponent(done.match(/wa\.me\/919876543210\?text=([^"]+)"/)![1]!.replace(/&amp;/g, "&").replace(/&#39;/g, "'"))).toContain("I'd like it delivered");
+    const list = await orders();
+    const o = list.orders[0]!;
+    expect(o.fulfilment).toBe("delivery");
+    expect(done).toContain("You asked for delivery");
+    const full = (await (await call(ctx.env, `/api/orders/${o.id}`, { cookie })).json()) as Order;
+    expect(full.fulfilment).toBe("delivery");
+
+    const odd = await submit({ ...lineFields(p), fulfilment: "drone" }, freshIp());
+    expect(odd.status).toBe(303);
+    const latest = await ctx.env.DB.prepare("SELECT fulfilment FROM orders ORDER BY id DESC LIMIT 1").first<{ fulfilment: string }>();
+    expect(latest!.fulfilment).toBe("pickup");
+  });
+
+  it("keeps the delivery choice when the form comes back with a mistake", async () => {
+    const p = await addProduct(5);
+    const res = await submit({ ...lineFields(p), fulfilment: "delivery", name: "" }, freshIp());
+    expect(res.status).toBe(400);
+    const html = await res.text();
+    expect(html).toContain('<input type="radio" name="fulfilment" value="delivery" checked=""/>');
+    expect(html).not.toContain('value="pickup" checked=""');
+  });
+
+  it("helps the customer when WhatsApp does not open: order number, a call link and the message to copy", async () => {
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '9629843545' WHERE id = 1").run();
+    const p = await addProduct(5);
+    const res = await submit({ ...lineFields(p), fulfilment: "pickup" }, freshIp());
+    const done = await (await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env)).text();
+    const number = done.match(/Order request #(\d+) saved/)![1];
+    expect(done).toContain('<details class="order-recover">');
+    expect(done).toContain(`quote order #${number}`);
+    expect(done).toMatch(/<a href="tel:\+?9?1?9629843545">/);
+    expect(done).toContain('<pre class="order-message">');
+    expect(done).toContain(`Order #${number}`);
+    expect(done).toContain("You will pick it up from the showroom.");
+    // The page is a stable address the customer can come back to.
+    const again = await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env);
+    expect(again.status).toBe(200);
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '' WHERE id = 1").run();
   });
 
   it("returns the first order when the same form is sent twice", async () => {
@@ -135,6 +187,25 @@ describe("placing an order", () => {
     expect(await count(`SELECT COUNT(*) AS n FROM orders WHERE uid = 'same-uid-twice-xxxxxx'`)).toBe(1);
     expect(await count(`SELECT COUNT(*) AS n FROM order_items WHERE order_id = (SELECT id FROM orders WHERE uid = 'same-uid-twice-xxxxxx')`)).toBe(1);
     expect(await count(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'order.created' AND details LIKE '%same-uid-twice-xxxxxx%'`)).toBe(1);
+  });
+
+  it("makes one order when a cart is sent twice at the same moment (a double tap)", async () => {
+    const p = await addProduct(5);
+    const q = await addProduct(5);
+    const cart = JSON.stringify([
+      { v: p.variants[0]!.id, c: p.colours[0]!.id, q: 2 },
+      { v: q.variants[0]!.id, c: q.colours[0]!.id, q: 1 },
+    ]);
+    const fields = { cart, uid: "double-tap-cart-xxxxxx", fulfilment: "delivery" };
+    const ip = freshIp();
+    const [a, b] = await Promise.all([submit(fields, ip), submit(fields, ip)]);
+    expect(a.status).toBe(303);
+    expect(b.status).toBe(303);
+    expect(tokenOf(b)).toBe(tokenOf(a));
+    expect(await count(`SELECT COUNT(*) AS n FROM orders WHERE uid = 'double-tap-cart-xxxxxx'`)).toBe(1);
+    expect(await count(`SELECT COUNT(*) AS n FROM order_items WHERE order_id = (SELECT id FROM orders WHERE uid = 'double-tap-cart-xxxxxx')`)).toBe(2);
+    const order = await ctx.env.DB.prepare("SELECT fulfilment, total_paise FROM orders WHERE uid = 'double-tap-cart-xxxxxx'").first<{ fulfilment: string; total_paise: number }>();
+    expect(order!.fulfilment).toBe("delivery");
   });
 
   it("uses today's price, not one the browser sends, and keeps the old price on an old order", async () => {

@@ -60,6 +60,39 @@ jobs:
         if: steps.secrets.outputs.configured == 'true'
         run: npm run check
 
+      # A restore point and a full copy of the live database, taken before anything changes it.
+      # If either fails, the job stops here: nothing is migrated or deployed.
+      # The repository is public, so the copy (it holds customers' names and numbers) never goes
+      # into the logs or an artifact: it is kept in the shop's private R2 bucket, under backups/,
+      # which the site never serves (/media only serves random picture names).
+      - name: Back up the database
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          npx wrangler d1 time-travel info sri-vishnu-store-db > d1-restore-point.txt
+          cat d1-restore-point.txt
+          stamp=$(date -u +%Y%m%dT%H%M%SZ)
+          npx wrangler d1 export sri-vishnu-store-db --remote --output "d1-backup-$stamp.sql"
+          test -s "d1-backup-$stamp.sql"
+          bytes=$(wc -c < "d1-backup-$stamp.sql")
+          if npx wrangler r2 object put "sri-vishnu-store-media/backups/d1-backup-$stamp.sql" --file "d1-backup-$stamp.sql" --remote > r2-put.log 2>&1; then
+            kept="Copy kept in R2: \`sri-vishnu-store-media/backups/d1-backup-$stamp.sql\` ($bytes bytes)."
+          else
+            cat r2-put.log
+            kept="The SQL copy ($bytes bytes) could not be stored in R2, so it was discarded; restore with Time Travel."
+            echo "::warning title=Backup copy not kept::$kept"
+          fi
+          rm -f "d1-backup-$stamp.sql"
+          {
+            echo "### Database backup ($stamp)"
+            echo ""
+            echo "Restore point before this deploy (D1 Time Travel):"
+            echo '```'
+            cat d1-restore-point.txt
+            echo '```'
+            echo "$kept"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Migrations run before the new code goes live, so every migration must
       # keep working with the previous release (add columns/tables; never
       # rename or drop in the same release).
