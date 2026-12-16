@@ -20,7 +20,7 @@ describe("contact and pre-booking pages", () => {
     const res = await get("/contact");
     const html = await res.text();
     expect(html).toContain('<div class="wrap contact-grid">');
-    expect(html).toMatch(/<iframe class="contact-map" src="https:\/\/www\.google\.com\/maps\/embed\?origin=mfe&amp;pb=!1m3!2m1!1s11\.1435%2C78\.5962!6i16" title="Map: [^"]+" loading="lazy"/);
+    expect(html).toMatch(/<iframe class="contact-map" src="https:\/\/www\.google\.com\/maps\/embed\?origin=mfe&amp;pb=!1m3!2m1!1s11\.1435%2C78\.5962!6i16" title="Map: [^"]+" width="640" height="480" loading="lazy"/);
     const csp = res.headers.get("content-security-policy")!;
     expect(csp).toContain("frame-src https://www.google.com");
     expect(csp).toContain("script-src 'self'");

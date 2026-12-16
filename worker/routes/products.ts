@@ -34,8 +34,9 @@ function mapUnique(err: unknown): never {
 
 // Variants and colours go in with json_each, so one save is a handful of statements however many rows.
 // `product` is an SQL expression for the product id (a bound ?1, or a lookup by uid before the id is known).
-const insertVariants = (product: string) => `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, updated_at)
-  SELECT ${product}, json_extract(value, '$.label'), json_extract(value, '$.mrpPaise'), json_extract(value, '$.pricePaise'), json_extract(value, '$.stock'), CAST(key AS INTEGER), ?3
+const insertVariants = (product: string) => `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, updated_at, mrp_checked)
+  SELECT ${product}, json_extract(value, '$.label'), json_extract(value, '$.mrpPaise'), json_extract(value, '$.pricePaise'), json_extract(value, '$.stock'), CAST(key AS INTEGER), ?3,
+         CASE WHEN json_extract(value, '$.mrpChecked') = 0 THEN 0 ELSE 1 END
   FROM json_each(?2) WHERE json_extract(value, '$.id') IS NULL`;
 const insertColours = (product: string) => `INSERT INTO product_colours (product_id, name, swatch, position)
   SELECT ${product}, json_extract(value, '$.name'), json_extract(value, '$.swatch'), CAST(key AS INTEGER)
@@ -185,9 +186,13 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
         .bind(id, stamp, variants),
       db
         .prepare(
-          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, stock_checked = CASE WHEN product_variants.stock <> j.stock THEN 1 ELSE product_variants.stock_checked END, position = j.pos, updated_at = ?2
+          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, stock_checked = CASE WHEN product_variants.stock <> j.stock THEN 1 ELSE product_variants.stock_checked END,
+               -- Ticked or unticked on the form wins; from an older form, typing a new MRP or price counts as checking it.
+               mrp_checked = CASE WHEN j.checked IS NOT NULL THEN j.checked WHEN product_variants.mrp_paise <> j.mrp OR product_variants.price_paise <> j.price THEN 1 ELSE product_variants.mrp_checked END,
+               position = j.pos, updated_at = ?2
            FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.label') AS label, json_extract(value, '$.mrpPaise') AS mrp,
-                        json_extract(value, '$.pricePaise') AS price, json_extract(value, '$.stock') AS stock, CAST(key AS INTEGER) AS pos FROM json_each(?3)) AS j
+                        json_extract(value, '$.pricePaise') AS price, json_extract(value, '$.stock') AS stock, CAST(key AS INTEGER) AS pos,
+                        json_extract(value, '$.mrpChecked') AS checked FROM json_each(?3)) AS j
            WHERE product_variants.id = j.id AND product_variants.product_id = ?1 AND ${won}`,
         )
         .bind(id, stamp, variants),

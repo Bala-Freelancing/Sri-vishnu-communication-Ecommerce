@@ -155,9 +155,8 @@ export const COLLECTIONS = [
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 /**
- * Kinds of product inside a category, told apart by the words in the product's name or tagline
- * (the catalogue has no field for them). `/category/audio-wearables?type=smartwatches` lists the
- * watches; "audio" is everything in the category that is not a watch.
+ * Kinds of product inside a category, set on each product in admin (products.kind).
+ * `/category/audio-wearables?type=smartwatches` lists the watches.
  */
 export const CATEGORY_TYPES = [
   { category: "audio-wearables", slug: "audio", name: "Audio" },

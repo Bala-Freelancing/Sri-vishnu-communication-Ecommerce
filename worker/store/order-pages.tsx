@@ -117,7 +117,7 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
               </select>
             </Field>
             <p class="order-subtotal">
-              Total{" "}
+              Estimated subtotal{" "}
               <output for="qty" data-order-total>
                 {formatRupees(line.pricePaise * qty)}
               </output>

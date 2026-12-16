@@ -102,6 +102,13 @@ Wording: customers send an "order request" ("Request order", "Send order request
   "In stock" filter and of structured data, and lets a request ask for up to the order maximum (10),
   until the owner confirms it on the Stock page or types a new count (Stock page or product form).
   Saving other product details never confirms it. Only a confirmed count limits an order.
+- **A discount is only claimed from a checked MRP.** `product_variants.mrp_checked = 0` marks the starter catalogue's
+  researched MRP: the store shows only the selling price (no strike-through, no "% off"; `SHOWN_MRP`) until the owner ticks
+  "MRP checked" on the product form or types a new MRP or price.
+- **Product addresses never break.** A changed address keeps its old one in `product_redirects` (301 to the new one).
+- **Every deploy starts with a backup.** The Deploy workflow records a D1 Time Travel restore point and keeps an SQL
+  export in the private R2 bucket (`backups/`) before migrating; if that fails, nothing is migrated or deployed. The
+  repository is public: backups and customer data never go into logs or artifacts.
 
 ## Security
 

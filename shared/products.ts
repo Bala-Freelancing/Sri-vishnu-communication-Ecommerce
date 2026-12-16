@@ -21,6 +21,8 @@ export interface AdminVariant {
   mrpPaise: number;
   pricePaise: number;
   stock: number;
+  /** The owner entered or checked this MRP, so the store shows it with the discount. */
+  mrpChecked: boolean;
 }
 
 export interface AdminColour {
@@ -78,6 +80,8 @@ export const variantInputSchema = z
     mrpPaise: paise,
     pricePaise: paise,
     stock: z.number().int("Enter a whole number").min(0, "Stock cannot be below 0").max(100_000, "That is too many"),
+    /** Ticked on the form: the MRP is checked. Left out by older admin pages (then a changed price or MRP counts as checked). */
+    mrpChecked: z.boolean().optional(),
   })
   .refine((v) => v.pricePaise <= v.mrpPaise, { path: ["pricePaise"], message: "Selling price cannot be higher than the MRP" });
 

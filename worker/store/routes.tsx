@@ -171,7 +171,14 @@ storeRoutes.get("/collections/:slug", slugged("collection"));
 storeRoutes.get("/products/:slug", async (c) => {
   const slug = c.req.param("slug");
   const product = SLUG.test(slug) ? await getProductBySlug(c.env.DB, slug) : null;
-  if (!product) return storeNotFound(c);
+  if (!product) {
+    // A product whose address changed: the old one moves permanently to the new one, keeping the query.
+    const moved = SLUG.test(slug)
+      ? await c.env.DB.prepare("SELECT p.slug FROM product_redirects r JOIN products p ON p.id = r.product_id WHERE r.old_slug = ?1 AND p.status = 'published'").bind(slug).first<{ slug: string }>()
+      : null;
+    if (moved) return c.redirect(`/products/${moved.slug}${new URL(c.req.url).search}`, 301);
+    return storeNotFound(c);
+  }
   const site = siteInfo(c);
   const id = (v: string | undefined) => (v && /^\d{1,9}$/.test(v) ? Number(v) : undefined);
   const path = `/products/${product.slug}`;

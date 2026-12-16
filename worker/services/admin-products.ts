@@ -60,15 +60,16 @@ export async function listProductRows(db: D1Database, f: ListFilter): Promise<Pr
   }));
 }
 
-export const VARIANTS_SQL = "SELECT id, label, mrp_paise, price_paise, stock FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id";
+export const VARIANTS_SQL = "SELECT id, label, mrp_paise, price_paise, stock, mrp_checked FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id";
 export const COLOURS_SQL = "SELECT id, name, swatch FROM product_colours WHERE product_id = ?1 ORDER BY position, id";
 
-export const toVariant = (r: { id: number; label: string; mrp_paise: number; price_paise: number; stock: number }): AdminVariant => ({
+export const toVariant = (r: { id: number; label: string; mrp_paise: number; price_paise: number; stock: number; mrp_checked?: number }): AdminVariant => ({
   id: r.id,
   label: r.label,
   mrpPaise: r.mrp_paise,
   pricePaise: r.price_paise,
   stock: r.stock,
+  mrpChecked: r.mrp_checked !== 0,
 });
 
 export const IMAGES_SQL = "SELECT src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id";
@@ -119,7 +120,7 @@ export async function getAdminProduct(db: D1Database, by: { id: number } | { uid
 }
 
 /** What changed between two versions of the version list, for the audit log (prices and stock matter most). */
-export function variantChanges(before: AdminVariant[], after: { id: number | null; label: string; mrpPaise: number; pricePaise: number; stock: number }[]) {
+export function variantChanges(before: AdminVariant[], after: { id: number | null; label: string; mrpPaise: number; pricePaise: number; stock: number; mrpChecked?: boolean | undefined }[]) {
   const byId = new Map(before.map((v) => [v.id, v]));
   const keep = new Set(after.flatMap((v) => (v.id === null ? [] : [v.id])));
   const changed: Record<string, unknown>[] = [];
@@ -128,6 +129,7 @@ export function variantChanges(before: AdminVariant[], after: { id: number | nul
     if (!old) continue;
     const fields: Record<string, [unknown, unknown]> = {};
     for (const key of ["label", "mrpPaise", "pricePaise", "stock"] as const) if (old[key] !== v[key]) fields[key] = [old[key], v[key]];
+    if (v.mrpChecked !== undefined && old.mrpChecked !== v.mrpChecked) fields.mrpChecked = [old.mrpChecked, v.mrpChecked];
     if (Object.keys(fields).length) changed.push({ id: v.id, label: old.label, ...fields });
   }
   return {

@@ -64,6 +64,12 @@ export function cheapest(variants: Pick<VariantRow, "price_paise" | "mrp_paise" 
   return pool.reduce<(typeof variants)[number] | undefined>((b, v) => (!b || v.price_paise < b.price_paise ? v : b), undefined);
 }
 
+/**
+ * The MRP the store shows: the real one once the owner entered or checked it, else the selling price, so
+ * no discount is claimed from the starter catalogue's researched MRPs (product_variants.mrp_checked).
+ */
+export const SHOWN_MRP = "CASE WHEN mrp_checked = 1 THEN mrp_paise ELSE price_paise END AS mrp_paise";
+
 // The "from" price (cheapest in-stock version, else the cheapest; the same as cheapest()) and
 // whether a version is in stock by a count the owner confirmed, as SQL on a products row `p`.
 const FROM_PRICE = `COALESCE((SELECT v.price_paise FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1 ORDER BY v.stock > 0 DESC, v.price_paise LIMIT 1), 0)`;
@@ -236,7 +242,7 @@ async function cardsFor(db: D1Database, products: SummaryRow[]): Promise<Product
   const ids = JSON.stringify(products.map((p) => p.id));
   const [variantRes, imageRes] = await db.batch([
     db
-      .prepare("SELECT id, product_id, label, mrp_paise, price_paise, stock, stock_checked FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))")
+      .prepare(`SELECT id, product_id, label, ${SHOWN_MRP}, price_paise, stock, stock_checked FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))`)
       .bind(ids),
     db
       .prepare("SELECT id, product_id, colour_id, src, alt FROM product_images WHERE product_id IN (SELECT value FROM json_each(?1)) ORDER BY colour_id IS NOT NULL, position, id")
@@ -367,7 +373,7 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
   if (!product) return null;
 
   const [variantRes, colourRes, imageRes] = await db.batch([
-    db.prepare("SELECT id, label, mrp_paise, price_paise, stock, stock_checked FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id").bind(product.id),
+    db.prepare(`SELECT id, label, ${SHOWN_MRP}, price_paise, stock, stock_checked FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id`).bind(product.id),
     db.prepare("SELECT id, name, swatch FROM product_colours WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
     db.prepare("SELECT id, colour_id, src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
   ]);
@@ -420,7 +426,7 @@ export async function spotlightProducts(db: D1Database, now: number): Promise<Sp
          SELECT p.id, p.slug, p.name, p.brand, p.tagline, p.highlights, ids.k
            FROM (SELECT * FROM picked UNION ALL SELECT * FROM newest) ids JOIN products p ON p.id = ids.id),
        v AS (
-         SELECT product_id, id, price_paise, mrp_paise, stock,
+         SELECT product_id, id, price_paise, ${SHOWN_MRP}, stock,
                 ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY stock > 0 DESC, price_paise, position, id) AS rn
            FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT id FROM s))
        SELECT s.id, s.slug, s.name, s.brand, s.tagline, s.highlights, v.id AS variant_id, v.price_paise, v.mrp_paise, v.stock,

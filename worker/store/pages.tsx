@@ -541,7 +541,8 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
       )}
       </div>
       {/* The showroom on a map, from the location in Shop details; the button above opens it in Maps. */}
-      <iframe class="contact-map" src={mapEmbed(shop)} title={`Map: ${shop.shopName}`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" />
+      {/* width/height give the frame its size before the stylesheet does: Google lays the map out for the size it is first given. */}
+      <iframe class="contact-map" src={mapEmbed(shop)} title={`Map: ${shop.shopName}`} width={640} height={480} loading="lazy" referrerpolicy="no-referrer-when-downgrade" />
     </div>
   </section>
 );

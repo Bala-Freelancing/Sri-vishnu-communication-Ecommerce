@@ -18,7 +18,7 @@ const BRAND_SUGGESTIONS = [
 ];
 
 // Rows carry a local key so typing in one never moves focus when another row is added or removed.
-interface VariantRow { key: string; id: number | null; label: string; mrp: string; price: string; stock: string }
+interface VariantRow { key: string; id: number | null; label: string; mrp: string; price: string; stock: string; mrpChecked: boolean }
 interface ColourRow { key: string; id: number | null; name: string; swatch: string }
 interface SpecRow { key: string; label: string; value: string }
 interface PhotoRow { key: string; alt: string }
@@ -44,7 +44,7 @@ interface FormState {
 }
 
 const key = () => crypto.randomUUID();
-const newVariant = (): VariantRow => ({ key: key(), id: null, label: "", mrp: "", price: "", stock: "0" });
+const newVariant = (): VariantRow => ({ key: key(), id: null, label: "", mrp: "", price: "", stock: "0", mrpChecked: true });
 const newColour = (): ColourRow => ({ key: key(), id: null, name: "", swatch: "#1d1d1f" });
 
 const EMPTY: FormState = {
@@ -79,7 +79,7 @@ const toForm = (p: AdminProduct): FormState => ({
   highlights: p.highlights.join("\n"),
   specs: p.specs.map((s) => ({ key: key(), ...s })),
   status: p.status,
-  variants: p.variants.map((v) => ({ key: key(), id: v.id, label: v.label, mrp: rupeesDecimal(v.mrpPaise), price: rupeesDecimal(v.pricePaise), stock: String(v.stock) })),
+  variants: p.variants.map((v) => ({ key: key(), id: v.id, label: v.label, mrp: rupeesDecimal(v.mrpPaise), price: rupeesDecimal(v.pricePaise), stock: String(v.stock), mrpChecked: v.mrpChecked })),
   colours: p.colours.map((c) => ({ key: key(), id: c.id, name: c.name, swatch: c.swatch || "#1d1d1f" })),
   images: p.images.map((i) => ({ key: i.key, alt: i.alt })),
   spotlightOn: p.spotlightFrom !== null,
@@ -168,7 +168,7 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
       if (price === null) add(`variants.${i}.pricePaise`, "Enter an amount, such as 26999");
       const stock = /^\d{1,6}$/.test(v.stock.trim()) ? Number(v.stock) : -1;
       if (stock < 0) add(`variants.${i}.stock`, "Enter a whole number");
-      return { id: v.id, label: v.label, mrpPaise: mrp ?? 0, pricePaise: price ?? 0, stock: Math.max(stock, 0) };
+      return { id: v.id, label: v.label, mrpPaise: mrp ?? 0, pricePaise: price ?? 0, stock: Math.max(stock, 0), mrpChecked: v.mrpChecked };
     });
     const base = {
       name: form.name,
@@ -343,6 +343,14 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
                 >
                   Remove
                 </Button>
+                <div className="sm:col-span-full">
+                  <CheckboxField
+                    label="MRP checked against the box or the brand"
+                    description={v.mrpChecked ? "The store shows the MRP and the discount." : "The store shows only the selling price until you tick this."}
+                    checked={v.mrpChecked}
+                    onChange={(on) => updateVariant(i, { mrpChecked: on })}
+                  />
+                </div>
               </div>
             );
           })}
