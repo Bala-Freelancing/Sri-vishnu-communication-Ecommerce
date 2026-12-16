@@ -6,6 +6,7 @@ import {
   brandSlug, type Brand, type Category, type Collection, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
+import { orderLimit } from "../../shared/orders";
 import type { ShopSettings } from "../../shared/settings";
 import { ChatIcon } from "./Layout";
 import type { SortKey } from "../services/catalogue";
@@ -51,7 +52,7 @@ export const ProductCard: FC<{ p: ProductSummary; anchor?: string | undefined }>
     ) : (
       <p class="price">Ask for price</p>
     )}
-    {!p.inStock && p.fromPricePaise > 0 && <p class="card-stock">Out of stock</p>}
+    {!p.orderable && p.fromPricePaise > 0 && <p class="card-stock">Out of stock</p>}
   </article>
 );
 
@@ -425,7 +426,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
     productWhatsAppText(shop.shopName, product, variant?.label, colour?.name, variant ? formatRupees(variant.pricePaise) : undefined, url),
   );
   const canBuy = variant !== undefined && state !== "out";
-  const maxQty = variant ? Math.max(1, Math.min(variant.stock, 10)) : 1;
+  const maxQty = variant ? Math.max(1, orderLimit(variant.stock, variant.stockChecked)) : 1;
   // A placeholder count is not shown as a fact: the customer is told to check with the showroom.
   const unchecked = variant !== undefined && state !== "out" && !variant.stockChecked;
   const model = product.specs.find((sp) => /^(model|model number|sku)\b/i.test(sp.label))?.value;

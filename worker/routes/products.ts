@@ -175,7 +175,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
         .bind(id, stamp, variants),
       db
         .prepare(
-          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, stock_checked = 1, position = j.pos, updated_at = ?2
+          `UPDATE product_variants SET label = j.label, mrp_paise = j.mrp, price_paise = j.price, stock = j.stock, stock_checked = CASE WHEN product_variants.stock <> j.stock THEN 1 ELSE product_variants.stock_checked END, position = j.pos, updated_at = ?2
            FROM (SELECT json_extract(value, '$.id') AS id, json_extract(value, '$.label') AS label, json_extract(value, '$.mrpPaise') AS mrp,
                         json_extract(value, '$.pricePaise') AS price, json_extract(value, '$.stock') AS stock, CAST(key AS INTEGER) AS pos FROM json_each(?3)) AS j
            WHERE product_variants.id = j.id AND product_variants.product_id = ?1 AND ${won}`,

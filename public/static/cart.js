@@ -239,13 +239,14 @@
           }
 
           const qtyWrap = el("span", "cart-qty");
-          if (line.productSlug && line.stock > 0) {
+          const limit = line.limit ?? line.stock;
+          if (line.productSlug && limit > 0) {
             const label = el("label", "sr", `Quantity of ${line.productName}`);
             const id = `qty-${i}`;
             label.htmlFor = id;
             const sel = el("select");
             sel.id = id;
-            const max = Math.max(lines[i].q, Math.min(MAX_QTY, line.stock));
+            const max = Math.max(lines[i].q, Math.min(MAX_QTY, limit));
             for (let n = 1; n <= max; n++) {
               const o = el("option", "", String(n));
               o.value = String(n);

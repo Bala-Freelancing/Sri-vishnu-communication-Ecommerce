@@ -1,8 +1,8 @@
 /** @jsxImportSource hono/jsx */
 import type { FC } from "hono/jsx";
-import { whatsAppLink } from "../../shared/india";
+import { telHref, whatsAppLink } from "../../shared/india";
 import { formatRupees } from "../../shared/money";
-import { FULFILMENT_LABEL, MAX_QTY, type Fulfilment, type Order } from "../../shared/orders";
+import { FULFILMENT_LABEL, type Fulfilment, type Order } from "../../shared/orders";
 import type { ShopSettings } from "../../shared/settings";
 import { orderMessage, type LinePreview } from "../services/orders";
 import { ChatIcon } from "./Layout";
@@ -29,7 +29,7 @@ export const OrderChoices: FC<{ fulfilment: Fulfilment }> = ({ fulfilment }) => 
       ))}
     </fieldset>
     <p class="privacy-note">
-      Your name and number are used only to confirm and deliver this order, and are never shared or used for marketing. <a href="/privacy">Privacy</a>
+      We save your name, number and order so the shop can confirm it with you. When you continue, the order is sent to the shop on WhatsApp (a Meta service) from your own phone. We never sell your details or use them for marketing. <a href="/privacy">Privacy</a>
     </p>
   </>
 );
@@ -65,8 +65,8 @@ export const Field: FC<{ id: string; label: string; error?: string | undefined; 
 );
 
 export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
-  const out = line.stock <= 0;
-  const maxQty = Math.min(MAX_QTY, Math.max(1, line.stock));
+  const out = line.limit <= 0;
+  const maxQty = Math.max(1, line.limit);
   const qty = Math.min(Math.max(values.qty, 1), maxQty);
   const choice = [line.variantLabel, line.colourName].filter(Boolean).join(", ");
   return (
@@ -166,10 +166,11 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
             </li>
           ))}
           <li class="order-total">
-            <span>Total</span>
+            <span>Estimated total</span>
             <strong>{formatRupees(order.totalPaise)}</strong>
           </li>
         </ul>
+        <p class="order-how">{order.fulfilment === "delivery" ? "You asked for delivery: the shop confirms the area and any charge." : "You will pick it up from the showroom."}</p>
         {href ? (
           <p class="actions">
             <a class="btn btn-wa" href={href} rel="noopener" target="_blank">
@@ -181,6 +182,22 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
           <p class="note">The shop's WhatsApp number is not set yet. Please call the shop and quote order #{order.number}.</p>
         )}
         <p class="note">Your order stays saved even if you do not send the message; the shop will see it and may call you on {order.customerPhone}.</p>
+        {/* WhatsApp may not open (no app, a desktop without WhatsApp, a blocked pop-up): the order is
+            already saved, and the customer can reach the shop another way with the same details. */}
+        <details class="order-recover">
+          <summary>WhatsApp didn't open?</summary>
+          <p>Your order #{order.number} is already saved with {shop.shopName}. You can:</p>
+          <ul>
+            {telHref(shop.phone) && (
+              <li>
+                Call the shop on <a href={telHref(shop.phone)}>{shop.phone}</a> and quote order #{order.number}.
+              </li>
+            )}
+            <li>Copy the details below into any message to the shop.</li>
+            <li>Come back to this page later: its address stays valid, so you can bookmark it.</li>
+          </ul>
+          <pre class="order-message">{orderMessage(shop.shopName, order)}</pre>
+        </details>
       </div>
     </section>
   );

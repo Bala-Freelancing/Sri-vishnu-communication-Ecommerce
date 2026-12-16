@@ -91,8 +91,10 @@ quantity stepper, a black Add to cart button and accordions. No banners or slide
   later release. Never edit a migration that has merged.
 - Tables use `STRICT`; add indexes for every column used in filters or lookups.
 - **Stock is only stated when the owner set it.** `product_variants.stock_checked = 0` marks the starter
-  catalogue's placeholder count: the store says "Check showroom availability" (the count still caps
-  orders) until the owner saves or confirms it on the Stock page or the product form.
+  catalogue's placeholder count: the store says "Check showroom availability", leaves it out of the
+  "In stock" filter and of structured data, and lets a request ask for up to the order maximum (10),
+  until the owner confirms it on the Stock page or types a new count (Stock page or product form).
+  Saving other product details never confirms it. Only a confirmed count limits an order.
 
 ## Security
 

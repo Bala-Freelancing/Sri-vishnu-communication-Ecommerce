@@ -52,7 +52,10 @@ export interface ProductSummary {
   fromPricePaise: number;
   /** MRP of that same cheapest variant. */
   fromMrpPaise: number;
+  /** Some version is in stock by a count the owner set or confirmed (the "In stock" filter). */
   inStock: boolean;
+  /** Some version can be ordered (any stock above 0, confirmed or not). */
+  orderable: boolean;
 }
 
 export interface ProductDetail {

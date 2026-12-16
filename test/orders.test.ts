@@ -139,6 +139,8 @@ describe("placing an order", () => {
     expect(decodeURIComponent(done.match(/wa\.me\/919876543210\?text=([^"]+)"/)![1]!.replace(/&amp;/g, "&").replace(/&#39;/g, "'"))).toContain("I'd like it delivered");
     const list = await orders();
     const o = list.orders[0]!;
+    expect(o.fulfilment).toBe("delivery");
+    expect(done).toContain("You asked for delivery");
     const full = (await (await call(ctx.env, `/api/orders/${o.id}`, { cookie })).json()) as Order;
     expect(full.fulfilment).toBe("delivery");
 
@@ -146,6 +148,33 @@ describe("placing an order", () => {
     expect(odd.status).toBe(303);
     const latest = await ctx.env.DB.prepare("SELECT fulfilment FROM orders ORDER BY id DESC LIMIT 1").first<{ fulfilment: string }>();
     expect(latest!.fulfilment).toBe("pickup");
+  });
+
+  it("keeps the delivery choice when the form comes back with a mistake", async () => {
+    const p = await addProduct(5);
+    const res = await submit({ ...lineFields(p), fulfilment: "delivery", name: "" }, freshIp());
+    expect(res.status).toBe(400);
+    const html = await res.text();
+    expect(html).toContain('<input type="radio" name="fulfilment" value="delivery" checked=""/>');
+    expect(html).not.toContain('value="pickup" checked=""');
+  });
+
+  it("helps the customer when WhatsApp does not open: order number, a call link and the message to copy", async () => {
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '9629843545' WHERE id = 1").run();
+    const p = await addProduct(5);
+    const res = await submit({ ...lineFields(p), fulfilment: "pickup" }, freshIp());
+    const done = await (await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env)).text();
+    const number = done.match(/Order request #(\d+) saved/)![1];
+    expect(done).toContain('<details class="order-recover">');
+    expect(done).toContain(`quote order #${number}`);
+    expect(done).toMatch(/<a href="tel:\+?9?1?9629843545">/);
+    expect(done).toContain('<pre class="order-message">');
+    expect(done).toContain(`Order #${number}`);
+    expect(done).toContain("You will pick it up from the showroom.");
+    // The page is a stable address the customer can come back to.
+    const again = await app.request(`${ORIGIN}${res.headers.get("location")}`, {}, ctx.env);
+    expect(again.status).toBe(200);
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '' WHERE id = 1").run();
   });
 
   it("returns the first order when the same form is sent twice", async () => {

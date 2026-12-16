@@ -58,7 +58,7 @@ export const PreBookPage: FC<{ shop: ShopSettings; values: BookingFormValues; er
           </textarea>
         </Field>
         <p class="privacy-note">
-          Your name and number are used only for this pre-booking, and are never shared or used for marketing. <a href="/privacy">Privacy</a>
+          We save your name, number and request so the shop can call you about it. If you also send it on WhatsApp, it goes to the shop through WhatsApp (a Meta service). We never sell your details or use them for marketing. <a href="/privacy">Privacy</a>
         </p>
         <p class="actions">
           <button class="btn btn-primary" type="submit">

@@ -1,4 +1,4 @@
-import { orderNumber, type Fulfilment, type Order, type OrderInput, type OrderItem, type OrderStatus, type OrderSummary } from "../../shared/orders";
+import { MAX_QTY, orderLimit, orderNumber, type Fulfilment, type Order, type OrderInput, type OrderItem, type OrderStatus, type OrderSummary } from "../../shared/orders";
 import { formatRupees } from "../../shared/money";
 import { AppError } from "../lib/errors";
 import { randomName } from "../lib/image";
@@ -21,6 +21,7 @@ interface VariantRow {
   price_paise: number;
   mrp_paise: number;
   stock: number;
+  stock_checked: number;
   product_id: number;
   product_name: string;
 }
@@ -53,7 +54,7 @@ export async function createOrder(db: D1Database, input: OrderInput, uid: string
   const [variantResult, colourResult] = await db.batch([
     db
       .prepare(
-        `SELECT v.id, v.label, v.price_paise, v.mrp_paise, v.stock, p.id AS product_id, p.name AS product_name
+        `SELECT v.id, v.label, v.price_paise, v.mrp_paise, v.stock, v.stock_checked, p.id AS product_id, p.name AS product_name
            FROM product_variants v JOIN products p ON p.id = v.product_id
           WHERE v.id IN (SELECT value FROM json_each(?1)) AND v.is_active = 1 AND p.status = 'published'`,
       )
@@ -71,8 +72,15 @@ export async function createOrder(db: D1Database, input: OrderInput, uid: string
     const colour = l.colourId === null ? null : colours.get(l.colourId);
     if (l.colourId !== null && (!colour || colour.product_id !== v.product_id)) throw invalid("That colour is not available. Go back and choose again.");
     wanted.set(v.id, (wanted.get(v.id) ?? 0) + l.qty);
-    if (wanted.get(v.id)! > v.stock) {
-      throw invalid(v.stock === 0 ? `${v.product_name}, ${v.label} is out of stock.` : `Only ${v.stock} left of ${v.product_name}, ${v.label}.`);
+    const limit = orderLimit(v.stock, v.stock_checked === 1);
+    if (wanted.get(v.id)! > limit) {
+      throw invalid(
+        limit === 0
+          ? `${v.product_name}, ${v.label} is out of stock.`
+          : limit < MAX_QTY || v.stock_checked === 1
+            ? `Only ${limit} left of ${v.product_name}, ${v.label}.`
+            : `You can ask for up to ${MAX_QTY} of ${v.product_name}, ${v.label} here. Message the shop for more.`,
+      );
     }
     items.push({
       variantId: v.id,
@@ -143,6 +151,7 @@ const toSummary = (r: OrderRow): OrderSummary => ({
   status: r.status,
   customerName: r.customer_name,
   customerPhone: r.customer_phone,
+  fulfilment: r.fulfilment,
   totalPaise: r.total_paise,
   firstItem: r.first_item ?? "",
   itemCount: r.item_count,
@@ -168,7 +177,7 @@ async function itemsOf(db: D1Database, orderId: number): Promise<OrderItem[]> {
 
 async function withItems(db: D1Database, row: OrderRow | null): Promise<Order | null> {
   if (!row) return null;
-  return { ...toSummary(row), note: row.note, fulfilment: row.fulfilment, cancelReason: row.cancel_reason, updatedAt: row.updated_at, items: await itemsOf(db, row.id) };
+  return { ...toSummary(row), note: row.note, cancelReason: row.cancel_reason, updatedAt: row.updated_at, items: await itemsOf(db, row.id) };
 }
 
 export const getOrder = async (db: D1Database, id: number) => withItems(db, await db.prepare(`${ORDER_SELECT} WHERE o.id = ?1`).bind(id).first<OrderRow>());
@@ -214,18 +223,21 @@ export interface LinePreview {
   pricePaise: number;
   mrpPaise: number;
   stock: number;
+  /** How many may be asked for (see orderLimit). */
+  limit: number;
+  stockChecked: boolean;
 }
 
 /** What the order form shows for the item chosen on the product page; null when it isn't on sale. */
 export async function previewLine(db: D1Database, variantId: number, colourId: number | null): Promise<LinePreview | null> {
   const row = await db
     .prepare(
-      `SELECT v.id, v.label, v.price_paise, v.mrp_paise, v.stock, p.id AS product_id, p.name, p.slug
+      `SELECT v.id, v.label, v.price_paise, v.mrp_paise, v.stock, v.stock_checked, p.id AS product_id, p.name, p.slug
          FROM product_variants v JOIN products p ON p.id = v.product_id
         WHERE v.id = ?1 AND v.is_active = 1 AND p.status = 'published'`,
     )
     .bind(variantId)
-    .first<{ id: number; label: string; price_paise: number; mrp_paise: number; stock: number; product_id: number; name: string; slug: string }>();
+    .first<{ id: number; label: string; price_paise: number; mrp_paise: number; stock: number; stock_checked: number; product_id: number; name: string; slug: string }>();
   if (!row) return null;
   let colourName = "";
   let colour: number | null = null;
@@ -243,5 +255,7 @@ export async function previewLine(db: D1Database, variantId: number, colourId: n
     pricePaise: row.price_paise,
     mrpPaise: row.mrp_paise,
     stock: row.stock,
+    limit: orderLimit(row.stock, row.stock_checked === 1),
+    stockChecked: row.stock_checked === 1,
   };
 }

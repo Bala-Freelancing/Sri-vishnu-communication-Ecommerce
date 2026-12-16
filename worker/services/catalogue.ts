@@ -122,7 +122,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
   const ids = JSON.stringify(products.map((p) => p.id));
   const [variantRes, imageRes] = await db.batch([
     db
-      .prepare("SELECT id, product_id, label, mrp_paise, price_paise, stock FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))")
+      .prepare("SELECT id, product_id, label, mrp_paise, price_paise, stock, stock_checked FROM product_variants WHERE is_active = 1 AND product_id IN (SELECT value FROM json_each(?1))")
       .bind(ids),
     db
       .prepare("SELECT id, product_id, colour_id, src, alt FROM product_images WHERE product_id IN (SELECT value FROM json_each(?1)) ORDER BY colour_id IS NOT NULL, position, id")
@@ -149,7 +149,8 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
       variantCount: variants.length,
       fromPricePaise: best?.price_paise ?? 0,
       fromMrpPaise: best?.mrp_paise ?? 0,
-      inStock: variants.some((v) => v.stock > 0),
+      inStock: variants.some((v) => v.stock > 0 && v.stock_checked !== 0),
+      orderable: variants.some((v) => v.stock > 0),
     };
   });
   if (opts.sort === "price-low") cards.sort((a, b) => priceKey(a, 1) - priceKey(b, 1));

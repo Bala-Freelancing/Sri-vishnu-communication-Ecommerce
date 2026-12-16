@@ -23,6 +23,16 @@ export const NEXT_STATUS: Record<OrderStatus, readonly ("confirmed" | "ready" | 
 };
 
 export const MAX_QTY = 10;
+
+/**
+ * How many of one version can be asked for. A count the owner set or confirmed is a real limit;
+ * a placeholder count is not, so only the general per-order cap applies (the shop confirms
+ * availability when it calls). 0 means it cannot be ordered.
+ */
+export function orderLimit(stock: number, stockChecked: boolean): number {
+  if (stock <= 0) return 0;
+  return stockChecked ? Math.min(stock, MAX_QTY) : MAX_QTY;
+}
 export const MAX_LINES = 20;
 
 /** The number the customer and the owner both see. */
@@ -64,6 +74,8 @@ export interface OrderSummary {
   customerName: string;
   customerPhone: string;
   totalPaise: number;
+  /** Pickup or delivery, as the customer asked. */
+  fulfilment: Fulfilment;
   /** First item, e.g. "Redmi Note 14 Pro 5G, 8 GB + 128 GB". */
   firstItem: string;
   itemCount: number;
@@ -72,8 +84,6 @@ export interface OrderSummary {
 
 export interface Order extends OrderSummary {
   note: string;
-  /** What the customer asked for; the shop confirms delivery when it calls. */
-  fulfilment: Fulfilment;
   cancelReason: string;
   items: OrderItem[];
   updatedAt: number;

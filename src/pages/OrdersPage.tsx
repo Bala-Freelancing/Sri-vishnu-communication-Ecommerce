@@ -92,6 +92,11 @@ export function OrdersPage() {
                   <td className="px-4 py-2.5 text-neutral-600">
                     {o.firstItem}
                     {o.itemCount > 1 && <span className="text-neutral-500"> +{o.itemCount - 1} more</span>}
+                    {o.fulfilment === "delivery" && (
+                      <span className="ml-2">
+                        <Badge tone="blue">Delivery</Badge>
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-2.5 text-right">{formatRupees(o.totalPaise)}</td>
                   <td className="px-4 py-2.5">

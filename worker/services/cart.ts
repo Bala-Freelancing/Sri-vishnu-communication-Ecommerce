@@ -1,3 +1,4 @@
+import { orderLimit } from "../../shared/orders";
 import type { CartLine, CartPreview, CartPreviewLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 
@@ -6,6 +7,7 @@ interface Row {
   label: string;
   price_paise: number;
   stock: number;
+  stock_checked: number;
   product_id: number;
   name: string;
   slug: string;
@@ -21,7 +23,7 @@ export async function previewCart(db: D1Database, cart: CartLine[]): Promise<Car
   const [variantRes, colourRes] = await db.batch([
     db
       .prepare(
-        `SELECT v.id, v.label, v.price_paise, v.stock, p.id AS product_id, p.name, p.slug,
+        `SELECT v.id, v.label, v.price_paise, v.stock, v.stock_checked, p.id AS product_id, p.name, p.slug,
                 (SELECT src FROM product_images WHERE product_id = p.id ORDER BY colour_id IS NOT NULL, position, id LIMIT 1) AS image
            FROM product_variants v JOIN products p ON p.id = v.product_id
           WHERE v.id IN (SELECT value FROM json_each(?1)) AND v.is_active = 1 AND p.status = 'published'`,
@@ -41,11 +43,12 @@ export async function previewCart(db: D1Database, cart: CartLine[]): Promise<Car
     const v = variants.get(l.v);
     const colour = l.c === null ? null : colours.get(l.c);
     if (!v || (l.c !== null && (!colour || colour.product_id !== v.product_id))) {
-      return { variantId: l.v, colourId: l.c, qty: l.q, productName: "This item", productSlug: "", variantLabel: "", colourName: "", imageSrc: "", stock: 0, unitText: "", lineText: "", ok: false, problem: "No longer available." };
+      return { variantId: l.v, colourId: l.c, qty: l.q, productName: "This item", productSlug: "", variantLabel: "", colourName: "", imageSrc: "", stock: 0, limit: 0, unitText: "", lineText: "", ok: false, problem: "No longer available." };
     }
     const sum = (wanted.get(v.id) ?? 0) + l.q;
     wanted.set(v.id, sum);
-    const enough = sum <= v.stock;
+    const limit = orderLimit(v.stock, v.stock_checked === 1);
+    const enough = sum <= limit;
     if (enough) total += v.price_paise * l.q;
     return {
       variantId: v.id,
@@ -57,10 +60,11 @@ export async function previewCart(db: D1Database, cart: CartLine[]): Promise<Car
       colourName: colour?.name ?? "",
       imageSrc: v.image ?? "",
       stock: v.stock,
+      limit,
       unitText: formatRupees(v.price_paise),
       lineText: formatRupees(v.price_paise * l.q),
       ok: enough,
-      problem: enough ? "" : v.stock <= 0 ? "Out of stock." : `Only ${v.stock} left.`,
+      problem: enough ? "" : limit === 0 ? "Out of stock." : v.stock_checked === 1 ? `Only ${limit} left.` : `Up to ${limit} per order here.`,
     };
   });
   return { lines, totalText: formatRupees(total) };
