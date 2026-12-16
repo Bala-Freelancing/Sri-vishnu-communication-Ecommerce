@@ -12,6 +12,7 @@ import { sameOriginOnly } from "../middleware";
 import { createBooking, getBookingByToken } from "../services/bookings";
 import { previewCart } from "../services/cart";
 import { activeBanners } from "../services/banners";
+import { liveHeroSlides } from "../services/hero";
 import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, newArrivals, publishedSlugs, type SortKey } from "../services/catalogue";
 import { NEW_ARRIVALS } from "../../shared/home";
 import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
@@ -62,11 +63,12 @@ storeRoutes.use("*", (c, next) => {
 storeRoutes.get("/", async (c) => {
   const db = c.env.DB;
   const now = Date.now();
-  const [categories, counts, products, brands, promos] = await Promise.all([
+  const [categories, counts, products, brands, hero, promos] = await Promise.all([
     listCategories(db),
     categoryCounts(db),
     newArrivals(db, NEW_ARRIVALS),
     listBrands(db),
+    liveHeroSlides(db, now),
     activeBanners(db, now),
   ]);
   return renderPage(c, {
@@ -77,7 +79,7 @@ storeRoutes.get("/", async (c) => {
       description: `${shop.tagline || "Phones, TVs and home appliances from leading brands"}. Prices, stock, cart and WhatsApp ordering from ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`,
       path: "/",
     }),
-    body: (shop) => <HomePage shop={shop} counts={counts} products={products} brands={brands} promo={promos[0] ?? null} />,
+    body: (shop) => <HomePage shop={shop} counts={counts} products={products} brands={brands} hero={hero} promo={promos[0] ?? null} />,
   });
 });
 

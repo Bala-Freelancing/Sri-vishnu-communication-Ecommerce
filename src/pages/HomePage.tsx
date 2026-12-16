@@ -70,7 +70,7 @@ function Health({ h }: { h: Dashboard["health"] }) {
       <Card>
         <h2 className="text-lg font-semibold">On the home page now</h2>
         <ul className="mt-2 divide-y divide-[var(--ui-panel-border)]">
-          <Fact label="Moving banner" to="/banners" value={h.banner.picked ? h.banner.names.join(", ") : `Automatic: ${h.banner.names.length} newest products`} />
+          <Fact label="Top banner" to="/banners" value={h.banner.picked ? h.banner.names.join(", ") : "Category banners (automatic)"} />
           <Fact label="New arrivals" to="/new-arrivals" value={h.newArrivals.picked ? `Your ${h.newArrivals.count} picks` : "Automatic: newest products"} />
           <Fact label="Under the showroom photo" to="/banners" value={h.promo ? `${h.promo.kind === "launch" ? "New launch" : "Ad photo"}: ${h.promo.headline}` : "Nothing switched on"} />
         </ul>

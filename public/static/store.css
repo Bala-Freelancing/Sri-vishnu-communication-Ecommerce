@@ -2262,7 +2262,7 @@ button.btn {
   bottom: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "eyebrow btn" "title btn" "line btn";
+  grid-template-areas: "eyebrow btn" "title btn" "line btn" "price btn";
   align-items: end;
   column-gap: 24px;
   padding: 18px max(20px, calc((100vw - 1240px) / 2)) 20px;
@@ -2305,21 +2305,100 @@ button.btn {
 .cat-hero .spot-nav {
   margin-top: 14px;
 }
+.cat-slide > div {
+  position: relative;
+}
+.cat-price {
+  grid-area: price;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.cat-price strong {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+}
+.cat-price s {
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+}
+/* A product slide from admin: the words on the left, the product photo on a light tile on the right. */
+.cat-product > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: clamp(340px, 42.4vw, calc(100svh - 190px));
+  padding: clamp(24px, 3.5vw, 48px) max(20px, calc((100vw - 1240px) / 2));
+  background: var(--blue);
+}
+.cat-product .cat-text {
+  position: static;
+  order: -1;
+  grid-template-columns: 1fr;
+  grid-template-areas: "eyebrow" "title" "line" "price" "btn";
+  padding: 0;
+  background: none;
+}
+.cat-product .cat-title {
+  font-size: clamp(30px, 3.6vw, 52px);
+}
+.cat-product .cat-text .btn {
+  justify-self: start;
+  margin-top: 22px;
+}
+.cat-product-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(36vw, calc(100svh - 270px));
+  min-height: 260px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f2f2f2;
+  color: var(--ink);
+}
+.cat-product .cat-product-pic img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
 @media (max-width: 700px) {
   .cat-slide img {
     height: auto;
     aspect-ratio: 928 / 1152;
   }
+  /* The owner gave no phone picture: show the wide one whole. */
+  .cat-slide.no-tall img {
+    aspect-ratio: auto;
+  }
   .cat-text {
     position: static;
     grid-template-columns: 1fr;
-    grid-template-areas: "eyebrow" "title" "line" "btn";
+    grid-template-areas: "eyebrow" "title" "line" "price" "btn";
     padding: 16px 20px 0;
     background: none;
   }
   .cat-text .btn {
     justify-self: start;
     margin-top: 14px;
+  }
+  .cat-product > a {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 16px 20px 4px;
+  }
+  .cat-product .cat-text {
+    order: 0;
+  }
+  .cat-product-pic {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
   }
 }
 

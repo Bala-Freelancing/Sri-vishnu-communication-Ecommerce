@@ -2,9 +2,11 @@
 import type { FC } from "hono/jsx";
 import { brandSlug, collectionHref, COLLECTIONS, type Brand, type Category, type Collection, type ProductSummary } from "../../shared/catalogue";
 import { formatIst } from "../../shared/ist";
+import { formatRupees } from "../../shared/money";
 import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, splitBrands, type ShopSettings } from "../../shared/settings";
 import type { StoreBanner } from "../services/banners";
+import type { StoreHeroSlide } from "../services/hero";
 import { ChatIcon, enquiryText, STORE_ASSET_VERSION } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
 import { mapsLink } from "./site";
@@ -166,50 +168,142 @@ const CATEGORY_BANNERS = [
 ] as const;
 
 /** The first screen: the category banners, full width. A swipeable row without JavaScript. */
-const CategoryHero: FC = () => (
-  <section class="cat-hero" aria-roledescription="carousel" aria-label="Shop by category" data-spotlight>
-    <div class="spot-track" data-spot-track tabindex={0} aria-live="off">
-      {CATEGORY_BANNERS.map((b, i) => (
-        <article class="cat-slide" id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={`${i + 1} of ${CATEGORY_BANNERS.length}: ${b.title}`}>
-          <a href={b.href}>
-            <picture>
-              <source media="(max-width: 700px)" srcset={`/static/banners/${b.key}-tall.jpg`} width="928" height="1152" />
-              <img src={`/static/banners/${b.key}-wide.jpg`} alt="" width={1584} height={672} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} decoding="async" />
-            </picture>
-            <span class="cat-text">
-              <span class="cat-eyebrow">Shop by category</span>
-              <span class="cat-title">{b.title}</span>
-              <span class="cat-line">{b.line}</span>
-              <span class="btn btn-gold">Shop {b.title.toLowerCase()}</span>
-            </span>
-          </a>
-        </article>
-      ))}
-    </div>
-    <div class="wrap">
-      <div class="spot-nav">
-        <nav class="spot-tabs" aria-label="Categories">
-          {CATEGORY_BANNERS.map((b, i) => (
-            <a href={`#cat-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
-              {b.title}
-            </a>
-          ))}
-        </nav>
-        <p class="spot-count" data-spot-count>
-          1 / {CATEGORY_BANNERS.length}
-        </p>
-        <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous category" hidden>
-          ‹
-        </button>
-        <button class="spot-arrow js-only" type="button" data-spot-next aria-label="Next category" hidden>
-          ›
-        </button>
-      </div>
-    </div>
-  </section>
-);
+/** One slide of the top banner, whoever filled it: a category banner, the owner's picture or a product. */
+type TopSlide =
+  | {
+      kind: "picture";
+      label: string;
+      href: string;
+      wide: { src: string; width?: number; height?: number };
+      tall: { src: string; width?: number; height?: number } | null;
+      alt: string;
+      text: { eyebrow: string; title: string; line: string; button: string } | null;
+    }
+  | { kind: "product"; label: string; slide: Extract<StoreHeroSlide, { kind: "product" }> };
 
-/** The same banners further down the page, as a row of tall cards. */
+const categorySlides = (): TopSlide[] =>
+  CATEGORY_BANNERS.map((b) => ({
+    kind: "picture",
+    label: b.title,
+    href: b.href,
+    wide: { src: `/static/banners/${b.key}-wide.jpg`, width: 1584, height: 672 },
+    tall: { src: `/static/banners/${b.key}-tall.jpg`, width: 928, height: 1152 },
+    alt: "",
+    text: { eyebrow: "Shop by category", title: b.title, line: b.line, button: `Shop ${b.title.toLowerCase()}` },
+  }));
+
+const ownerSlides = (slides: StoreHeroSlide[]): TopSlide[] =>
+  slides.map((h, i) =>
+    h.kind === "product"
+      ? { kind: "product", label: h.name, slide: h }
+      : {
+          kind: "picture",
+          label: h.headline || h.imageAlt || `Banner ${i + 1}`,
+          href: h.link,
+          wide: { src: `/media/${h.imageKey}` },
+          tall: h.imageTallKey ? { src: `/media/${h.imageTallKey}` } : null,
+          alt: h.headline ? "" : h.imageAlt,
+          text: h.headline || h.subtext || (h.buttonLabel && h.link) ? { eyebrow: "", title: h.headline, line: h.subtext, button: h.link ? h.buttonLabel : "" } : null,
+        },
+  );
+
+const SlideText: FC<{ eyebrow: string; title: string; line: string; button: string; price?: { now: number; mrp: number } }> = ({ eyebrow, title, line, button, price }) => {
+  const off = price && price.mrp > price.now ? price.mrp - price.now : 0;
+  return (
+    <span class="cat-text">
+      {eyebrow && <span class="cat-eyebrow">{eyebrow}</span>}
+      {title && <span class="cat-title">{title}</span>}
+      {line && <span class="cat-line">{line}</span>}
+      {price && (
+        <span class="cat-price">
+          <strong>{formatRupees(price.now)}</strong>
+          {off > 0 && (
+            <>
+              <s>MRP {formatRupees(price.mrp)}</s>
+              <span>You save {formatRupees(off)}</span>
+            </>
+          )}
+        </span>
+      )}
+      {button && <span class="btn btn-gold">{button}</span>}
+    </span>
+  );
+};
+
+/**
+ * The top of the home page: the owner's slides from admin → Banners, or the shop's nine category
+ * banners when none is live. Without JavaScript it is a row you swipe; spotlight.js adds auto-play,
+ * arrows and tabs.
+ */
+const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
+  const own = slides.length > 0;
+  const items = own ? ownerSlides(slides) : categorySlides();
+  const many = items.length > 1;
+  return (
+    <section class="cat-hero" aria-roledescription="carousel" aria-label={own ? "Featured" : "Shop by category"} data-spotlight={many ? true : undefined}>
+      <div class="spot-track" data-spot-track tabindex={many ? 0 : undefined} aria-live="off">
+        {items.map((item, i) => {
+          const first = i === 0;
+          const label = `${i + 1} of ${items.length}: ${item.label}`;
+          if (item.kind === "product") {
+            const p = item.slide;
+            return (
+              <article class="cat-slide cat-product" id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
+                <a href={`/products/${p.slug}`}>
+                  <span class="cat-product-pic">
+                    {p.imageSrc ? (
+                      <img src={p.imageSrc} alt={p.imageAlt} loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} decoding="async" />
+                    ) : (
+                      <span class="no-photo">Photo coming soon</span>
+                    )}
+                  </span>
+                  <SlideText eyebrow={p.brand} title={p.headline} line={p.subtext} button={p.buttonLabel} price={{ now: p.pricePaise, mrp: p.mrpPaise }} />
+                </a>
+              </article>
+            );
+          }
+          const picture = (
+            <>
+              <picture>
+                {item.tall && <source media="(max-width: 700px)" srcset={item.tall.src} width={item.tall.width} height={item.tall.height} />}
+                <img src={item.wide.src} alt={item.alt} width={item.wide.width} height={item.wide.height} loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} decoding="async" />
+              </picture>
+              {item.text && <SlideText {...item.text} />}
+            </>
+          );
+          return (
+            <article class={item.tall ? "cat-slide" : "cat-slide no-tall"} id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
+              {item.href ? <a href={item.href}>{picture}</a> : <div>{picture}</div>}
+            </article>
+          );
+        })}
+      </div>
+      {many && (
+        <div class="wrap">
+          <div class="spot-nav">
+            <nav class="spot-tabs" aria-label={own ? "Banners" : "Categories"}>
+              {items.map((item, i) => (
+                <a href={`#cat-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <p class="spot-count" data-spot-count>
+              1 / {items.length}
+            </p>
+            <button class="spot-arrow js-only" type="button" data-spot-prev aria-label="Previous banner" hidden>
+              ‹
+            </button>
+            <button class="spot-arrow js-only" type="button" data-spot-next aria-label="Next banner" hidden>
+              ›
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
 
 /**
  * The promo slot under the collections, controlled from admin → Home promo: a new launch to
@@ -255,14 +349,15 @@ export const HomePage: FC<{
   counts: Map<string, number>;
   products: ProductSummary[];
   brands: Brand[];
+  hero: StoreHeroSlide[];
   promo: StoreBanner | null;
-}> = ({ shop, counts, products, brands, promo }) => {
+}> = ({ shop, counts, products, brands, hero, promo }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
   return (
     <>
       <h1 class="sr-only">{shop.tagline || `${shop.shopName}: phones and home appliances${shop.city ? ` in ${shop.city}` : ""}`}</h1>
-      <CategoryHero />
+      <TopBanner slides={hero} />
       <script src={`/static/spotlight.js?v=${STORE_ASSET_VERSION}`} defer />
 
       <BrandStrip brands={stripBrands(splitBrands(shop.showroomBrands), brands)} />

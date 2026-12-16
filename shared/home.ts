@@ -24,6 +24,7 @@ export interface ProductOption {
   id: number;
   name: string;
   brand: string;
+  slug: string;
 }
 
 const ids = z.array(z.number().int().positive()).max(NEW_ARRIVALS, `At most ${NEW_ARRIVALS} products`);
@@ -80,7 +81,7 @@ export interface Dashboard {
     noPrice: number;
     outOfStock: number;
     lowStock: number;
-    /** Products in the moving banner now. `picked` false: the newest products fill it. */
+    /** Top banner slides live now. `picked` false: the shop's category banners show instead. */
     banner: { picked: boolean; names: string[] };
     newArrivals: { picked: boolean; count: number };
     promo: { kind: BannerKind; headline: string } | null;
