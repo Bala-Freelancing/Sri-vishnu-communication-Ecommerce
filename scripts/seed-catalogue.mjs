@@ -74,6 +74,17 @@ export function validate(products, imageExists = () => true) {
 /** A picture's storage name: 32 hex characters from its content, as the media route expects. */
 export const keyFor = (bytes) => `${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}.jpg`;
 
+/**
+ * The kind of a starter product inside its category (products.kind), by the same rule migration
+ * 0017 used for products already in the database. The owner can change it in admin.
+ */
+export function kindOf(p) {
+  const text = `${p.name} ${p.tagline ?? ""}`.toLowerCase();
+  if (p.category === "audio-wearables") return text.includes("watch") ? "smartwatches" : "audio";
+  if (p.category === "kitchen-appliances" && text.includes("air fryer")) return "air-fryers";
+  return "";
+}
+
 /** Stock each starter version gets; the owner corrects it in /admin → Stock. */
 export const STARTER_STOCK = 5;
 
@@ -85,8 +96,8 @@ export function buildSql(products, keys, now) {
     const highlights = JSON.stringify(p.highlights ?? []);
     const specs = JSON.stringify((p.specs ?? []).map(([label, value]) => ({ label, value })));
     lines.push(
-      `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, created_at, updated_at)
-SELECT ${q(uid)}, ${q(p.slug)}, ${q(p.name)}, c.id, ${q(p.brand)}, ${q(p.tagline ?? "")}, ${q(p.description ?? "")}, ${q(highlights)}, ${q(specs)}, 'draft', ${now}, ${now}
+      `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, created_at, updated_at, kind)
+SELECT ${q(uid)}, ${q(p.slug)}, ${q(p.name)}, c.id, ${q(p.brand)}, ${q(p.tagline ?? "")}, ${q(p.description ?? "")}, ${q(highlights)}, ${q(specs)}, 'draft', ${now}, ${now}, ${q(kindOf(p))}
 FROM categories c WHERE c.slug = ${q(p.category)}
 AND NOT EXISTS (SELECT 1 FROM products WHERE uid = ${q(uid)} OR slug = ${q(p.slug)});`,
       // Only when the product above was really added.

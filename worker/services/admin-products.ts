@@ -1,4 +1,4 @@
-import type { SpecRow } from "../../shared/catalogue";
+import type { ProductKind, SpecRow } from "../../shared/catalogue";
 import { IMAGE_KEY, type AdminColour, type AdminImage, type AdminProduct, type AdminVariant, type ProductRow } from "../../shared/products";
 import { likePattern } from "../lib/db";
 
@@ -8,6 +8,7 @@ interface ProductDbRow {
   slug: string;
   name: string;
   category_id: number;
+  kind: ProductKind;
   brand: string;
   tagline: string;
   description: string;
@@ -87,6 +88,7 @@ export function assemble(row: ProductDbRow, variants: AdminVariant[], colours: A
     slug: row.slug,
     name: row.name,
     categoryId: row.category_id,
+    kind: row.kind,
     brand: row.brand,
     tagline: row.tagline,
     description: row.description,

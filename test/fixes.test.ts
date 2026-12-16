@@ -18,13 +18,13 @@ afterAll(async () => {
 });
 
 /** A published product with one version; later ones are newer. */
-async function add(name: string, category: string, o: { brand?: string; tagline?: string; stock?: number; price?: number } = {}) {
+async function add(name: string, category: string, o: { brand?: string; tagline?: string; stock?: number; price?: number; kind?: string } = {}) {
   const k = ++n;
   const row = await ctx.env.DB.prepare(
-    `INSERT INTO products (uid, slug, name, brand, category_id, tagline, status, created_at, updated_at, highlights, specs)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'published', ?7, ?7, '[]', '[]') RETURNING id`,
+    `INSERT INTO products (uid, slug, name, brand, category_id, tagline, status, created_at, updated_at, highlights, specs, kind)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'published', ?7, ?7, '[]', '[]', ?8) RETURNING id`,
   )
-    .bind(`fix-uid-${k}-xxxx`, `fix-product-${k}`, name, o.brand ?? "Test", ids[category], o.tagline ?? "", now + k)
+    .bind(`fix-uid-${k}-xxxx`, `fix-product-${k}`, name, o.brand ?? "Test", ids[category], o.tagline ?? "", now + k, o.kind ?? "")
     .first<{ id: number }>();
   const v = await ctx.env.DB.prepare("INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, is_active, updated_at) VALUES (?1, '8 GB + 256 GB', 3000000, ?2, ?3, 0, 1, ?4) RETURNING id")
     .bind(row!.id, o.price ?? 2500000, o.stock ?? 5, now)
@@ -84,10 +84,11 @@ describe("search relevance", () => {
 
 describe("kinds of product inside a category", () => {
   it("lists audio, smartwatches and air fryers on their own, with a heading and a removable filter", async () => {
-    await add("Sony WH-1000XM5", "audio-wearables", { tagline: "Noise cancelling headphones" });
-    await add("Apple Watch Series 10", "audio-wearables", { tagline: "The thinnest Apple Watch" });
-    await add("Amazfit Bip 6", "audio-wearables", { tagline: "A big AMOLED smartwatch" });
-    await add("Philips 2000 Series Air Fryer", "kitchen-appliances");
+    // The kind is set on the product (admin's Kind field), not read from its name.
+    await add("Sony WH-1000XM5", "audio-wearables", { tagline: "Noise cancelling headphones", kind: "audio" });
+    await add("Apple Watch Series 10", "audio-wearables", { tagline: "The thinnest Apple Watch", kind: "smartwatches" });
+    await add("Amazfit Bip 6", "audio-wearables", { tagline: "A big AMOLED smartwatch", kind: "smartwatches" });
+    await add("Philips 2000 Series Air Fryer", "kitchen-appliances", { kind: "air-fryers" });
     await add("Prestige Mixer Grinder", "kitchen-appliances");
 
     const audio = await (await get("/category/audio-wearables?type=audio")).text();

@@ -160,11 +160,17 @@ export type Collection = (typeof COLLECTIONS)[number];
  * watches; "audio" is everything in the category that is not a watch.
  */
 export const CATEGORY_TYPES = [
-  { category: "audio-wearables", slug: "audio", name: "Audio", words: "watch", without: true },
-  { category: "audio-wearables", slug: "smartwatches", name: "Smartwatches", words: "watch", without: false },
-  { category: "kitchen-appliances", slug: "air-fryers", name: "Air fryers", words: "air fryer", without: false },
+  { category: "audio-wearables", slug: "audio", name: "Audio" },
+  { category: "audio-wearables", slug: "smartwatches", name: "Smartwatches" },
+  { category: "kitchen-appliances", slug: "air-fryers", name: "Air fryers" },
 ] as const;
 export type CategoryType = (typeof CATEGORY_TYPES)[number];
+/** A product's kind inside its category (products.kind); "" when its category has none or it is not set. */
+export const PRODUCT_KINDS = ["", "audio", "smartwatches", "air-fryers"] as const;
+export type ProductKind = (typeof PRODUCT_KINDS)[number];
+// Every type slug must be a kind the database allows (migration 0017's CHECK).
+const _kindsCovered: readonly ProductKind[] = CATEGORY_TYPES.map((t) => t.slug);
+void _kindsCovered;
 export const categoryTypes = (categorySlug: string) => CATEGORY_TYPES.filter((t) => t.category === categorySlug);
 
 export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
@@ -207,12 +213,3 @@ export interface ListFilters {
   inStock: boolean;
 }
 
-/** Products passing the filters. A product with no price yet never matches a price band. */
-export function applyFilters(products: ProductSummary[], f: ListFilters, skip?: keyof ListFilters): ProductSummary[] {
-  return products.filter(
-    (p) =>
-      (skip === "brand" || !f.brand || brandSlug(p.brand) === f.brand) &&
-      (skip === "price" || !f.price || (p.fromPricePaise > 0 && p.fromPricePaise >= f.price.min && p.fromPricePaise < f.price.max)) &&
-      (skip === "inStock" || !f.inStock || p.inStock),
-  );
-}

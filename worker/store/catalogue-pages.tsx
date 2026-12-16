@@ -2,14 +2,14 @@
 import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
-  applyFilters, categoryTypes, imagesForColour, pickVariant, PRICE_RANGES, stockState, type CategoryType, type ListFilters,
+  categoryTypes, imagesForColour, pickVariant, PRICE_RANGES, stockState, type CategoryType, type ListFilters,
   brandSlug, type Brand, type Category, type Collection, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
 import { orderLimit } from "../../shared/orders";
 import type { ShopSettings } from "../../shared/settings";
 import { ChatIcon } from "./Layout";
-import type { SortKey } from "../services/catalogue";
+import type { ProductListPage, SortKey } from "../services/catalogue";
 
 // ---------- shared pieces ----------
 
@@ -83,15 +83,14 @@ export interface ProductsPageProps {
   collection: Collection | null;
   /** The categories of the collection, for its lead line and sidebar. */
   inCollection: Category[];
-  products: ProductSummary[];
+  /** The products shown (the first pages that pass the filters), their total and the filter counts. */
+  list: ProductListPage;
   q: string;
   sort: SortKey;
   /** Path of this list, kept when the visitor searches or re-sorts. */
   base: string;
   /** A kind of product inside the category (Audio, Smartwatches, Air fryers), or null for all of it. */
   type?: CategoryType | null;
-  /** Every product of the list before the filters, for the filter counts. Defaults to `products`. */
-  all?: ProductSummary[];
   filters?: ListFilters;
   /** How many pages of PAGE_SIZE are shown ("Show more"). */
   page?: number;
@@ -101,10 +100,16 @@ const NO_FILTERS: ListFilters = { brand: null, price: null, inStock: false };
 
 /** Products shown per page of a list; "Show more" adds the next page. */
 export const PAGE_SIZE = 24;
+/**
+ * Most pages "Show more" reaches (240 products on one page).
+ * shortcut: each Show more renders every card so far; past 240 a list needs filters. Upgrade to
+ * pages that render only their own 24 if a single list ever regularly passes 240 products.
+ */
+export const MAX_PAGES = 10;
 
 const plural = (n: number) => (n === 1 ? "1 product" : `${n} products`);
 
-export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, all = products, filters = NO_FILTERS, page = 1, q, sort, base, type = null }) => {
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, list, filters = NO_FILTERS, page = 1, q, sort, base, type = null }) => {
   type Changes = { q?: string; sort?: SortKey; type?: string | null; brand?: string | null; price?: string | null; stock?: boolean; page?: number };
   const href = (changes: Changes) => {
     const params = new URLSearchParams();
@@ -142,18 +147,10 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
               : "Search by product name, model or brand."
             : "Phones, TVs and home appliances from every brand we stock.";
   // Counts for each filter choice, with the other filters applied: what a click would show.
-  const brandCounts = new Map<string, { name: string; count: number }>();
-  for (const p of applyFilters(all, filters, "brand")) {
-    const slug = brandSlug(p.brand);
-    if (!slug) continue;
-    const b = brandCounts.get(slug) ?? { name: p.brand, count: 0 };
-    b.count += 1;
-    brandCounts.set(slug, b);
-  }
-  const byPrice = applyFilters(all, filters, "price");
-  const priceCounts = PRICE_RANGES.map((r) => ({ r, count: applyFilters(byPrice, { brand: null, price: r, inStock: false }).length })).filter((x) => x.count > 0 || filters.price?.key === x.r.key);
-  const inStockCount = applyFilters(all, filters, "inStock").filter((p) => p.inStock).length;
-  const shown = products.slice(0, page * PAGE_SIZE);
+  const brandCounts = new Map(list.brands.map((b) => [b.slug, b]));
+  const priceCounts = PRICE_RANGES.map((r) => ({ r, count: list.prices.get(r.key) ?? 0 })).filter((x) => x.count > 0 || filters.price?.key === x.r.key);
+  const inStockCount = list.inStock;
+  const shown = list.products;
   const firstNew = (page - 1) * PAGE_SIZE;
   const chips: { label: string; href: string }[] = [
     ...(type ? [{ label: type.name, href: href({ type: null }) }] : []),
@@ -287,12 +284,12 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
         </details>
 
         <div class="list-main">
-          {(all.length > 0 || chips.length > 0) && (
+          {(list.unfiltered > 0 || chips.length > 0) && (
             <div class="list-tools">
               <p class="list-count" role="status">
-                {plural(products.length)}
+                {plural(list.total)}
               </p>
-              {products.length > 1 && (
+              {list.total > 1 && (
                 <nav class="sort-links" aria-label="Sort">
                   <span>Sort</span>
                   {SORTS.map((x) => (
@@ -327,13 +324,17 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
                   <ProductCard p={p} anchor={i === firstNew && page > 1 ? "more" : undefined} />
                 ))}
               </div>
-              {products.length > shown.length && (
+              {list.total > shown.length && (
                 <p class="show-more">
-                  <a class="btn btn-outline" href={`${href({ page: page + 1 })}#more`} rel="nofollow">
-                    Show more products
-                  </a>
+                  {page < MAX_PAGES ? (
+                    <a class="btn btn-outline" href={`${href({ page: page + 1 })}#more`} rel="nofollow">
+                      Show more products
+                    </a>
+                  ) : (
+                    <span>Narrow the list with the filters or a search to see the rest.</span>
+                  )}
                   <span>
-                    Showing {shown.length} of {products.length}
+                    Showing {shown.length} of {list.total}
                   </span>
                 </p>
               )}
@@ -341,7 +342,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
           ) : (
             <div class="empty">
               <p class="lead">
-                {chips.length > (q ? 1 : 0) || (all.length > 0 && !q)
+                {chips.length > (q ? 1 : 0) || (list.unfiltered > 0 && !q)
                   ? "No products match these filters."
                   : q
                     ? `Nothing matches “${q}”.`
@@ -349,13 +350,13 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
                       ? "Type what you are looking for."
                       : "No products here yet."}
               </p>
-              {all.length > 0 && chips.length > 0 && (
+              {list.unfiltered > 0 && chips.length > 0 && (
                 <p>
                   <a href={clearAll}>Clear the filters</a>
                 </p>
               )}
-              {q && all.length === 0 && <p>Check the spelling, try fewer words or a brand name, or browse a category:</p>}
-              {q && all.length === 0 && (
+              {q && list.unfiltered === 0 && <p>Check the spelling, try fewer words or a brand name, or browse a category:</p>}
+              {q && list.unfiltered === 0 && (
                 <ul class="empty-links">
                   {categories.map((c) => (
                     <li>

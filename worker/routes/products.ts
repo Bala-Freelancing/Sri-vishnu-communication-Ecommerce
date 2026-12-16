@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { Category } from "../../shared/catalogue";
+import { categoryTypes, type Category, type ProductKind } from "../../shared/catalogue";
 import { createProductSchema, spotlightProblem, updateProductSchema, type AdminProduct, type ProductRow } from "../../shared/products";
 import { AppError } from "../lib/errors";
 import { conflict, diff, isUniqueViolation, notFound } from "../lib/db";
@@ -15,8 +15,11 @@ productRoutes.use("*", requireAuth);
 
 const fieldError = (status: 400 | 409, field: string, message: string) => new AppError(status, status === 409 ? "CONFLICT" : "VALIDATION", message, { fields: { [field]: [message] } });
 
-async function assertCategory(db: D1Database, id: number) {
-  if (!(await db.prepare("SELECT 1 AS ok FROM categories WHERE id = ?1").bind(id).first())) throw fieldError(400, "categoryId", "Choose a category from the list");
+/** The category must exist, and a kind must belong to it (Smartwatches only in Audio & wearables). */
+async function assertCategory(db: D1Database, id: number, kind: ProductKind = "") {
+  const row = await db.prepare("SELECT slug FROM categories WHERE id = ?1").bind(id).first<{ slug: string }>();
+  if (!row) throw fieldError(400, "categoryId", "Choose a category from the list");
+  if (kind && !categoryTypes(row.slug).some((t) => t.slug === kind)) throw fieldError(400, "kind", "This kind does not belong to the chosen category");
 }
 
 /** A rename that collides with another version or colour, caught by the UNIQUE index. */
@@ -66,7 +69,8 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
   const db = c.env.DB;
   const existing = await getAdminProduct(db, { uid: input.uid });
   if (existing) return c.json<AdminProduct>(existing, 200);
-  await assertCategory(db, input.categoryId);
+  const kind = input.kind ?? "";
+  await assertCategory(db, input.categoryId, kind);
   const spotlight = spotlightProblem(input);
   if (spotlight) throw new AppError(400, "VALIDATION", spotlight, { fields: { spotlightUntil: [spotlight] } });
   const images = input.images ?? [];
@@ -79,12 +83,12 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, spotlight_from, spotlight_until, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?11, ?11)`,
+          `INSERT INTO products (uid, slug, name, category_id, brand, tagline, description, highlights, specs, status, spotlight_from, spotlight_until, created_at, updated_at, kind)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13, ?11, ?11, ?14)`,
         )
         .bind(
           input.uid, input.slug, input.name, input.categoryId, input.brand, input.tagline, input.description, JSON.stringify(input.highlights), JSON.stringify(input.specs), input.status, now,
-          input.spotlightFrom ?? null, input.spotlightUntil ?? null,
+          input.spotlightFrom ?? null, input.spotlightUntil ?? null, kind,
         ),
       db.prepare(insertVariants(BY_UID)).bind(input.uid, variants, now),
       db.prepare(insertColours(BY_UID)).bind(input.uid, colours),
@@ -107,7 +111,9 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   const before = await getAdminProduct(db, { id });
   if (!before) throw notFound("Product");
   if (before.updatedAt !== input.updatedAt) throw conflict();
-  await assertCategory(db, input.categoryId);
+  // An older admin page sends no kind: keep the saved one while the category stays the same.
+  const kind: ProductKind = input.kind ?? (input.categoryId === before.categoryId ? before.kind : "");
+  await assertCategory(db, input.categoryId, kind);
 
   // Versions and colours the form names must still exist: if not, another tab changed them.
   const variantIds = new Set(before.variants.map((v) => v.id));
@@ -130,6 +136,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   const after = {
     name: input.name,
     categoryId: input.categoryId,
+    kind,
     brand: input.brand,
     tagline: input.tagline,
     description: input.description,
@@ -140,7 +147,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
     spotlightUntil: input.spotlightUntil === undefined ? before.spotlightUntil : input.spotlightUntil,
   };
   const beforeFields = {
-    name: before.name, categoryId: before.categoryId, brand: before.brand, tagline: before.tagline, description: before.description,
+    name: before.name, categoryId: before.categoryId, kind: before.kind, brand: before.brand, tagline: before.tagline, description: before.description,
     highlights: JSON.stringify(before.highlights), specs: JSON.stringify(before.specs), status: before.status,
     spotlightFrom: before.spotlightFrom, spotlightUntil: before.spotlightUntil,
   };
@@ -154,10 +161,10 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
       db
         .prepare(
           `UPDATE products SET name = ?1, category_id = ?2, brand = ?3, tagline = ?4, description = ?5, highlights = ?6, specs = ?7, status = ?8, updated_at = ?9,
-             spotlight_from = ?12, spotlight_until = ?13
+             spotlight_from = ?12, spotlight_until = ?13, kind = ?14
            WHERE id = ?10 AND updated_at = ?11`,
         )
-        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt, after.spotlightFrom, after.spotlightUntil),
+        .bind(after.name, after.categoryId, after.brand, after.tagline, after.description, after.highlights, after.specs, after.status, stamp, id, input.updatedAt, after.spotlightFrom, after.spotlightUntil, after.kind),
       auditIfChanged(c, "product.updated", {
         id,
         slug: before.slug,

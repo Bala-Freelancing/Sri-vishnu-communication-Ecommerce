@@ -61,12 +61,14 @@ About, Contact; centred name; a search field and cart; each shop number its own 
 on tablets and phones the name gets its own row), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento (10px corners;
 tile photos made from the shop's own product photos by `scripts/showroom-tiles.py`; the count and name on a solid navy band)
 (Mobiles, Smart TVs, Home Appliances, Audio & wearables, Gadgets & others = tablets + accessories; kinds inside a
-category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES`), the showroom photo with the
+category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES` on `products.kind`, which
+the owner sets on the product form), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 compact grey title band, a sidebar of radio-style filters (category and its kinds, brand, price band, in stock; with counts;
 folded into "Filters" on phones), a result count and sort links above the grid, removable filter chips with
-Clear all, and "Show more" pages of 24 (all plain links, no JavaScript needed); product pages have thumbnails, version/colour pills, a
+Clear all, and "Show more" pages of 24 up to 240 (all plain links, no JavaScript needed; filtering, counting, sorting and
+paging run in SQL, `listProductPage`); product pages have thumbnails, version/colour pills, a
 quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 

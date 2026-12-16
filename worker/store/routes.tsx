@@ -2,7 +2,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { bookingInputSchema } from "../../shared/bookings";
-import { applyFilters, categoryTypes, COLLECTIONS, PRICE_RANGES, type ListFilters } from "../../shared/catalogue";
+import { categoryTypes, COLLECTIONS, PRICE_RANGES, type ListFilters } from "../../shared/catalogue";
 import { cartToOrderLines, parseCart, type CartLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 import { orderInputSchema } from "../../shared/orders";
@@ -13,13 +13,13 @@ import { createBooking, getBookingByToken } from "../services/bookings";
 import { previewCart } from "../services/cart";
 import { activeBanners } from "../services/banners";
 import { liveHeroSlides } from "../services/hero";
-import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProducts, newArrivals, publishedSlugs, type SortKey } from "../services/catalogue";
+import { categoryCounts, findBrand, getProductBySlug, listBrands, listCategories, listProductPage, listProducts, newArrivals, publishedSlugs, type ProductListPage, type SortKey } from "../services/catalogue";
 import { NEW_ARRIVALS } from "../../shared/home";
 import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/orders";
 import type { AppEnv } from "../types";
 import { BookingDonePage, PreBookPage, type BookingFormValues } from "./booking-pages";
 import { CartPage, type CartFormValues } from "./cart-pages";
-import { breadcrumbJsonLd, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
+import { breadcrumbJsonLd, MAX_PAGES, PAGE_SIZE, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
 import { INFO_UPDATED, privacyText, shippingText, termsText, type InfoText } from "./info";
 import { OrderDonePage, OrderFormPage, type OrderFormValues } from "./order-pages";
 import { AboutPage, ContactPage, HomePage, InfoPage } from "./pages";
@@ -101,8 +101,6 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
   const q = (c.req.query("q") ?? "").trim().slice(0, 60);
   const sortParam = c.req.query("sort") as SortKey;
   const sort: SortKey = SORTS.includes(sortParam) ? sortParam : "new";
-  // An empty search shows nothing rather than the whole catalogue.
-  const all = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, type: type ?? undefined });
   // Filters from the address; unknown values are ignored. A brand page has no brand filter.
   const brandParam = c.req.query("brand") ?? "";
   const filters: ListFilters = {
@@ -110,8 +108,13 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
     price: PRICE_RANGES.find((r) => r.key === c.req.query("price")) ?? null,
     inStock: c.req.query("stock") === "in",
   };
-  const products = applyFilters(all, filters);
-  const pageNo = Math.min(Math.max(Number(c.req.query("page")) || 1, 1), 50);
+  const pageNo = Math.min(Math.max(Number(c.req.query("page")) || 1, 1), MAX_PAGES);
+  // Filtering, counting, sorting and paging happen in the database. An empty search shows nothing
+  // rather than the whole catalogue.
+  const list: ProductListPage =
+    kind === "search" && !q
+      ? { products: [], total: 0, brands: [], prices: new Map(), inStock: 0, unfiltered: 0 }
+      : await listProductPage(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, kind: type?.slug }, filters, pageNo * PAGE_SIZE);
   const filtered = filters.brand !== null || filters.price !== null || filters.inStock;
   const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
   const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
@@ -143,7 +146,7 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
       // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
       noindex: kind === "search" || q !== "" || sort !== "new" || filtered || pageNo > 1,
     }),
-    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} all={all} filters={filters} page={pageNo} q={q} sort={sort} base={base} type={type} />,
+    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} list={list} filters={filters} page={pageNo} q={q} sort={sort} base={base} type={type} />,
   });
 }
 

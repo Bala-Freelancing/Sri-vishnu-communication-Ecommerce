@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { applyFilters, PRICE_RANGES, type ProductSummary } from "../shared/catalogue";
 import { app } from "../worker/app";
 import { PAGE_SIZE } from "../worker/store/catalogue-pages";
 import { createTestContext, ORIGIN, type TestContext } from "./helpers";
@@ -93,11 +92,5 @@ describe("list filters", () => {
     expect(names(two)).toHaveLength(PAGE_SIZE + 1);
     expect(two).toContain('<article class="card" id="more">');
     expect(two).not.toContain("Show more products");
-  });
-
-  it("matches products to price bands by their from-price", () => {
-    const card = (fromPricePaise: number, inStock = true) => ({ fromPricePaise, inStock, brand: "X" }) as ProductSummary;
-    const band = PRICE_RANGES.find((r) => r.key === "10k-25k")!;
-    expect(applyFilters([card(999_999), card(1_000_000), card(2_499_999), card(2_500_000), card(0)], { brand: null, price: band, inStock: false }).map((c) => c.fromPricePaise)).toEqual([1_000_000, 2_499_999]);
   });
 });

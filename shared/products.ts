@@ -1,6 +1,6 @@
 // Product admin: types and validation shared by the admin app and the Worker.
 import { z } from "zod";
-import type { SpecRow } from "./catalogue";
+import { PRODUCT_KINDS, type ProductKind, type SpecRow } from "./catalogue";
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -35,6 +35,8 @@ export interface AdminProduct {
   slug: string;
   name: string;
   categoryId: number;
+  /** Kind inside the category (Audio, Smartwatches, Air fryers), "" for none. */
+  kind: ProductKind;
   brand: string;
   tagline: string;
   description: string;
@@ -92,6 +94,8 @@ const when = z.number().int().min(1_577_836_800_000, "Choose a valid date").max(
 export const productInputSchema = z.object({
   name: z.string().trim().min(1, "Enter the product name").max(120, "Keep this under 120 characters"),
   categoryId: z.number().int().positive("Choose a category"),
+  /** Left out by older admin pages: then a new product has no kind and a saved one keeps its kind. */
+  kind: z.enum(PRODUCT_KINDS, { message: "Choose a kind from the list" }).optional(),
   brand: z.string().trim().min(1, "Enter the brand").max(40, "Keep this under 40 characters"),
   tagline: z.string().trim().max(160, "Keep this under 160 characters"),
   description: z.string().trim().max(4000, "Keep this under 4000 characters"),
