@@ -20,4 +20,3 @@ always the exact model or colour.
 | fridge-samsung-sbs.jpg | https://www.pexels.com/photo/8583864/ | Pexels licence |
 | kitchen-philips-blender.jpg | https://www.pexels.com/photo/17890637/ | Pexels licence |
 | fridge-haier-sbs.jpg | https://www.pexels.com/photo/6835116/ | Pexels licence |
-| wash-haier-front.jpg | https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c | Unsplash licence |

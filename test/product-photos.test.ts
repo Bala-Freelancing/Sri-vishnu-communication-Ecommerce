@@ -151,6 +151,9 @@ describe("starter catalogue", () => {
         .bind(`starter-${slug}`, slug, cat!.id, updated)
         .run();
     }
+    // The owner's save of oneplus-13r is in the audit log, as every admin save is.
+    const owner = await ctx.env.DB.prepare("SELECT id FROM users LIMIT 1").first<{ id: number }>();
+    await ctx.env.DB.prepare("INSERT INTO audit_log (created_at, user_id, action, details) SELECT 2, ?1, 'product.updated', json_object('id', id) FROM products WHERE slug = 'oneplus-13r'").bind(owner!.id).run();
     const text = sql();
     await run(text);
     await run(text);
@@ -177,8 +180,12 @@ describe("starter catalogue", () => {
     // Audit: one "created" per new product, one "priced and published" per product that went live.
     const created = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'product.created' AND details LIKE '%starter-catalogue%'").first<{ n: number }>();
     expect(created!.n).toBe(catalogue.products.length - 3);
-    const priced = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'product.updated' AND details LIKE '%starter-catalogue%'").first<{ n: number }>();
+    const priced = await ctx.env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'product.updated' AND details LIKE '%starter-catalogue%' AND details LIKE '%\"version\"%'").first<{ n: number }>();
     expect(priced!.n).toBe(catalogue.products.length - 2);
+    // Corrected words reach the untouched earlier draft, never the one the owner saved.
+    const corrected = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE action = 'product.updated' AND details LIKE '%starter words corrected%'").all<{ details: string }>();
+    expect(corrected.results.map((r) => JSON.parse(r.details).uid)).toEqual(["starter-vivo-v50"]);
+    expect(await ctx.env.DB.prepare("SELECT tagline FROM products WHERE slug = 'oneplus-13r'").first()).toEqual({ tagline: "" });
     // Live in the store with its price.
     const page = await app.request(`${ORIGIN}/products/samsung-galaxy-s25-ultra`, {}, ctx.env);
     expect(page.status).toBe(200);

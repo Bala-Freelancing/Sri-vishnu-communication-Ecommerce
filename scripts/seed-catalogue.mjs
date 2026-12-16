@@ -52,7 +52,8 @@ export function validate(products, imageExists = () => true) {
     if ((p.description ?? "").length > 4000) problems.push(`${where}: description over 4000 characters`);
     if ((p.highlights ?? []).length > 12 || (p.highlights ?? []).some((h) => !h || h.length > 120)) problems.push(`${where}: highlights`);
     if ((p.specs ?? []).length > 40 || (p.specs ?? []).some(([l, v]) => !l || l.length > 40 || !v || v.length > 120)) problems.push(`${where}: specs`);
-    if (!(p.images ?? []).length || p.images.length > 8) problems.push(`${where}: needs 1–8 images`);
+    // No photo at all is allowed (the store says "Photo coming soon"): better than a photo of the wrong model.
+    if ((p.images ?? []).length > 8) problems.push(`${where}: at most 8 images`);
     const versions = p.versions ?? [];
     if (versions.length !== 1) problems.push(`${where}: needs exactly one version`);
     for (const v of versions) {
@@ -92,12 +93,22 @@ AND NOT EXISTS (SELECT 1 FROM products WHERE uid = ${q(uid)} OR slug = ${q(p.slu
       `INSERT INTO audit_log (created_at, user_id, action, ip, user_agent, details)
 SELECT ${now}, NULL, 'product.created', NULL, NULL, ${q(JSON.stringify({ uid, slug: p.slug, status: "draft", source: "starter-catalogue" }))} WHERE changes() > 0;`,
     );
-    const srcs = p.images.map(([file]) => `/media/${keys[file]}`);
+    // Corrected words reach starter products the owner has never saved in admin; anything the
+    // owner wrote is never touched.
+    const ownerSaved = `EXISTS (SELECT 1 FROM audit_log a WHERE a.action = 'product.updated' AND a.user_id IS NOT NULL AND json_extract(a.details, '$.id') = products.id)`;
+    lines.push(
+      `UPDATE products SET tagline = ${q(p.tagline ?? "")}, description = ${q(p.description ?? "")}, highlights = ${q(highlights)}, specs = ${q(specs)}
+WHERE uid = ${q(uid)} AND (tagline <> ${q(p.tagline ?? "")} OR description <> ${q(p.description ?? "")} OR highlights <> ${q(highlights)} OR specs <> ${q(specs)}) AND NOT ${ownerSaved};`,
+      `INSERT INTO audit_log (created_at, user_id, action, ip, user_agent, details)
+SELECT ${now}, NULL, 'product.updated', NULL, NULL, ${q(JSON.stringify({ uid, text: "starter words corrected", source: "starter-catalogue" }))} WHERE changes() > 0;`,
+    );
+    const srcs = (p.images ?? []).map(([file]) => `/media/${keys[file]}`);
     const retired = p.retiredImages ?? [];
     const product = `(SELECT id FROM products WHERE uid = ${q(uid)})`;
     // Every photo the product has is a starter one (old or new): the owner has added none.
-    const onlyStarter = `NOT EXISTS (SELECT 1 FROM product_images WHERE product_id = ${product} AND src NOT IN (${[...srcs, ...retired].map(q).join(", ")}))`;
-    p.images.forEach(([, alt], i) => {
+    const known = [...srcs, ...retired];
+    const onlyStarter = known.length ? `NOT EXISTS (SELECT 1 FROM product_images WHERE product_id = ${product} AND src NOT IN (${known.map(q).join(", ")}))` : "0";
+    (p.images ?? []).forEach(([, alt], i) => {
       lines.push(
         `INSERT INTO product_images (product_id, colour_id, src, alt, position)
 SELECT id, NULL, ${q(srcs[i])}, ${q(alt ?? "")}, ${i} FROM products WHERE uid = ${q(uid)}
@@ -157,7 +168,7 @@ if (problems.length) {
   process.exit(1);
 }
 
-const files = [...new Set(products.flatMap((p) => p.images.map(([file]) => file)))];
+const files = [...new Set(products.flatMap((p) => (p.images ?? []).map(([file]) => file)))];
 const keys = Object.fromEntries(files.map((file) => [file, keyFor(read(file))]));
 const sql = buildSql(products, keys, Date.now());
 

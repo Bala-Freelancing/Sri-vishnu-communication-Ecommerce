@@ -1980,15 +1980,19 @@
       "name": "Haier 9 kg Front Load Washing Machine",
       "brand": "Haier",
       "category": "washing-machines",
-      "tagline": "A 9 kg front loader with a Direct Motion motor",
-      "description": "A large-capacity front load washing machine with a quiet Direct Motion motor, suited to bigger families and bulky loads.\n\nCome to the showroom to see it, or ask us on WhatsApp about colours, offers and delivery.",
+      "tagline": "A 9 kg Wi-Fi front loader in black, with a Direct Motion motor",
+      "description": "Haier's 9 kg front load washing machine (model HW90-DM14959CBKU1) in black, with a Direct Motion motor, a 525 Super Drum, PuriSteam and Wi-Fi control, suited to bigger families and bulky loads.\n\nOur photo of this model is coming soon. Come to the showroom to see it, or ask us on WhatsApp about offers and delivery.",
       "highlights": [
         "9 kg capacity",
-        "Fully automatic front load",
+        "Black finish",
         "Direct Motion motor",
-        "Black finish"
+        "Wi-Fi and PuriSteam"
       ],
       "specs": [
+        [
+          "Model",
+          "HW90-DM14959CBKU1"
+        ],
         [
           "Capacity",
           "9 kg"
@@ -1998,26 +2002,36 @@
           "Fully automatic, front load"
         ],
         [
+          "Colour",
+          "Black"
+        ],
+        [
+          "Spin speed",
+          "1400 rpm"
+        ],
+        [
           "Motor",
           "Direct Motion"
         ],
         [
-          "Model",
-          "HW90-DM14959CBKU1"
-        ]
-      ],
-      "images": [
+          "Features",
+          "525 Super Drum, PuriSteam, Wi-Fi, Dual Spray, ABT"
+        ],
         [
-          "wash-haier-front.jpg",
-          "Front load washing machine"
+          "Warranty (Haier India)",
+          "4 years comprehensive, 12 years on motor"
         ]
       ],
+      "images": [],
       "versions": [
         {
           "label": "9 kg",
           "mrp": 56990,
           "price": 42470
         }
+      ],
+      "retiredImages": [
+        "/media/fd617ae508ad3d6737275b941cdfcc36.jpg"
       ]
     },
     {

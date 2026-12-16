@@ -166,6 +166,12 @@ storeRoutes.get("/products/:slug", async (c) => {
   const path = `/products/${product.slug}`;
   const url = `${site.origin}${path}`;
   const firstImage = product.images[0]?.src;
+  // Related: the same category, the same brand first, never the product itself.
+  const sameCategory = await listProducts(c.env.DB, { categorySlug: product.category.slug, limit: 24 });
+  const related = sameCategory
+    .filter((p) => p.id !== product.id)
+    .sort((a, b) => Number(b.brand === product.brand.trim()) - Number(a.brand === product.brand.trim()))
+    .slice(0, 4);
   return renderPage(c, {
     active: "products",
     meta: (shop) => {
@@ -188,7 +194,7 @@ storeRoutes.get("/products/:slug", async (c) => {
         ],
       };
     },
-    body: (shop) => <ProductPage shop={shop} product={product} url={url} variantId={id(c.req.query("variant"))} colourId={id(c.req.query("colour"))} />,
+    body: (shop) => <ProductPage shop={shop} product={product} url={url} variantId={id(c.req.query("variant"))} colourId={id(c.req.query("colour"))} related={related} />,
   });
 });
 

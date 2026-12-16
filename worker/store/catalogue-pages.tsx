@@ -388,6 +388,8 @@ export interface ProductPageInput {
   url: string;
   variantId?: number | undefined;
   colourId?: number | undefined;
+  /** A few products from the same category (same brand first), shown under the product. */
+  related?: ProductSummary[];
 }
 
 export function productWhatsAppText(shopName: string, product: ProductDetail, variantLabel: string | undefined, colourName: string | undefined, priceText: string | undefined, url: string): string {
@@ -406,7 +408,7 @@ const LineIcon: FC<{ d: string }> = ({ d }) => (
 );
 
 /** Product page laid out like the Sabina template: thumbnails, big picture, buy column, accordions. */
-export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantId, colourId }) => {
+export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantId, colourId, related = [] }) => {
   const variant = pickVariant(product.variants, variantId);
   const colour = product.colours.find((c) => c.id === colourId) ?? product.colours[0];
   const pictures = imagesForColour(product.images, colour?.id ?? null);
@@ -426,6 +428,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
   const maxQty = variant ? Math.max(1, Math.min(variant.stock, 10)) : 1;
   // A placeholder count is not shown as a fact: the customer is told to check with the showroom.
   const unchecked = variant !== undefined && state !== "out" && !variant.stockChecked;
+  const model = product.specs.find((sp) => /^(model|model number|sku)\b/i.test(sp.label))?.value;
   const stockText = !variant ? "Ask us for availability" : state === "out" ? "Out of stock" : unchecked ? "Check showroom availability" : state === "low" ? `Only ${variant.stock} left` : `${variant.stock} in stock`;
 
   return (
@@ -469,6 +472,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
               )}
             </p>
             <h1>{product.name}</h1>
+            {model && <p class="buy-model">Model {model}</p>}
             {variant ? <Price pricePaise={variant.pricePaise} mrpPaise={variant.mrpPaise} /> : <p class="price">Ask for price</p>}
             {product.tagline && <p class="buy-tagline">{product.tagline}</p>}
 
@@ -482,6 +486,23 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                   </a>
                 ))}
               </fieldset>
+            )}
+
+            {(product.variants.length === 1 || product.colours.length === 1) && (
+              <dl class="buy-config">
+                {product.variants.length === 1 && variant && (
+                  <div>
+                    <dt>Version</dt>
+                    <dd>{variant.label}</dd>
+                  </div>
+                )}
+                {product.colours.length === 1 && colour && (
+                  <div>
+                    <dt>Colour</dt>
+                    <dd>{colour.name}</dd>
+                  </div>
+                )}
+              </dl>
             )}
 
             {product.colours.length > 1 && (
@@ -544,6 +565,12 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
             </ul>
 
             <div class="accordion">
+              {!product.description && product.highlights.length === 0 && (
+                <details open>
+                  <summary>About this product</summary>
+                  <p class="to-confirm">The full description of this product is being confirmed. Ask us on WhatsApp or at the showroom for details.</p>
+                </details>
+              )}
               {(product.description || product.highlights.length > 0) && (
                 <details open>
                   <summary>About this product</summary>
@@ -559,9 +586,9 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                   ))}
                 </details>
               )}
-              {product.specs.length > 0 && (
-                <details>
-                  <summary>Specifications</summary>
+              <details>
+                <summary>Specifications</summary>
+                {product.specs.length > 0 ? (
                   <dl class="specs">
                     {product.specs.map((sp) => (
                       <div>
@@ -570,8 +597,19 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                       </div>
                     ))}
                   </dl>
-                </details>
-              )}
+                ) : (
+                  <p class="to-confirm">Specifications for this model are being confirmed. Ask us for the exact model number and specifications before you order.</p>
+                )}
+              </details>
+              <details>
+                <summary>Warranty</summary>
+                <p>
+                  {product.specs.find((sp) => /warranty/i.test(sp.label))?.value
+                    ? `${product.specs.find((sp) => /warranty/i.test(sp.label))!.value}, on the manufacturer's terms.`
+                    : "Covered by the manufacturer's warranty on the brand's own terms."}{" "}
+                  The shop confirms the warranty for your exact model when you order, and gives you the bill you need to claim it.
+                </p>
+              </details>
               <details>
                 <summary>Delivery &amp; pickup</summary>
                 <p>
@@ -587,6 +625,16 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
           </div>
         </div>
       </div>
+      {related.length > 0 && (
+        <section class="section related" aria-labelledby="related-title">
+          <div class="wrap">
+            <h2 class="section-title" id="related-title">
+              More in {product.category.name}
+            </h2>
+            <ProductGrid products={related} />
+          </div>
+        </section>
+      )}
     </article>
   );
 };

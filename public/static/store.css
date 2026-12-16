@@ -3009,3 +3009,35 @@ button.btn {
     background: none;
   }
 }
+
+/* Product page: what is being ordered when there is one version or colour, and the model number. */
+.buy-model {
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.buy-config {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+.buy-config div {
+  display: flex;
+  gap: 8px;
+}
+.buy-config dt {
+  color: var(--ink-3);
+}
+.buy-config dd {
+  margin: 0;
+  font-weight: 600;
+}
+.to-confirm {
+  color: var(--ink-2);
+  font-style: italic;
+}
+.related {
+  border-top: 1px solid var(--line);
+}
