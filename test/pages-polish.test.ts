@@ -24,6 +24,25 @@ describe("contact and pre-booking pages", () => {
     const csp = res.headers.get("content-security-policy")!;
     expect(csp).toContain("frame-src https://www.google.com");
     expect(csp).toContain("script-src 'self'");
+    // Pages with their own WhatsApp step have no floating button over them.
+    expect(html).not.toContain("data-wa-float");
+  });
+
+  it("shows the WhatsApp number beside the phone in the contact details and the footer", async () => {
+    await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '9629843545', whatsapp_number = '919943697694', email = 'shop@example.in', opening_hours = '9.30 AM - 9.30 PM' WHERE id = 1").run();
+    const contact = await (await get("/contact")).text();
+    expect(contact).toContain("<dt>WhatsApp</dt>");
+    expect(contact).toContain(">99436 97694</a>");
+    expect(contact).toContain("<dt>Open</dt><dd>9.30 AM - 9.30 PM</dd>");
+    expect(contact).toContain("mailto:shop@example.in");
+    const home = await (await get("/")).text();
+    const footer = home.slice(home.indexOf('<footer class="ftr">'));
+    expect(footer).toContain('<a href="tel:9629843545">9629843545</a>');
+    expect(footer).toContain(">99436 97694</a>");
+    expect(footer).toContain("Open 9.30 AM - 9.30 PM");
+    // Ordinary pages keep the floating button; cart.js moves it aside over the banner and footer.
+    expect(home).toContain("data-wa-float");
+    for (const path of ["/cart", "/pre-book"]) expect(await (await get(path)).text()).not.toContain("data-wa-float");
   });
 
   it("explains the steps, suggests switched-on launches, and shows a pre-booking's status", async () => {

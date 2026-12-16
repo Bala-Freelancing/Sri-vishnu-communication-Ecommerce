@@ -69,6 +69,21 @@
     });
   }
 
+  // ---- The floating WhatsApp button stays clear of the top banner's controls and the footer ----
+  const float = document.querySelector("[data-wa-float]");
+  const keepClear = document.querySelectorAll(".cat-hero, .ftr");
+  if (float && keepClear.length && "IntersectionObserver" in window) {
+    const inView = new Set();
+    const watcher = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) inView.add(e.target);
+        else inView.delete(e.target);
+      }
+      float.classList.toggle("is-clear", inView.size > 0);
+    });
+    keepClear.forEach((el) => watcher.observe(el));
+  }
+
   // ---- Product lists: filters always open on wider screens ----
   const filtersBox = document.querySelector(".filters-box");
   if (filtersBox && window.matchMedia("(min-width: 901px)").matches) {
@@ -262,6 +277,8 @@
       );
       total.textContent = data.totalText;
       totalRow.hidden = false;
+      // The same estimate beside the submit button.
+      document.querySelectorAll("[data-cart-total-copy]").forEach((el) => (el.textContent = data.totalText));
       submit.disabled = blocked;
       submit.title = blocked ? "Remove or change the items marked above first." : "";
     };

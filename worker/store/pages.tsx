@@ -7,7 +7,7 @@ import { telHref, whatsAppLink } from "../../shared/india";
 import { formatAddress, splitBrands, type ShopSettings } from "../../shared/settings";
 import type { StoreBanner } from "../services/banners";
 import type { StoreHeroSlide } from "../services/hero";
-import { ChatIcon, enquiryText, STORE_ASSET_VERSION } from "./Layout";
+import { ChatIcon, enquiryText, STORE_ASSET_VERSION, whatsAppDisplay } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
 import { mapEmbed, mapsLink } from "./site";
 
@@ -26,6 +26,7 @@ export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop
 const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   const address = formatAddress(shop);
   const tel = telHref(shop.phone);
+  const wa = whatsAppDisplay(shop);
   return (
     <dl class="details">
       {address && (
@@ -48,6 +49,16 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
           </dd>
         </div>
       )}
+      {wa && (
+        <div>
+          <dt>WhatsApp</dt>
+          <dd>
+            <a href={whatsAppLink(shop.whatsappNumber, enquiryText(shop))} rel="noopener" target="_blank">
+              {wa}
+            </a>
+          </dd>
+        </div>
+      )}
       {shop.email && (
         <div>
           <dt>Email</dt>
@@ -60,13 +71,13 @@ const VisitDetails: FC<{ shop: ShopSettings }> = ({ shop }) => {
   );
 };
 
-/** Stock photos for the collection tiles (public/static/photos, see CREDITS.md). */
+/** Tile photos made from the shop's own product photos (scripts/showroom-tiles.py, see CREDITS.md). */
 const COLLECTION_PHOTOS: Record<Collection["slug"], { src: string; w: number; h: number }> = {
-  mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 1050 },
-  "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 934 },
-  "home-appliances": { src: "/static/photos/col-home.jpg", w: 1400, h: 933 },
-  wearables: { src: "/static/photos/col-audio.jpg", w: 1000, h: 1500 },
-  gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1400, h: 933 },
+  mobiles: { src: "/static/photos/col-mobiles.jpg", w: 1400, h: 700 },
+  "smart-tvs": { src: "/static/photos/col-tvs.jpg", w: 1400, h: 700 },
+  "home-appliances": { src: "/static/photos/col-home.jpg", w: 1000, h: 760 },
+  wearables: { src: "/static/photos/col-audio.jpg", w: 1000, h: 760 },
+  gadgets: { src: "/static/photos/col-gadgets.jpg", w: 1000, h: 760 },
 };
 
 /** One name in the brand strip: a link when the brand has products in the store. */
@@ -142,8 +153,8 @@ const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
               <a href={collectionHref(col)}>
                 <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" decoding="async" />
                 <span class="bento-text">
-                  <span class="bento-name">{col.name}</span>
                   <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
+                  <span class="bento-name">{col.name}</span>
                 </span>
               </a>
             </li>
@@ -476,7 +487,7 @@ export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands:
             Contact &amp; directions
           </a>
         </p>
-        <img class="story-pic-wide" src="/static/photos/col-mobiles.jpg" alt="" width={1400} height={1050} loading="lazy" decoding="async" />
+        <img class="story-pic-wide" src="/static/photos/col-mobiles.jpg" alt="" width={1400} height={700} loading="lazy" decoding="async" />
       </div>
     </section>
   </>

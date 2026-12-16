@@ -203,6 +203,7 @@ storeRoutes.get("/products/:slug", async (c) => {
 storeRoutes.get("/contact", (c) =>
   renderPage(c, {
     active: "contact",
+    noFloat: true,
     meta: (shop) => ({
       title: `Contact & directions — ${shop.shopName}`,
       description: `Address, opening hours, phone and WhatsApp for ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`,
@@ -266,6 +267,7 @@ async function cartPage(c: Context<AppEnv>, values: CartFormValues, errors: Reco
   const preview = cart ? await previewCart(c.env.DB, cart) : null;
   return renderPage(c, {
     active: "cart",
+    noFloat: true,
     noStore: true,
     status,
     meta: (shop) => ({ title: `Your cart — ${shop.shopName}`, description: `Your cart at ${shop.shopName}.`, path: "/cart", noindex: true }),
@@ -282,6 +284,7 @@ async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId:
   if (!line) return storeNotFound(c);
   return renderPage(c, {
     active: "products",
+    noFloat: true,
     noStore: true,
     status,
     meta: (shop) => ({ title: `Place your order — ${shop.shopName}`, description: `Order ${line.productName} from ${shop.shopName}.`, path: "/order", noindex: true }),
@@ -347,6 +350,7 @@ storeRoutes.get("/order/:token", async (c) => {
   if (!order) return storeNotFound(c);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     noStore: true,
     meta: (shop) => ({ title: `Order #${order.number} — ${shop.shopName}`, description: `Your order with ${shop.shopName}.`, path: `/order/${token}`, noindex: true }),
     body: (shop) => <OrderDonePage shop={shop} order={order} />,
@@ -360,6 +364,7 @@ async function preBookForm(c: Context<AppEnv>, values: BookingFormValues, errors
   const launches = (await activeBanners(c.env.DB, Date.now())).filter((b) => b.kind === "launch").map((b) => b.productName ?? b.headline);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     // The form carries a fresh idempotency key, so it is never cached; the page itself can be found in Google.
     noStore: true,
     status,
@@ -401,6 +406,7 @@ storeRoutes.get("/pre-book/:token", async (c) => {
   if (!booking) return storeNotFound(c);
   return renderPage(c, {
     active: null,
+    noFloat: true,
     noStore: true,
     meta: (shop) => ({ title: `Pre-booking ${booking.number} — ${shop.shopName}`, description: `Your pre-booking with ${shop.shopName}.`, path: `/pre-book/${token}`, noindex: true }),
     body: (shop) => <BookingDonePage shop={shop} booking={booking} />,

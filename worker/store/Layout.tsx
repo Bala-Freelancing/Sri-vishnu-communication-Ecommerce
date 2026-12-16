@@ -7,7 +7,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "24";
+export const STORE_ASSET_VERSION = "25";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -38,6 +38,12 @@ export const ChatIcon: FC<{ size?: number }> = ({ size = 18 }) => (
   </svg>
 );
 
+/** The WhatsApp number as people write it ("99436 97694"), when it is not the same as the phone. */
+export function whatsAppDisplay(shop: ShopSettings): string {
+  const ten = whatsAppNumber(shop.whatsappNumber)?.slice(2) ?? "";
+  return ten && !shop.phone.replace(/\D/g, "").endsWith(ten) ? `${ten.slice(0, 5)} ${ten.slice(5)}` : "";
+}
+
 /** Default text for a general WhatsApp enquiry. */
 export const enquiryText = (shop: ShopSettings) => `Hi ${shop.shopName}, I have a question.`;
 
@@ -50,18 +56,19 @@ interface LayoutProps {
   categories: Category[];
   /** Today's offer pop-up, drawn after the page when one is live. */
   popup?: Child;
+  /** The floating WhatsApp button; off on pages with forms, which have their own WhatsApp step. */
+  float?: boolean;
   children: Child;
 }
 
-export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, popup, children }) => {
+export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, popup, float = true, children }) => {
   const canonical = `${site.origin}${meta.path}`;
   const noindex = site.noindex || meta.noindex === true;
   const whatsapp = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
   const tel = telHref(shop.phone);
   const address = formatAddress(shop);
   // Both shop numbers in the top strip; the WhatsApp one only when it differs from the phone.
-  const waTen = whatsAppNumber(shop.whatsappNumber)?.slice(2) ?? "";
-  const waShown = waTen && !shop.phone.replace(/\D/g, "").endsWith(waTen) ? `${waTen.slice(0, 5)} ${waTen.slice(5)}` : "";
+  const waShown = whatsAppDisplay(shop);
   // Each number is its own link, so either can be tapped to call.
   const numbers = [shop.phone, waShown].filter(Boolean).map((n) => ({ text: n, href: telHref(n) }));
   const year = new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear(); // IST
@@ -216,6 +223,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
               <div class="ftr-col">
                 <h2>Talk to us</h2>
                 {tel && <a href={tel}>{shop.phone}</a>}
+                {waShown && <a href={telHref(waShown)}>{waShown}</a>}
                 {whatsapp && (
                   <a href={whatsapp} rel="noopener" target="_blank">
                     WhatsApp
@@ -239,8 +247,8 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
             </div>
           </footer>
 
-          {whatsapp && (
-            <a class="wa-float" href={whatsapp} rel="noopener" target="_blank" aria-label={`Chat with ${shop.shopName} on WhatsApp`}>
+          {whatsapp && float && (
+            <a class="wa-float" data-wa-float href={whatsapp} rel="noopener" target="_blank" aria-label={`Chat with ${shop.shopName} on WhatsApp`}>
               <ChatIcon size={26} />
             </a>
           )}

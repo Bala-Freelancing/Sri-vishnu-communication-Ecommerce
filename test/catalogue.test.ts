@@ -346,7 +346,7 @@ describe("store catalogue pages", () => {
     expect(html).toContain("/static/photos/col-home.jpg");
     // The showroom photo carries the visit card.
     expect(html).toMatch(/class="showroom"[\s\S]*?class="showroom-pic"[\s\S]*?Get directions/);
-    expect(html).toMatch(/Smart TVs[\s\S]{0,200}0 products/);
+    expect(html).toMatch(/0 products<\/span><span class="bento-name">Smart TVs/);
     expect(html).toContain('href="/search"');
     expect(html).toContain('href="/cart"');
     expect(html).not.toContain("Secret Draft");

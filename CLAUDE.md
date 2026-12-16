@@ -54,10 +54,12 @@ dates. While none is live, the shop's nine category banners (`public/static/bann
 product banner and no second row of category cards on the home page (owner's request). Today's offer
 (admin → Daily offers, `daily_offers`, planned ahead with dates; the latest-starting live one wins) pops up as a
 white card in a native `<dialog>` on any ordinary page, once per browser session per offer version (offer.js,
-sessionStorage); without JavaScript it never shows. No glows, emoji icons or
+sessionStorage); without JavaScript it never shows. The floating WhatsApp button is left off pages with forms (cart, order, pre-book, contact) and moves aside
+while the top banner or the footer is in view. No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (a Shop menu of every category,
 About, Contact; centred name; a search field and cart; each shop number its own call link in the top strip;
-on tablets and phones the name gets its own row), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
+on tablets and phones the name gets its own row), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento (10px corners;
+tile photos made from the shop's own product photos by `scripts/showroom-tiles.py`; the count and name on a solid navy band)
 (Mobiles, Smart TVs, Home Appliances, Audio & wearables, Gadgets & others = tablets + accessories; kinds inside a
 category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES`), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)

@@ -48,7 +48,7 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
             ))}
           </ul>
           <p class="cart-total" data-cart-total-row hidden={!preview}>
-            <span>Total</span>
+            <span>Estimated subtotal</span>
             <strong data-cart-total>{preview?.totalText ?? ""}</strong>
           </p>
           <p class="note">Prices include GST. The shop confirms stock and the final amount with you before you pay.</p>
@@ -84,8 +84,14 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
           </Field>
           <OrderChoices fulfilment={values.fulfilment} />
           <RequestNote />
+          <p class="cart-form-total">
+            <span>
+              Estimated subtotal <small>incl. GST</small>
+            </span>
+            <strong data-cart-total-copy>{preview?.totalText ?? ""}</strong>
+          </p>
           <p class="actions">
-            <button class="btn btn-primary" type="submit" data-cart-submit>
+            <button class="btn btn-primary btn-block" type="submit" data-cart-submit>
               Send order request on WhatsApp
             </button>
           </p>

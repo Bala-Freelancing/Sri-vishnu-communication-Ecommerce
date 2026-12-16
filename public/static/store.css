@@ -2523,8 +2523,9 @@ button.btn {
   grid-template-areas: "eyebrow btn" "title btn" "line btn" "price btn";
   align-items: end;
   column-gap: 24px;
-  padding: 18px max(20px, calc((100vw - 1240px) / 2)) 20px;
-  background: rgba(5, 26, 43, 0.78);
+  padding: 56px max(20px, calc((100vw - 1240px) / 2)) 22px;
+  /* The artwork fades into the navy of the words, with no hard edge. */
+  background: linear-gradient(to top, rgba(5, 26, 43, 0.94) 0%, rgba(5, 26, 43, 0.86) 58%, rgba(5, 26, 43, 0) 100%);
 }
 .cat-eyebrow {
   grid-area: eyebrow;
@@ -3165,4 +3166,169 @@ button.btn {
 }
 .booking-status span {
   color: var(--ink-3);
+}
+
+/* ---------- Final refinements (owner's review) ---------- */
+/* Top banner controls: every category tab visible on wide screens, quieter shapes. */
+.cat-hero .spot-tabs {
+  gap: 6px;
+}
+.cat-hero .spot-tabs a {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13.5px;
+}
+.cat-hero .spot-tabs a:hover {
+  border-color: rgba(197, 160, 89, 0.6);
+  color: #fff;
+}
+.cat-hero .spot-tabs a[aria-current="true"] {
+  border-color: var(--gold);
+  background: rgba(197, 160, 89, 0.16);
+  color: var(--gold-light);
+}
+.cat-hero .spot-arrow {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 20px;
+}
+.cat-hero .spot-arrow:hover {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+}
+.cat-hero .spot-arrow:focus-visible,
+.cat-hero .spot-tabs a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (min-width: 1025px) {
+  .cat-hero .spot-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+/* Below that, the tabs scroll on their own row (with a fade showing there are more) and the
+   counter, pause and arrows sit on the left of the next row, clear of the WhatsApp button. */
+@media (max-width: 1024px) {
+  .cat-hero .spot-nav {
+    flex-wrap: wrap;
+  }
+  .cat-hero .spot-tabs {
+    flex-basis: 100%;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    mask-image: linear-gradient(to right, #000 88%, transparent);
+    padding-right: 24px;
+  }
+  .cat-hero .spot-count {
+    order: 1;
+    margin: 0 4px 0 0;
+  }
+  .cat-hero .spot-hold,
+  .cat-hero .spot-arrow {
+    order: 2;
+  }
+}
+/* Tablets and phones: the artwork fades into the navy band below it. */
+@media (max-width: 1024px) {
+  .cat-slide picture {
+    position: relative;
+    display: block;
+  }
+  .cat-slide picture::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 22%;
+    background: linear-gradient(to top, var(--navy-deep), rgba(5, 26, 43, 0));
+    pointer-events: none;
+  }
+}
+
+/* Explore the showroom: 10px corners, the count and the name in the same place on every tile. */
+.bento a {
+  border-radius: 10px;
+  background: #ebebea;
+}
+/* A solid navy band at the foot of every tile: the same place, size and alignment on each. */
+.bento-text {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 14px clamp(18px, 2vw, 26px) 16px;
+  background: var(--navy-deep);
+}
+.bento-count {
+  padding: 0;
+  border: 0;
+  color: var(--gold-light);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.bento-name {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+}
+.bento a::after {
+  content: none;
+}
+.bento img {
+  height: calc(100% - 78px);
+}
+
+/* The floating WhatsApp button never covers the banner's controls, forms or the footer. */
+.wa-float {
+  transition: opacity 0.2s, transform 0.2s;
+}
+.wa-float.is-clear {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .wa-float {
+    right: 14px;
+    bottom: 14px;
+    width: 50px;
+    height: 50px;
+  }
+  /* Room at the end of the page so nothing sits under the button. */
+  main {
+    padding-bottom: 24px;
+  }
+}
+
+/* Cart: the estimate stands out beside a full-width send button. */
+.cart-total strong {
+  font-size: 24px;
+}
+.cart-form-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+.cart-form-total small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.cart-form-total strong {
+  font-size: 28px;
+  font-weight: 700;
+}
+.cart-form .actions .btn-block {
+  width: 100%;
+}
+.cart-form .actions {
+  display: block;
 }
