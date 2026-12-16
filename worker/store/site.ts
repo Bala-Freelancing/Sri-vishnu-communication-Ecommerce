@@ -81,7 +81,10 @@ export function mapEmbed(shop: ShopSettings): string {
     shop.latitude !== null && shop.longitude !== null
       ? `${shop.latitude},${shop.longitude}`
       : [shop.shopName, formatAddress(shop)].filter(Boolean).join(", ");
-  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+  // The embed address itself: the older "?output=embed" form answers with a redirect that carries
+  // X-Frame-Options: SAMEORIGIN, which some browsers refuse inside a frame. "!" in the query would
+  // end the field early, so it is dropped.
+  return `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${encodeURIComponent(query.replace(/!/g, " "))}!6i16`;
 }
 
 export function mapsLink(shop: ShopSettings): string {

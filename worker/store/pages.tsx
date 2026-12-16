@@ -475,7 +475,7 @@ export const AboutPage: FC<{ shop: ShopSettings; categories: Category[]; brands:
         </p>
         <h3>How ordering works</h3>
         <ol class="plain-list">
-          <li>Add products to your cart, or tap “Order now” on a product.</li>
+          <li>Add products to your cart, or tap “Request order” on a product.</li>
           <li>Enter your name and mobile number. We save the order and open WhatsApp with the details filled in.</li>
           <li>The shop confirms price, stock and pickup or delivery with you. You pay at the showroom or on delivery.</li>
         </ol>

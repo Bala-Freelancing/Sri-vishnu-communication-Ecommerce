@@ -137,7 +137,7 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
 
 /** One page of a product list with its filters applied, and the counts the filter sidebar shows. */
 export interface ProductListPage {
-  /** The first `show` products that pass the filters. */
+  /** The page of products that pass the filters (`limit` from `offset`). */
   products: ProductSummary[];
   /** How many products pass the filters. */
   total: number;
@@ -162,7 +162,7 @@ function joined(parts: (Clause | null)[]) {
  * 50 products or 5,000: the brand spellings (only when filtering by brand), then one batch with
  * the counts and the page of products, then their versions and photos.
  */
-export async function listProductPage(db: D1Database, opts: ListOptions, f: ListFilters, show: number): Promise<ProductListPage> {
+export async function listProductPage(db: D1Database, opts: ListOptions, f: ListFilters, limit: number, offset = 0): Promise<ProductListPage> {
   const names = f.brand ? ((await brandGroups(db)).find((g) => g.slug === f.brand)?.names ?? []) : [];
   const s = scope(opts);
   // The filters, as SQL on a row with columns brand, fp (the from price) and st (confirmed stock).
@@ -194,9 +194,9 @@ export async function listProductPage(db: D1Database, opts: ListOptions, f: List
            SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name,
                   ${FROM_PRICE} AS fp, ${CONFIRMED_IN_STOCK} AS st, ROW_NUMBER() OVER (ORDER BY ${s.order}) AS rn
            ${covered}
-         ) WHERE ${all.sql} ORDER BY rn LIMIT ?`,
+         ) WHERE ${all.sql} ORDER BY rn LIMIT ? OFFSET ?`,
       )
-      .bind(...s.orderBinds, ...s.binds, ...all.binds, show),
+      .bind(...s.orderBinds, ...s.binds, ...all.binds, limit, offset),
   ]);
 
   const brands = new Map<string, { slug: string; name: string; count: number; best: number }>();

@@ -78,19 +78,19 @@ describe("list filters", () => {
     expect(names(junk)).toHaveLength(4);
   });
 
-  it("shows the first page and a Show more link that lands on the new products", async () => {
+  it("shows one page of 24, and a numbered second page with only the rest", async () => {
     for (let i = 0; i < PAGE_SIZE; i += 1) await add(`Bulk TV ${i}`, "Sony", 3_000_000 + i, 1, 3);
     const first = await get("/category/smart-tvs");
     expect(names(first)).toHaveLength(PAGE_SIZE);
-    // Exactly one page: no Show more yet.
-    expect(first).not.toContain("Show more products");
+    // Exactly one page: no pager yet.
+    expect(first).not.toContain('class="pager"');
     await add("Bulk TV last", "Sony", 3_100_000, 1, 3);
     const more = await get("/category/smart-tvs");
-    expect(more).toContain('href="/category/smart-tvs?page=2#more"');
-    expect(more).toContain(`Showing ${PAGE_SIZE} of ${PAGE_SIZE + 1}`);
+    expect(more).toContain('<a class="pager-step" href="/category/smart-tvs?page=2" rel="next">');
+    expect(more).toContain(`<p class="pager-count">1–${PAGE_SIZE} of ${PAGE_SIZE + 1}</p>`);
     const two = await get("/category/smart-tvs?page=2");
-    expect(names(two)).toHaveLength(PAGE_SIZE + 1);
-    expect(two).toContain('<article class="card" id="more">');
-    expect(two).not.toContain("Show more products");
+    expect(names(two)).toHaveLength(1);
+    expect(two).toContain(`${PAGE_SIZE + 1}–${PAGE_SIZE + 1} of ${PAGE_SIZE + 1}`);
+    expect(two).toContain('rel="prev"');
   });
 });

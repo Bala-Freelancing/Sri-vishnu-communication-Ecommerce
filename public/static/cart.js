@@ -2,7 +2,7 @@
 // { v: variant id, c: colour id or null, q: quantity }. Prices are never stored here: the cart
 // page asks /cart/data, and the server prices the order again when it is saved.
 // Everything is built with textContent (no innerHTML), as the store's CSP and safety rules require.
-// Without this file the site still works: "Order now" orders a single product.
+// Without this file the site still works: "Request order" requests a single product.
 (() => {
   "use strict";
   const KEY = "cart:v1";
@@ -71,7 +71,9 @@
 
   // ---- The floating WhatsApp button stays clear of the top banner's controls and the footer ----
   const float = document.querySelector("[data-wa-float]");
-  const keepClear = document.querySelectorAll(".cat-hero, .ftr");
+  // On phones there is no margin for it, so it also steps aside over product cards and tiles.
+  const narrow = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+  const keepClear = document.querySelectorAll(narrow ? ".cat-hero, .ftr, .grid, .bento, .list-tools, .filters-box" : ".cat-hero, .ftr");
   if (float && keepClear.length && "IntersectionObserver" in window) {
     const inView = new Set();
     const watcher = new IntersectionObserver((entries) => {
@@ -96,15 +98,16 @@
   const qtyInput = document.querySelector("[data-qty-input]");
   const qtyMax = () => Math.max(1, Math.min(MAX_QTY, Number(qtyInput?.max) || MAX_QTY));
   const qtyValue = () => Math.max(1, Math.min(qtyMax(), Math.floor(Number(qtyInput?.value)) || 1));
-  // "Order now" carries the chosen quantity to the order form.
-  const orderNow = document.querySelector("[data-order-now]");
+  // "Request order" carries the chosen quantity to the order form.
+  const orderLinks = document.querySelectorAll("[data-order-now]");
   const syncOrderNow = () => {
-    if (!orderNow) return;
-    const url = new URL(orderNow.href, location.href);
-    const q = qtyValue();
-    if (q > 1) url.searchParams.set("qty", String(q));
-    else url.searchParams.delete("qty");
-    orderNow.href = url.pathname + url.search;
+    orderLinks.forEach((link) => {
+      const url = new URL(link.href, location.href);
+      const q = qtyValue();
+      if (q > 1) url.searchParams.set("qty", String(q));
+      else url.searchParams.delete("qty");
+      link.href = url.pathname + url.search;
+    });
   };
   if (qtyBox && qtyInput) {
     qtyBox.hidden = false;
@@ -147,7 +150,8 @@
       const add = qtyInput ? qtyValue() : 1;
       const lines = read();
       const line = lines.find((l) => l.v === v && l.c === c);
-      const status = document.querySelector("[data-cart-added]");
+      // Each buy area (the box, the phone bar) shows its own confirmation.
+      const status = (btn.closest("[data-buy]") ?? document).querySelector("[data-cart-added]");
       if (line) line.q = Math.min(line.q + add, max);
       else if (lines.length >= MAX_LINES) {
         if (status) {
@@ -160,6 +164,39 @@
       if (status) status.hidden = false;
     });
   });
+
+  // ---- Order and pre-book forms: one tap sends once ----
+  // The server already returns the first result for a repeated uid; this stops the second request.
+  document.querySelectorAll("form.order-form").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      if (form.dataset.sending) {
+        e.preventDefault();
+        return;
+      }
+      form.dataset.sending = "1";
+      form.querySelectorAll('button[type="submit"], button:not([type])').forEach((b) => {
+        b.setAttribute("aria-disabled", "true");
+        b.classList.add("is-sending");
+      });
+    });
+  });
+  // Coming back with the browser's Back button: the form can be sent again (same uid, same order).
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll("form.order-form[data-sending]").forEach((form) => {
+      delete form.dataset.sending;
+      form.querySelectorAll(".is-sending").forEach((b) => {
+        b.removeAttribute("aria-disabled");
+        b.classList.remove("is-sending");
+      });
+    });
+  });
+
+  // ---- Product page (phones): the action bar steps aside while the buy box is on screen ----
+  const buyBar = document.querySelector("[data-buy-bar]");
+  const buyBox = document.querySelector(".buy-box");
+  if (buyBar && buyBox && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => buyBar.classList.toggle("is-away", e.isIntersecting)).observe(buyBox);
+  }
 
   // ---- Order confirmation: drop what was just ordered ----
   const ordered = document.querySelector("[data-ordered]");

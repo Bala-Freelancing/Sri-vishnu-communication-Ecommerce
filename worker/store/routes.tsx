@@ -19,7 +19,7 @@ import { createOrder, getOrderByToken, ipHash, previewLine } from "../services/o
 import type { AppEnv } from "../types";
 import { BookingDonePage, PreBookPage, type BookingFormValues } from "./booking-pages";
 import { CartPage, type CartFormValues } from "./cart-pages";
-import { breadcrumbJsonLd, MAX_PAGES, PAGE_SIZE, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
+import { breadcrumbJsonLd, PAGE_SIZE, ProductPage, ProductsPage, productJsonLd, type ProductsPageProps } from "./catalogue-pages";
 import { INFO_UPDATED, privacyText, shippingText, termsText, type InfoText } from "./info";
 import { OrderDonePage, OrderFormPage, type OrderFormValues } from "./order-pages";
 import { AboutPage, ContactPage, HomePage, InfoPage } from "./pages";
@@ -108,13 +108,15 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
     price: PRICE_RANGES.find((r) => r.key === c.req.query("price")) ?? null,
     inStock: c.req.query("stock") === "in",
   };
-  const pageNo = Math.min(Math.max(Number(c.req.query("page")) || 1, 1), MAX_PAGES);
+  // A page past the end is a 404 (below); 1000 pages of 24 is far past any list this shop will have.
+  const pageNo = Math.min(Math.max(Math.floor(Number(c.req.query("page"))) || 1, 1), 1000);
   // Filtering, counting, sorting and paging happen in the database. An empty search shows nothing
   // rather than the whole catalogue.
   const list: ProductListPage =
     kind === "search" && !q
       ? { products: [], total: 0, brands: [], prices: new Map(), inStock: 0, unfiltered: 0 }
-      : await listProductPage(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, kind: type?.slug }, filters, pageNo * PAGE_SIZE);
+      : await listProductPage(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, kind: type?.slug }, filters, PAGE_SIZE, (pageNo - 1) * PAGE_SIZE);
+  if (pageNo > 1 && list.products.length === 0) return storeNotFound(c);
   const filtered = filters.brand !== null || filters.price !== null || filters.inStock;
   const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
   const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
@@ -142,9 +144,15 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
         : brand
           ? `${brand.name} products with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
           : `Phones, TVs and home appliances from leading brands, with prices and stock at ${shop.shopName}.`,
-      path: type ? `${base}?type=${type.slug}` : base,
-      // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
-      noindex: kind === "search" || q !== "" || sort !== "new" || filtered || pageNo > 1,
+      // Each page of a plain list is its own canonical page; filtered and re-sorted ones are not indexed.
+      path: (() => {
+        const params = new URLSearchParams();
+        if (type) params.set("type", type.slug);
+        if (pageNo > 1) params.set("page", String(pageNo));
+        const qs = params.toString();
+        return qs ? `${base}?${qs}` : base;
+      })(),
+      noindex: kind === "search" || q !== "" || sort !== "new" || filtered,
     }),
     body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} list={list} filters={filters} page={pageNo} q={q} sort={sort} base={base} type={type} />,
   });
@@ -290,7 +298,7 @@ async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId:
     noFloat: true,
     noStore: true,
     status,
-    meta: (shop) => ({ title: `Place your order — ${shop.shopName}`, description: `Order ${line.productName} from ${shop.shopName}.`, path: "/order", noindex: true }),
+    meta: (shop) => ({ title: `Request this order — ${shop.shopName}`, description: `Send an order request for ${line.productName} to ${shop.shopName}.`, path: "/order", noindex: true }),
     body: () => <OrderFormPage line={line} values={values} errors={errors} />,
   });
 }

@@ -229,7 +229,7 @@ describe("store header", () => {
     expect(html).toContain('src="/static/logo-eagle.png"');
     expect(html).toMatch(/class="brand-name">[^<]+</);
     // Each number is its own call link.
-    expect(html).toMatch(/Call us: <a href="tel:\+?9?1?9940797694">99407 97694<\/a>, <a href="tel:\+?9?1?9943697694">99436 97694<\/a>/);
+    expect(html).toMatch(/Call us: <\/span><a href="tel:\+?9?1?9940797694">99407 97694<\/a>, <a href="tel:\+?9?1?9943697694">99436 97694<\/a>/);
     // The same number for calls and WhatsApp is listed once.
     await ctx.env.DB.prepare("UPDATE shop_settings SET phone = '+91 99436 97694' WHERE id = 1").run();
     html = await home();

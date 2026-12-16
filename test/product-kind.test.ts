@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AdminProduct } from "../shared/products";
 import { app } from "../worker/app";
-import { MAX_PAGES, PAGE_SIZE } from "../worker/store/catalogue-pages";
+import { PAGE_SIZE, pageWindow } from "../worker/store/catalogue-pages";
 import { call, createTestContext, createUser, errorCode, login, ORIGIN, type TestContext } from "./helpers";
 
 let ctx: TestContext;
@@ -60,6 +60,15 @@ describe("product kind", () => {
     expect(await errorCode(wrong)).toBe("VALIDATION");
     const unknown = await create("Odd kind", "audio-wearables", "toasters");
     expect(unknown.status).toBe(400);
+  });
+
+  it("asks for a kind in Audio & wearables when the form has the field, but lets an older page save", async () => {
+    const none = await create("Unsorted earbuds", "audio-wearables", "");
+    expect(none.status).toBe(400);
+    expect(JSON.stringify(await none.json())).toContain("Choose Audio or Smartwatches");
+    expect((await create("Old page earbuds", "audio-wearables")).status).toBe(201);
+    // Other categories need none.
+    expect((await create("Plain mixer", "kitchen-appliances", "")).status).toBe(201);
   });
 
   it("keeps the saved kind when an older admin page saves without one, and clears it on a category move", async () => {
@@ -129,7 +138,7 @@ describe("lists past the old 200-product limit", () => {
   it("counts every product, not just the first 200", async () => {
     const html = await get("/category/tablets");
     expect(html).toContain(`<p class="list-count" role="status">${TOTAL} products</p>`);
-    expect(html).toContain(`Showing ${PAGE_SIZE} of ${TOTAL}`);
+    expect(html).toContain(`<p class="pager-count">1–${PAGE_SIZE} of ${TOTAL}</p>`);
     expect(html).toMatch(new RegExp(`Ambrane<span class="filter-count">${TOTAL / 2}</span>`));
     // In stock by a confirmed count: not a multiple of 3 (out) nor of 5 (placeholder).
     const confirmed = Array.from({ length: TOTAL }, (_, i) => i).filter((i) => i % 3 !== 0 && i % 5 !== 0).length;
@@ -154,11 +163,34 @@ describe("lists past the old 200-product limit", () => {
     expect(await get("/category/tablets?price=10k-25k")).toContain("No products match these filters.");
   });
 
-  it("pages through with Show more up to its limit, then points to the filters", async () => {
-    const last = await get(`/category/tablets?page=${MAX_PAGES}`);
-    expect(names(last)).toHaveLength(PAGE_SIZE * MAX_PAGES);
-    expect(last).not.toContain("Show more products");
-    expect(last).toContain("Narrow the list with the filters or a search to see the rest.");
-    expect(last).toContain(`Showing ${PAGE_SIZE * MAX_PAGES} of ${TOTAL}`);
+  it("pages through the whole list, 24 at a time, with numbered pages", async () => {
+    const pages = Math.ceil(TOTAL / PAGE_SIZE);
+    const second = await get("/category/tablets?page=2");
+    expect(names(second)).toHaveLength(PAGE_SIZE);
+    expect(second).toContain(`<p class="pager-count">25–48 of ${TOTAL}</p>`);
+    expect(second).toContain('rel="prev"');
+    expect(second).toContain('rel="next"');
+    expect(second).toContain('<a href="/category/tablets?page=2" aria-current="page" aria-label="Page 2">2</a>');
+    // A plain list's later pages are canonical pages of their own, not "noindex".
+    expect(second).toContain('<link rel="canonical" href="http://localhost/category/tablets?page=2"');
+    expect(second).not.toContain("noindex");
+    const last = await get(`/category/tablets?page=${pages}`);
+    expect(names(last)).toHaveLength(TOTAL - (pages - 1) * PAGE_SIZE);
+    expect(last).not.toContain('rel="next"');
+    // Every product appears on exactly one page.
+    const seen = new Set<string>();
+    for (let p = 1; p <= pages; p++) for (const n of names(await get(`/category/tablets?page=${p}`))) seen.add(n!);
+    expect(seen.size).toBe(TOTAL);
+    // Past the end is not found; filters keep their own paging.
+    expect((await app.request(`${ORIGIN}/category/tablets?page=${pages + 1}`, {}, ctx.env)).status).toBe(404);
+    const filtered = await get("/category/tablets?brand=ambrane&page=2");
+    expect(filtered).toContain(`25–48 of ${TOTAL / 2}`);
+    expect(filtered).toContain('href="/category/tablets?brand=ambrane&amp;page=3"');
+  });
+
+  it("shows a short window of page numbers", () => {
+    expect(pageWindow(1, 3)).toEqual([1, 2, 3]);
+    expect(pageWindow(6, 11)).toEqual([1, "gap", 4, 5, 6, 7, 8, "gap", 11]);
+    expect(pageWindow(1, 11)).toEqual([1, 2, 3, "gap", 11]);
   });
 });

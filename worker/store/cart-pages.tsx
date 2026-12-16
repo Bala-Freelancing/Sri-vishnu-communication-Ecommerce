@@ -24,7 +24,7 @@ export const CartPage: FC<{ values: CartFormValues; errors: Record<string, strin
     <div class="wrap">
       <h1>Your cart</h1>
       <noscript>
-        <p class="lead">The cart needs JavaScript. You can still order any product with its “Order now” button, or message us on WhatsApp.</p>
+        <p class="lead">The cart needs JavaScript. You can still request any product with its “Request order” button, or message us on WhatsApp.</p>
       </noscript>
       <div class="cart-grid">
         <div>

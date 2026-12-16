@@ -7,7 +7,7 @@ import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "26";
+export const STORE_ASSET_VERSION = "27";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -107,7 +107,7 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
             <div class="topbar-in">
               {numbers.length ? (
                 <p>
-                  Call us:{" "}
+                  <span class="topbar-label">Call us: </span>
                   {numbers.map((n, i) => (
                     <>
                       {i > 0 && ", "}
@@ -118,12 +118,15 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
               ) : (
                 <p>{shop.openingHours ? `Open ${shop.openingHours}` : shop.shopName}</p>
               )}
-              <a href="/contact">
+              <a href="/contact" aria-label="Our showroom: address and directions">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
                   <circle cx="12" cy="9.5" r="2.5" />
                 </svg>
-                Our showroom
+                <span class="topbar-long">Our showroom</span>
+                <span class="topbar-short" aria-hidden="true">
+                  Showroom
+                </span>
               </a>
             </div>
           </div>

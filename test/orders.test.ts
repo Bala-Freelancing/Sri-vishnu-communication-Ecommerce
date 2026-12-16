@@ -189,6 +189,25 @@ describe("placing an order", () => {
     expect(await count(`SELECT COUNT(*) AS n FROM audit_log WHERE action = 'order.created' AND details LIKE '%same-uid-twice-xxxxxx%'`)).toBe(1);
   });
 
+  it("makes one order when a cart is sent twice at the same moment (a double tap)", async () => {
+    const p = await addProduct(5);
+    const q = await addProduct(5);
+    const cart = JSON.stringify([
+      { v: p.variants[0]!.id, c: p.colours[0]!.id, q: 2 },
+      { v: q.variants[0]!.id, c: q.colours[0]!.id, q: 1 },
+    ]);
+    const fields = { cart, uid: "double-tap-cart-xxxxxx", fulfilment: "delivery" };
+    const ip = freshIp();
+    const [a, b] = await Promise.all([submit(fields, ip), submit(fields, ip)]);
+    expect(a.status).toBe(303);
+    expect(b.status).toBe(303);
+    expect(tokenOf(b)).toBe(tokenOf(a));
+    expect(await count(`SELECT COUNT(*) AS n FROM orders WHERE uid = 'double-tap-cart-xxxxxx'`)).toBe(1);
+    expect(await count(`SELECT COUNT(*) AS n FROM order_items WHERE order_id = (SELECT id FROM orders WHERE uid = 'double-tap-cart-xxxxxx')`)).toBe(2);
+    const order = await ctx.env.DB.prepare("SELECT fulfilment, total_paise FROM orders WHERE uid = 'double-tap-cart-xxxxxx'").first<{ fulfilment: string; total_paise: number }>();
+    expect(order!.fulfilment).toBe("delivery");
+  });
+
   it("uses today's price, not one the browser sends, and keeps the old price on an old order", async () => {
     const p = await addProduct(5);
     const res = await submit({ ...lineFields(p), price: "1", total: "1", unitPricePaise: "1" });

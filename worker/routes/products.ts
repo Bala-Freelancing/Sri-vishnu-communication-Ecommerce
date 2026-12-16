@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { categoryTypes, type Category, type ProductKind } from "../../shared/catalogue";
+import { categoryTypes, KIND_REQUIRED, type Category, type ProductKind } from "../../shared/catalogue";
 import { createProductSchema, spotlightProblem, updateProductSchema, type AdminProduct, type ProductRow } from "../../shared/products";
 import { AppError } from "../lib/errors";
 import { conflict, diff, isUniqueViolation, notFound } from "../lib/db";
@@ -16,10 +16,13 @@ productRoutes.use("*", requireAuth);
 const fieldError = (status: 400 | 409, field: string, message: string) => new AppError(status, status === 409 ? "CONFLICT" : "VALIDATION", message, { fields: { [field]: [message] } });
 
 /** The category must exist, and a kind must belong to it (Smartwatches only in Audio & wearables). */
-async function assertCategory(db: D1Database, id: number, kind: ProductKind = "") {
+async function assertCategory(db: D1Database, id: number, kind: ProductKind = "", kindSent = false) {
   const row = await db.prepare("SELECT slug FROM categories WHERE id = ?1").bind(id).first<{ slug: string }>();
   if (!row) throw fieldError(400, "categoryId", "Choose a category from the list");
-  if (kind && !categoryTypes(row.slug).some((t) => t.slug === kind)) throw fieldError(400, "kind", "This kind does not belong to the chosen category");
+  const kinds = categoryTypes(row.slug);
+  if (kind && !kinds.some((t) => t.slug === kind)) throw fieldError(400, "kind", "This kind does not belong to the chosen category");
+  // Only a form that has the Kind field is held to it, so an older admin page can still save.
+  if (!kind && kindSent && KIND_REQUIRED.includes(row.slug)) throw fieldError(400, "kind", `Choose ${kinds.map((t) => t.name).join(" or ")}`);
 }
 
 /** A rename that collides with another version or colour, caught by the UNIQUE index. */
@@ -70,7 +73,7 @@ productRoutes.post("/", validate("json", createProductSchema), async (c) => {
   const existing = await getAdminProduct(db, { uid: input.uid });
   if (existing) return c.json<AdminProduct>(existing, 200);
   const kind = input.kind ?? "";
-  await assertCategory(db, input.categoryId, kind);
+  await assertCategory(db, input.categoryId, kind, input.kind !== undefined);
   const spotlight = spotlightProblem(input);
   if (spotlight) throw new AppError(400, "VALIDATION", spotlight, { fields: { spotlightUntil: [spotlight] } });
   const images = input.images ?? [];
@@ -113,7 +116,7 @@ productRoutes.put("/:id", validate("json", updateProductSchema), async (c) => {
   if (before.updatedAt !== input.updatedAt) throw conflict();
   // An older admin page sends no kind: keep the saved one while the category stays the same.
   const kind: ProductKind = input.kind ?? (input.categoryId === before.categoryId ? before.kind : "");
-  await assertCategory(db, input.categoryId, kind);
+  await assertCategory(db, input.categoryId, kind, input.kind !== undefined);
 
   // Versions and colours the form names must still exist: if not, another tab changed them.
   const variantIds = new Set(before.variants.map((v) => v.id));

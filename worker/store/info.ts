@@ -23,7 +23,7 @@ export function privacyText(shop: ShopSettings): InfoText {
       {
         heading: "What we collect",
         paras: [
-          "When you place an order or a pre-booking, we save your name, your mobile number, the products you chose, whether you want pickup or delivery, and any note you write.",
+          "When you send an order request or a pre-booking, we save your name, your mobile number, the products you chose, whether you want pickup or delivery, and any note you write.",
           "To stop abuse of the forms we also keep a one-way code made from your internet address. It cannot be turned back into the address.",
           "Your cart is kept only in your own browser until you send an order. We do not use advertising or tracking cookies.",
         ],

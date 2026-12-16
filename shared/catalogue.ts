@@ -172,6 +172,8 @@ export type ProductKind = (typeof PRODUCT_KINDS)[number];
 const _kindsCovered: readonly ProductKind[] = CATEGORY_TYPES.map((t) => t.slug);
 void _kindsCovered;
 export const categoryTypes = (categorySlug: string) => CATEGORY_TYPES.filter((t) => t.category === categorySlug);
+/** Categories whose kinds cover every product: a product there must have one (Audio or Smartwatches). */
+export const KIND_REQUIRED: readonly string[] = ["audio-wearables"];
 
 export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
 

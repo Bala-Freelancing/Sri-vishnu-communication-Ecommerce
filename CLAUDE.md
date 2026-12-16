@@ -55,21 +55,25 @@ product banner and no second row of category cards on the home page (owner's req
 (admin → Daily offers, `daily_offers`, planned ahead with dates; the latest-starting live one wins) pops up as a
 white card in a native `<dialog>` on any ordinary page, once per browser session per offer version (offer.js,
 sessionStorage); without JavaScript it never shows. The floating WhatsApp button is left off pages with forms (cart, order, pre-book, contact) and moves aside
-while the top banner or the footer is in view. No glows, emoji icons or
+while the top banner or the footer is in view (on phones also over product cards, showroom tiles and list controls; product pages on phones use the
+sticky action bar instead). No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (a Shop menu of every category,
 About, Contact; centred name; a search field and cart; each shop number its own call link in the top strip;
 on tablets and phones the name gets its own row), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento (10px corners;
-tile photos made from the shop's own product photos by `scripts/showroom-tiles.py`; the count and name on a solid navy band)
+tile photos made from the shop's own product photos by `scripts/showroom-tiles.py`; the count and name on a solid navy band; on phones
+the whole photo with a compact navy label under it)
 (Mobiles, Smart TVs, Home Appliances, Audio & wearables, Gadgets & others = tablets + accessories; kinds inside a
 category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES` on `products.kind`, which
-the owner sets on the product form), the showroom photo with the
+the owner sets on the product form; required in Audio & wearables, `KIND_REQUIRED`), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 compact grey title band, a sidebar of radio-style filters (category and its kinds, brand, price band, in stock; with counts;
-folded into "Filters" on phones), a result count and sort links above the grid, removable filter chips with
-Clear all, and "Show more" pages of 24 up to 240 (all plain links, no JavaScript needed; filtering, counting, sorting and
+folded into a "Filter" button on phones, beside a "Sort by" menu), a result count and sort links above the grid, removable filter chips with
+Clear all, and numbered pages of 24 (Previous, page numbers, Next; all plain links, no JavaScript needed; filtering, counting, sorting and
 paging run in SQL, `listProductPage`); product pages have thumbnails, version/colour pills, a
-quantity stepper, a black Add to cart button and accordions. No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+quantity stepper, an Add to cart button, "Request order" and accordions, and on phones a sticky bar with the price, Add to cart and Request order.
+Corners: 6px for buttons, fields and chips, 10px for photos, cards and tiles, 14px for large panels; controls 44px tall.
+Wording: customers send an "order request" ("Request order", "Send order request on WhatsApp"), never "buy" or "checkout". No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)
@@ -86,7 +90,8 @@ quantity stepper, a black Add to cart button and accordions. No banners or slide
   (idempotency key), are validated and rate-limited per IP, and never trust prices or
   stock sent by the browser.
 - **Bookings are never hard-deleted.** Cancel with a reason; keep history.
-- **Orders are requests.** Both order forms say so, say no payment is taken online, carry a privacy line,
+- **Orders are requests.** One tap sends one request (cart.js marks the form as sending; the server returns the first result
+  for a repeated `uid`). Both order forms say so, say no payment is taken online, carry a privacy line,
   and ask pickup or delivery (`orders.fulfilment`, default pickup; the shop confirms any delivery charge).
 - **Migrations must be backward-compatible.** The Deploy workflow applies them *before*
   the new code goes live: add tables/columns (with defaults); rename or drop only in a

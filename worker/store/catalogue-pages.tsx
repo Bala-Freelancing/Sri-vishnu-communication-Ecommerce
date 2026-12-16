@@ -92,20 +92,24 @@ export interface ProductsPageProps {
   /** A kind of product inside the category (Audio, Smartwatches, Air fryers), or null for all of it. */
   type?: CategoryType | null;
   filters?: ListFilters;
-  /** How many pages of PAGE_SIZE are shown ("Show more"). */
+  /** Which page of PAGE_SIZE products is shown, from 1. */
   page?: number;
 }
 
 const NO_FILTERS: ListFilters = { brand: null, price: null, inStock: false };
 
-/** Products shown per page of a list; "Show more" adds the next page. */
+/** Products on one page of a list. Each page renders only its own products, so lists of any length work. */
 export const PAGE_SIZE = 24;
-/**
- * Most pages "Show more" reaches (240 products on one page).
- * shortcut: each Show more renders every card so far; past 240 a list needs filters. Upgrade to
- * pages that render only their own 24 if a single list ever regularly passes 240 products.
- */
-export const MAX_PAGES = 10;
+
+/** Page numbers to show around the current one: the first, the last and two either side, with gaps. */
+export function pageWindow(page: number, last: number): (number | "gap")[] {
+  const out: (number | "gap")[] = [];
+  for (let n = 1; n <= last; n++) {
+    if (n === 1 || n === last || Math.abs(n - page) <= 2) out.push(n);
+    else if (out[out.length - 1] !== "gap") out.push("gap");
+  }
+  return out;
+}
 
 const plural = (n: number) => (n === 1 ? "1 product" : `${n} products`);
 
@@ -151,7 +155,9 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
   const priceCounts = PRICE_RANGES.map((r) => ({ r, count: list.prices.get(r.key) ?? 0 })).filter((x) => x.count > 0 || filters.price?.key === x.r.key);
   const inStockCount = list.inStock;
   const shown = list.products;
-  const firstNew = (page - 1) * PAGE_SIZE;
+  const lastPage = Math.max(1, Math.ceil(list.total / PAGE_SIZE));
+  const first = (page - 1) * PAGE_SIZE + 1;
+  const sortLabel = (x: (typeof SORTS)[number]) => (x.key === "new" && q ? "Best match" : x.label);
   const chips: { label: string; href: string }[] = [
     ...(type ? [{ label: type.name, href: href({ type: null }) }] : []),
     ...(q ? [{ label: `“${q}”`, href: kind === "search" ? "/products" : href({ q: "" }) }] : []),
@@ -174,7 +180,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
         {/* On phones the filters fold into "Filters"; on wider screens they are always open (store.css). */}
         <details class="filters-box">
           <summary class="filters-toggle">
-            Filters{chips.length > 0 ? ` (${chips.length})` : ""}
+            Filter{chips.length > 0 ? ` (${chips.length})` : ""}
           </summary>
           <aside class="filters" aria-label="Filters">
             <form class="filter-search" method="get" action={kind === "all" || kind === "search" ? "/search" : base} role="search">
@@ -294,10 +300,23 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
                   <span>Sort</span>
                   {SORTS.map((x) => (
                     <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
-                      {x.key === "new" && q ? "Best match" : x.label}
+                      {sortLabel(x)}
                     </a>
                   ))}
                 </nav>
+              )}
+              {list.total > 1 && (
+                // Phones: one compact "Sort by" button beside "Filter" instead of a row of links.
+                <details class="sort-menu">
+                  <summary>Sort by</summary>
+                  <nav aria-label="Sort">
+                    {SORTS.map((x) => (
+                      <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
+                        {sortLabel(x)}
+                      </a>
+                    ))}
+                  </nav>
+                </details>
               )}
             </div>
           )}
@@ -320,23 +339,45 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
           {shown.length ? (
             <>
               <div class="grid">
-                {shown.map((p, i) => (
-                  <ProductCard p={p} anchor={i === firstNew && page > 1 ? "more" : undefined} />
+                {shown.map((p) => (
+                  <ProductCard p={p} />
                 ))}
               </div>
-              {list.total > shown.length && (
-                <p class="show-more">
-                  {page < MAX_PAGES ? (
-                    <a class="btn btn-outline" href={`${href({ page: page + 1 })}#more`} rel="nofollow">
-                      Show more products
+              {lastPage > 1 && (
+                <nav class="pager" aria-label="Pages">
+                  {page > 1 ? (
+                    <a class="pager-step" href={href({ page: page - 1 })} rel="prev">
+                      <span aria-hidden="true">‹ </span>Previous
                     </a>
                   ) : (
-                    <span>Narrow the list with the filters or a search to see the rest.</span>
+                    <span class="pager-step" aria-hidden="true" />
                   )}
-                  <span>
-                    Showing {shown.length} of {list.total}
-                  </span>
-                </p>
+                  <ol>
+                    {pageWindow(page, lastPage).map((n) =>
+                      n === "gap" ? (
+                        <li class="pager-gap" aria-hidden="true">
+                          …
+                        </li>
+                      ) : (
+                        <li>
+                          <a href={href({ page: n })} aria-current={n === page ? "page" : undefined} aria-label={`Page ${n}`}>
+                            {n}
+                          </a>
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                  {page < lastPage ? (
+                    <a class="pager-step" href={href({ page: page + 1 })} rel="next">
+                      Next<span aria-hidden="true"> ›</span>
+                    </a>
+                  ) : (
+                    <span class="pager-step" aria-hidden="true" />
+                  )}
+                  <p class="pager-count">
+                    {first}–{first + shown.length - 1} of {list.total}
+                  </p>
+                </nav>
               )}
             </>
           ) : (
@@ -519,8 +560,8 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
             )}
 
             {canBuy && (
-              <div class="buy-box">
-                {/* The stepper and Add to cart need cart.js; without it, Order now still works. */}
+              <div class="buy-box" data-buy>
+                {/* The stepper and Add to cart need cart.js; without it, Request order still works. */}
                 <div class="qty js-only" hidden data-qty>
                   <button type="button" data-qty-step="-1" aria-label="One less">
                     −
@@ -535,7 +576,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                 </button>
                 {/* cart.js adds the chosen quantity to this link, so the order form opens with it. */}
                 <a class="btn btn-outline btn-block" href={`/order?variant=${variant!.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow" data-order-now>
-                  Order now
+                  Request order
                 </a>
                 <p class="cart-added" data-cart-added role="status" hidden>
                   Added to your cart. <a href="/cart">View cart</a>
@@ -627,6 +668,25 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
           </div>
         </div>
       </div>
+      {canBuy && (
+        // Phones: the price and the two actions stay at the foot of the screen while the customer
+        // reads; cart.js hides the bar while the buy box itself is on screen.
+        <div class="buy-bar" data-buy data-buy-bar>
+          <p class="buy-bar-price">
+            <strong>{formatRupees(variant!.pricePaise)}</strong>
+            <span>{[variant!.label, colour?.name].filter(Boolean).join(" · ")}</span>
+            <a class="buy-bar-added" href="/cart" data-cart-added hidden>
+              Added · View cart
+            </a>
+          </p>
+          <button class="btn btn-dark js-only" type="button" data-add-to-cart data-variant={String(variant!.id)} data-colour={colour ? String(colour.id) : ""} data-max={String(maxQty)} hidden>
+            Add to cart
+          </button>
+          <a class="btn btn-primary" href={`/order?variant=${variant!.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow" data-order-now>
+            Request order
+          </a>
+        </div>
+      )}
       {related.length > 0 && (
         <section class="section related" aria-labelledby="related-title">
           <div class="wrap">

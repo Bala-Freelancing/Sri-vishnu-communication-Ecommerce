@@ -75,7 +75,7 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href={`/products/${line.productSlug}`}>‹ {line.productName}</a>
         </nav>
-        <h1>Place your order</h1>
+        <h1>Request this order</h1>
         <p class="lead">
           {line.productName}
           {choice ? ` · ${choice}` : ""}
@@ -175,7 +175,7 @@ export const OrderDonePage: FC<{ shop: ShopSettings; order: Order }> = ({ shop, 
           <p class="actions">
             <a class="btn btn-wa" href={href} rel="noopener" target="_blank">
               <ChatIcon />
-              Send order on WhatsApp
+              Send order request on WhatsApp
             </a>
           </p>
         ) : (

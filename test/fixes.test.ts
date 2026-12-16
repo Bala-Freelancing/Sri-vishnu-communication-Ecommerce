@@ -33,7 +33,7 @@ async function add(name: string, category: string, o: { brand?: string; tagline?
 }
 const get = (path: string) => app.request(`${ORIGIN}${path}`, {}, ctx.env);
 
-describe("Order now keeps the chosen quantity", () => {
+describe("Request order keeps the chosen quantity", () => {
   it("opens the order form with the quantity, version and total from the product page", async () => {
     const p = await add("Redmi Note 14 Pro 5G", "mobiles", { brand: "Redmi", stock: 3 });
     const page = await (await get(`/products/${p.slug}`)).text();

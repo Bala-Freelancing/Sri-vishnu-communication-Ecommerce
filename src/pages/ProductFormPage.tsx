@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import type { Category, ProductKind } from "../../shared/catalogue";
-import { categoryTypes, slugify } from "../../shared/catalogue";
+import { categoryTypes, KIND_REQUIRED, slugify } from "../../shared/catalogue";
 import { discountPercent, parseRupees, rupeesDecimal } from "../../shared/money";
 import type { UploadedImage } from "../../shared/banners";
 import { fromIstInput, toIstInput } from "../../shared/ist";
@@ -257,12 +257,13 @@ function ProductForm({ initial, onReload }: { initial: AdminProduct | null; onRe
           {kinds.length > 0 && (
             <SelectField
               label="Kind"
+              required={KIND_REQUIRED.includes(categorySlug)}
               value={form.kind}
               errors={errors.kind}
               onChange={(e) => patch({ kind: e.target.value as ProductKind }, "kind")}
               hint="Decides where it is listed on the store, such as Audio or Smartwatches."
             >
-              <option value="">Not set</option>
+              <option value="">{KIND_REQUIRED.includes(categorySlug) ? "Choose a kind" : "Not set"}</option>
               {kinds.map((t) => (
                 <option key={t.slug} value={t.slug}>
                   {t.name}
