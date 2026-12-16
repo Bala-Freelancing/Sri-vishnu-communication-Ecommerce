@@ -49,7 +49,10 @@ The first screen is the top banner, a full-width carousel on navy run from admin
 (`hero_slides`): the owner's own pictures (a wide cut and an optional phone cut, linking to a page on the site)
 and products (photo, name, price and offer, filled in from the product), in the owner's order with optional
 dates. While none is live, the shop's nine category banners (`public/static/banners/`) fill it. No other
-product banner and no second row of category cards on the home page (owner's request). No glows, emoji icons or
+product banner and no second row of category cards on the home page (owner's request). Today's offer
+(admin → Daily offers, `daily_offers`, planned ahead with dates; the latest-starting live one wins) pops up as a
+white card in a native `<dialog>` on any ordinary page, once per browser session per offer version (offer.js,
+sessionStorage); without JavaScript it never shows. No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (Shop / About /
 Contact, centred name, search and cart icons), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
 (Mobiles, Smart TVs, Home Appliances, Wearables & accessories, Gadgets & others), the showroom photo with the

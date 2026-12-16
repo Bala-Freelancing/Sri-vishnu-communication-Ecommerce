@@ -9,6 +9,8 @@ import { AccountPage } from "./pages/AccountPage";
 import { BannerFormPage } from "./pages/BannerFormPage";
 import { BannersPage } from "./pages/BannersPage";
 import { TopBannerFormPage } from "./pages/TopBannerFormPage";
+import { OffersPage } from "./pages/OffersPage";
+import { OfferFormPage } from "./pages/OfferFormPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { BookingDetailPage } from "./pages/BookingDetailPage";
@@ -51,6 +53,9 @@ const router = createBrowserRouter(
                 { path: "/new-arrivals", element: <NewArrivalsPage /> },
                 { path: "/banners/new", element: <BannerFormPage kind="banner" /> },
                 { path: "/banners/:id", element: <BannerFormPage kind="banner" /> },
+                { path: "/offers", element: <OffersPage /> },
+                { path: "/offers/new", element: <OfferFormPage /> },
+                { path: "/offers/:id", element: <OfferFormPage /> },
                 { path: "/top-banner", element: <Navigate to="/banners" replace /> },
                 { path: "/top-banner/new", element: <TopBannerFormPage /> },
                 { path: "/top-banner/:id", element: <TopBannerFormPage /> },
