@@ -101,7 +101,7 @@ describe("catalogue helpers", () => {
     expect(stockState(4)).toBe("in_stock");
   });
   it("preselects the asked variant, else the cheapest in stock, else the first", () => {
-    const v = (id: number, pricePaise: number, stock: number) => ({ id, label: String(id), mrpPaise: pricePaise, pricePaise, stock });
+    const v = (id: number, pricePaise: number, stock: number) => ({ id, label: String(id), mrpPaise: pricePaise, pricePaise, stock, stockChecked: true });
     const list = [v(1, 100, 0), v(2, 300, 5), v(3, 200, 5)];
     expect(pickVariant(list, 2)?.id).toBe(2);
     expect(pickVariant(list, 99)?.id).toBe(3);

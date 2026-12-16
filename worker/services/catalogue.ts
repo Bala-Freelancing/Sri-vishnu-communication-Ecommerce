@@ -46,6 +46,7 @@ interface VariantRow {
   mrp_paise: number;
   price_paise: number;
   stock: number;
+  stock_checked?: number;
 }
 interface ImageRow {
   id: number;
@@ -258,12 +259,12 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
   if (!product) return null;
 
   const [variantRes, colourRes, imageRes] = await db.batch([
-    db.prepare("SELECT id, label, mrp_paise, price_paise, stock FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id").bind(product.id),
+    db.prepare("SELECT id, label, mrp_paise, price_paise, stock, stock_checked FROM product_variants WHERE product_id = ?1 AND is_active = 1 ORDER BY position, id").bind(product.id),
     db.prepare("SELECT id, name, swatch FROM product_colours WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
     db.prepare("SELECT id, colour_id, src, alt FROM product_images WHERE product_id = ?1 ORDER BY position, id").bind(product.id),
   ]);
 
-  const variants = (variantRes!.results as unknown as VariantRow[]).map((v): Variant => ({ id: v.id, label: v.label, mrpPaise: v.mrp_paise, pricePaise: v.price_paise, stock: v.stock }));
+  const variants = (variantRes!.results as unknown as VariantRow[]).map((v): Variant => ({ id: v.id, label: v.label, mrpPaise: v.mrp_paise, pricePaise: v.price_paise, stock: v.stock, stockChecked: v.stock_checked !== 0 }));
   const colours = colourRes!.results as unknown as Colour[];
   const images = (imageRes!.results as unknown as ImageRow[]).map((i): ProductImage => ({ id: i.id, colourId: i.colour_id, src: i.src, alt: i.alt }));
   const highlights = parseJson<unknown[]>(product.highlights, []).filter((h): h is string => typeof h === "string");

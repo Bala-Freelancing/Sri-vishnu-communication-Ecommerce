@@ -293,7 +293,9 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
   );
   const canBuy = variant !== undefined && state !== "out";
   const maxQty = variant ? Math.max(1, Math.min(variant.stock, 10)) : 1;
-  const stockText = !variant ? "Ask us for availability" : state === "out" ? "Out of stock" : state === "low" ? `Only ${variant.stock} left` : `${variant.stock} in stock`;
+  // A placeholder count is not shown as a fact: the customer is told to check with the showroom.
+  const unchecked = variant !== undefined && state !== "out" && !variant.stockChecked;
+  const stockText = !variant ? "Ask us for availability" : state === "out" ? "Out of stock" : unchecked ? "Check showroom availability" : state === "low" ? `Only ${variant.stock} left` : `${variant.stock} in stock`;
 
   return (
     <article class="page product">
@@ -327,7 +329,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
 
           <div class="buy">
             <p class="buy-meta">
-              <span class={`stock stock-${state}`}>{stockText}</span>
+              <span class={unchecked ? "stock stock-ask" : `stock stock-${state}`}>{stockText}</span>
               {brandSlug(product.brand) && (
                 <>
                   <span aria-hidden="true"> · </span>
@@ -481,8 +483,11 @@ export function productJsonLd(product: ProductDetail, origin: string, url: strin
       lowPrice: rupeesDecimal(Math.min(...prices)),
       highPrice: rupeesDecimal(Math.max(...prices)),
       offerCount: prices.length,
-      availability: product.variants.some((v) => v.stock > 0) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     };
+    // Only a count the owner set is stated; a placeholder count says nothing about availability.
+    const inStock = product.variants.filter((v) => v.stock > 0);
+    if (!inStock.length) (data.offers as Record<string, unknown>).availability = "https://schema.org/OutOfStock";
+    else if (inStock.some((v) => v.stockChecked)) (data.offers as Record<string, unknown>).availability = "https://schema.org/InStock";
   }
   return data;
 }

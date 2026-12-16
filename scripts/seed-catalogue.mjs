@@ -117,8 +117,9 @@ SELECT ${now}, NULL, 'product.updated', NULL, NULL, ${q(JSON.stringify({ uid, ph
     const untouched = `p.uid = ${q(uid)} AND p.status = 'draft' AND p.updated_at = p.created_at AND NOT EXISTS (SELECT 1 FROM product_variants WHERE product_id = p.id)`;
     const version = { label: v.label, mrpPaise: v.mrp * 100, pricePaise: v.price * 100, stock: STARTER_STOCK };
     lines.push(
-      `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, position, is_active, updated_at)
-SELECT p.id, ${q(v.label)}, ${version.mrpPaise}, ${version.pricePaise}, ${STARTER_STOCK}, 0, 1, ${now} FROM products p WHERE ${untouched};`,
+      // stock_checked 0: the stock is a placeholder until the owner sets or confirms it.
+      `INSERT INTO product_variants (product_id, label, mrp_paise, price_paise, stock, stock_checked, position, is_active, updated_at)
+SELECT p.id, ${q(v.label)}, ${version.mrpPaise}, ${version.pricePaise}, ${STARTER_STOCK}, 0, 0, 1, ${now} FROM products p WHERE ${untouched};`,
       `INSERT INTO audit_log (created_at, user_id, action, ip, user_agent, details)
 SELECT ${now}, NULL, 'product.updated', NULL, NULL, ${q(JSON.stringify({ uid, version, status: ["draft", "published"], source: "starter-catalogue" }))} WHERE changes() > 0;`,
       // Publish only when the one version is the one added above, so nothing the owner did is overridden.

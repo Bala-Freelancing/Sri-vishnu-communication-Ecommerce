@@ -81,6 +81,9 @@ quantity stepper, a black Add to cart button and accordions. No banners or slide
   the new code goes live: add tables/columns (with defaults); rename or drop only in a
   later release. Never edit a migration that has merged.
 - Tables use `STRICT`; add indexes for every column used in filters or lookups.
+- **Stock is only stated when the owner set it.** `product_variants.stock_checked = 0` marks the starter
+  catalogue's placeholder count: the store says "Check showroom availability" (the count still caps
+  orders) until the owner saves or confirms it on the Stock page or the product form.
 
 ## Security
 

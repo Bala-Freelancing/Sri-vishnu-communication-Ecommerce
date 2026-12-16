@@ -1705,6 +1705,10 @@ button.btn {
 .stock-out {
   color: var(--ink-3);
 }
+/* A placeholder count: no claim either way. */
+.stock-ask {
+  color: var(--ink-2);
+}
 .buy .price {
   margin-top: 10px;
   font-size: 15px;

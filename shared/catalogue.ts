@@ -14,6 +14,8 @@ export interface Variant {
   mrpPaise: number;
   pricePaise: number;
   stock: number;
+  /** False while the stock is a placeholder the owner has not set or confirmed. */
+  stockChecked: boolean;
 }
 
 export interface Colour {
