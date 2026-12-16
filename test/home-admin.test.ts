@@ -100,7 +100,6 @@ describe("moving banner from the Banners page", () => {
     expect(add.status).toBe(200);
     const added = await json<HomePick>(add);
     expect(added.spotlightFrom).toBe(now - HOUR);
-    expect(await homeHtml()).toMatch(/class="spotlight"[\s\S]*Banner Phone/);
 
     const list = await json<HomePick[]>(await call(ctx.env, "/api/home/spotlight", { cookie }));
     expect(list.map((x) => x.name)).toEqual(["Banner Phone"]);

@@ -2305,10 +2305,6 @@ button.btn {
 .cat-hero .spot-nav {
   margin-top: 14px;
 }
-/* The product banner below no longer has to fill the first screen. */
-.cat-hero + .spotlight .spot-slide {
-  min-height: 0;
-}
 @media (max-width: 700px) {
   .cat-slide img {
     height: auto;
@@ -2325,50 +2321,6 @@ button.btn {
     justify-self: start;
     margin-top: 14px;
   }
-}
-
-/* The same banners lower on the page, as a row of tall cards. */
-.cat-strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: clamp(170px, 21vw, 250px);
-  gap: 16px;
-  margin: 24px 0 0;
-  padding: 0 0 8px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  list-style: none;
-}
-.cat-strip li {
-  scroll-snap-align: start;
-}
-.cat-strip a {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: 18px;
-  background: var(--navy-deep);
-  color: #fff;
-  text-decoration: none;
-}
-.cat-strip img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 928 / 1152;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.cat-strip a:hover img {
-  transform: scale(1.04);
-}
-.cat-strip-name {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 12px 16px;
-  background: rgba(0, 24, 42, 0.78);
-  font-weight: 600;
 }
 
 /* Banner and home page motion. Only with motion allowed, and only once spotlight.js has
