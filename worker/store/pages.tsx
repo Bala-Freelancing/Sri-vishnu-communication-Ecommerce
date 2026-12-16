@@ -160,11 +160,11 @@ const CATEGORY_BANNERS = [
   { key: "tvs", title: "Smart TVs", line: "4K and QLED screens for every room", href: "/category/smart-tvs" },
   { key: "acs", title: "Air conditioners", line: "Inverter split and window ACs", href: "/category/air-conditioners" },
   { key: "washers", title: "Washing machines", line: "Front load, top load and semi-automatic", href: "/category/washing-machines" },
-  { key: "audio", title: "Audio", line: "Earbuds, headphones and speakers", href: "/category/audio-wearables" },
-  { key: "watches", title: "Smartwatches", line: "Apple Watch, Galaxy Watch and more", href: "/category/audio-wearables" },
+  { key: "audio", title: "Audio", line: "Earbuds, headphones and speakers", href: "/category/audio-wearables?type=audio" },
+  { key: "watches", title: "Smartwatches", line: "Apple Watch, Galaxy Watch and more", href: "/category/audio-wearables?type=smartwatches" },
   { key: "tablets", title: "Tablets", line: "iPad, Galaxy Tab, OnePlus Pad and more", href: "/category/tablets" },
   { key: "kitchen", title: "Kitchen appliances", line: "Mixers, ovens, kettles and cooktops", href: "/category/kitchen-appliances" },
-  { key: "airfryers", title: "Air fryers", line: "Crisp food with little or no oil", href: "/category/kitchen-appliances?q=air+fryer" },
+  { key: "airfryers", title: "Air fryers", line: "Crisp food with little or no oil", href: "/category/kitchen-appliances?type=air-fryers" },
 ] as const;
 
 /** The first screen: the category banners, full width. A swipeable row without JavaScript. */

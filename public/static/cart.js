@@ -60,16 +60,44 @@
   const qtyInput = document.querySelector("[data-qty-input]");
   const qtyMax = () => Math.max(1, Math.min(MAX_QTY, Number(qtyInput?.max) || MAX_QTY));
   const qtyValue = () => Math.max(1, Math.min(qtyMax(), Math.floor(Number(qtyInput?.value)) || 1));
+  // "Order now" carries the chosen quantity to the order form.
+  const orderNow = document.querySelector("[data-order-now]");
+  const syncOrderNow = () => {
+    if (!orderNow) return;
+    const url = new URL(orderNow.href, location.href);
+    const q = qtyValue();
+    if (q > 1) url.searchParams.set("qty", String(q));
+    else url.searchParams.delete("qty");
+    orderNow.href = url.pathname + url.search;
+  };
   if (qtyBox && qtyInput) {
     qtyBox.hidden = false;
     qtyBox.querySelectorAll("[data-qty-step]").forEach((b) => {
       b.addEventListener("click", () => {
         qtyInput.value = String(Math.max(1, Math.min(qtyMax(), qtyValue() + Number(b.dataset.qtyStep))));
+        syncOrderNow();
       });
     });
+    qtyInput.addEventListener("input", syncOrderNow);
     qtyInput.addEventListener("change", () => {
       qtyInput.value = String(qtyValue());
+      syncOrderNow();
     });
+    // The browser may restore a typed quantity on "back".
+    syncOrderNow();
+  }
+
+  // ---- Order form: the total follows the quantity ----
+  const orderQty = document.querySelector("[data-order-qty]");
+  const orderTotal = document.querySelector("[data-order-total]");
+  if (orderQty && orderTotal) {
+    const unit = Number(orderQty.dataset.unit);
+    const show = () => {
+      const paise = unit * Number(orderQty.value);
+      if (!Number.isInteger(paise) || paise <= 0) return;
+      orderTotal.textContent = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(paise / 100);
+    };
+    orderQty.addEventListener("change", show);
   }
 
   // ---- Product page: "Add to cart" ----

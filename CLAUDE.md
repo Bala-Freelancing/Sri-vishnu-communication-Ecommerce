@@ -55,7 +55,8 @@ white card in a native `<dialog>` on any ordinary page, once per browser session
 sessionStorage); without JavaScript it never shows. No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (Shop / About /
 Contact, centred name, search and cart icons), the top banner first, a thin strip of the showroom's brands (Shop details), New arrivals grid (admin → New arrivals, else the newest), the "Explore the showroom" bento
-(Mobiles, Smart TVs, Home Appliances, Wearables & accessories, Gadgets & others), the showroom photo with the
+(Mobiles, Smart TVs, Home Appliances, Audio & wearables, Gadgets & others = tablets + accessories; kinds inside a
+category such as Audio, Smartwatches and Air fryers are `?type=` filters from `CATEGORY_TYPES`), the showroom photo with the
 Visit card on it, the home promo slot (admin → Banners: a launch to pre-book, else an ad photo, else nothing)
 and a Carbon footer; product lists have a
 grey title band and a sidebar of radio-style filters; product pages have thumbnails, version/colour pills, a

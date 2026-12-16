@@ -925,6 +925,19 @@ h3 {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
+.order-subtotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #e6e6e6);
+  border-bottom: 1px solid var(--line, #e6e6e6);
+  font-weight: 500;
+}
+.order-subtotal output {
+  font-size: 22px;
+  font-weight: 700;
+}
 .order-total {
   font-size: 18px;
 }
@@ -2678,4 +2691,37 @@ button.btn {
   to {
     transform: scale(1.05);
   }
+}
+
+/* Inside a category: its kinds (Audio, Smartwatches, Air fryers), indented under it. */
+.radio-list.sub {
+  margin: 4px 0 6px 26px;
+}
+/* Filters in force above the grid, each removable. */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.active-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.active-filters a:hover {
+  border-color: var(--ink);
+}
+.empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 20px;
+  list-style: none;
 }

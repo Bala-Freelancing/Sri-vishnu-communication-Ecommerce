@@ -2,7 +2,7 @@
 import type { FC } from "hono/jsx";
 import { whatsAppLink } from "../../shared/india";
 import {
-  imagesForColour, pickVariant, stockState,
+  categoryTypes, imagesForColour, pickVariant, stockState, type CategoryType,
   brandSlug, type Brand, type Category, type Collection, type ProductDetail, type ProductSummary,
 } from "../../shared/catalogue";
 import { discountPercent, formatRupees, rupeesDecimal } from "../../shared/money";
@@ -86,21 +86,27 @@ export interface ProductsPageProps {
   sort: SortKey;
   /** Path of this list, kept when the visitor searches or re-sorts. */
   base: string;
+  /** A kind of product inside the category (Audio, Smartwatches, Air fryers), or null for all of it. */
+  type?: CategoryType | null;
 }
 
-export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, q, sort, base }) => {
-  const href = (changes: { q?: string; sort?: SortKey }) => {
+export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, kind, category, brand, collection, inCollection, products, q, sort, base, type = null }) => {
+  const href = (changes: { q?: string; sort?: SortKey; type?: string | null }) => {
     const params = new URLSearchParams();
     const nq = changes.q ?? q;
     const ns = changes.sort ?? sort;
+    const nt = changes.type === undefined ? type?.slug : changes.type;
+    if (nt) params.set("type", nt);
     if (nq) params.set("q", nq);
     if (ns !== "new") params.set("sort", ns);
     const qs = params.toString();
     return qs ? `${base}?${qs}` : base;
   };
-  const title = kind === "collection" ? collection!.name : kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
-  const lead =
-    kind === "collection"
+  const types = category ? categoryTypes(category.slug) : [];
+  const title = type ? type.name : kind === "collection" ? collection!.name : kind === "category" ? category!.name : kind === "brand" ? brand!.name : kind === "search" ? (q ? `Results for “${q}”` : "Search") : "All products";
+  const lead = type
+    ? `${products.length === 1 ? "1 product" : `${products.length} products`} in ${category!.name}.`
+    : kind === "collection"
       ? `${inCollection.map((x) => x.name).join(", ")}.`
       : kind === "category"
       ? category!.blurb
@@ -129,6 +135,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
             <label class="sr" for="q">Search products</label>
             <input id="q" name="q" type="search" value={q} placeholder={kind === "collection" ? `Search ${collection!.name.toLowerCase()}` : kind === "category" ? `Search ${category!.name.toLowerCase()}` : kind === "brand" ? `Search ${brand!.name}` : "Search products"} maxlength={60} autocomplete="off" />
             {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
+            {type && <input type="hidden" name="type" value={type.slug} />}
           </form>
           <nav aria-label="Categories">
             <ul class="radio-list">
@@ -140,10 +147,22 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
               </li>
               {categories.map((c) => (
                 <li>
-                  <a href={`/category/${c.slug}`} aria-current={category?.id === c.id ? "page" : undefined}>
+                  <a href={`/category/${c.slug}`} aria-current={category?.id === c.id && !type ? "page" : undefined}>
                     <Dot on={category?.id === c.id || inCollection.some((x) => x.id === c.id)} />
                     {c.name}
                   </a>
+                  {category?.id === c.id && types.length > 0 && (
+                    <ul class="radio-list sub">
+                      {types.map((t) => (
+                        <li>
+                          <a href={href({ type: t.slug })} aria-current={type?.slug === t.slug ? "page" : undefined}>
+                            <Dot on={type?.slug === t.slug} />
+                            {t.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -171,7 +190,7 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
                   <li>
                     <a href={href({ sort: x.key })} aria-current={x.key === sort ? "true" : undefined} rel="nofollow">
                       <Dot on={x.key === sort} />
-                      {x.label}
+                      {x.key === "new" && q ? "Best match" : x.label}
                     </a>
                   </li>
                 ))}
@@ -181,11 +200,38 @@ export const ProductsPage: FC<ProductsPageProps> = ({ shop, categories, brands, 
         </aside>
 
         <div class="list-main">
+          {(type || q) && (
+            <p class="active-filters">
+              {type && (
+                <a href={href({ type: null })} rel="nofollow">
+                  {type.name}
+                  <span aria-hidden="true"> ×</span>
+                  <span class="sr-only"> (remove this filter)</span>
+                </a>
+              )}
+              {q && (
+                <a href={href({ q: "" }) === "/search" ? "/products" : href({ q: "" })} rel="nofollow">
+                  “{q}”<span aria-hidden="true"> ×</span>
+                  <span class="sr-only"> (clear the search)</span>
+                </a>
+              )}
+            </p>
+          )}
           {products.length ? (
             <ProductGrid products={products} />
           ) : (
             <div class="empty">
               <p class="lead">{q ? `Nothing matches “${q}”.` : kind === "search" ? "Type what you are looking for." : "No products here yet."}</p>
+              {q && <p>Check the spelling, try fewer words or a brand name, or browse a category:</p>}
+              {q && (
+                <ul class="empty-links">
+                  {categories.map((c) => (
+                    <li>
+                      <a href={`/category/${c.slug}`}>{c.name}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {ask && (q || kind !== "search") && (
                 <p>
                   <a class="btn btn-wa" href={ask} rel="noopener" target="_blank">
@@ -331,7 +377,8 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                 <button class="btn btn-dark btn-block js-only" type="button" data-add-to-cart data-variant={String(variant!.id)} data-colour={colour ? String(colour.id) : ""} data-max={String(maxQty)} hidden>
                   Add to cart
                 </button>
-                <a class="btn btn-outline btn-block" href={`/order?variant=${variant!.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow">
+                {/* cart.js adds the chosen quantity to this link, so the order form opens with it. */}
+                <a class="btn btn-outline btn-block" href={`/order?variant=${variant!.id}${colour ? `&colour=${colour.id}` : ""}`} rel="nofollow" data-order-now>
                   Order now
                 </a>
                 <p class="cart-added" data-cart-added role="status" hidden>

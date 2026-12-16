@@ -2,7 +2,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { bookingInputSchema } from "../../shared/bookings";
-import { COLLECTIONS } from "../../shared/catalogue";
+import { categoryTypes, COLLECTIONS } from "../../shared/catalogue";
 import { cartToOrderLines, parseCart, type CartLine } from "../../shared/cart";
 import { formatRupees } from "../../shared/money";
 import { orderInputSchema } from "../../shared/orders";
@@ -92,19 +92,26 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
   const brand = kind === "brand" && slug ? await findBrand(db, slug) : null;
   // Only groups of several categories have a page of their own; a single one is its category page.
   const collection = kind === "collection" ? (COLLECTIONS.find((x) => x.slug === slug && x.categories.length > 1) ?? null) : null;
+  // A collection that is now a single category (old links to /collections/wearables) moves to its category.
+  const single = kind === "collection" && !collection ? COLLECTIONS.find((x) => x.slug === slug) : undefined;
+  if (single) return c.redirect(`/category/${single.categories[0]}`, 301);
   if ((kind === "category" && !category) || (kind === "brand" && !brand) || (kind === "collection" && !collection)) return storeNotFound(c);
+  // A kind of product inside the category (Audio, Smartwatches, Air fryers); an unknown one is ignored.
+  const type = category ? (categoryTypes(category.slug).find((t) => t.slug === c.req.query("type")) ?? null) : null;
   const q = (c.req.query("q") ?? "").trim().slice(0, 60);
   const sortParam = c.req.query("sort") as SortKey;
   const sort: SortKey = SORTS.includes(sortParam) ? sortParam : "new";
   // An empty search shows nothing rather than the whole catalogue.
-  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort });
+  const products = kind === "search" && !q ? [] : await listProducts(db, { categorySlug: category?.slug, categorySlugs: collection?.categories, brandNames: brand?.names, q, sort, type: type ?? undefined });
   const base = category ? `/category/${category.slug}` : brand ? `/brands/${brand.slug}` : collection ? `/collections/${collection.slug}` : kind === "search" ? "/search" : "/products";
   const inCollection = collection ? categories.filter((x) => (collection.categories as readonly string[]).includes(x.slug)) : [];
   return renderPage(c, {
     active: "products",
     categories,
     meta: (shop) => ({
-      title: category
+      title: type
+        ? `${type.name} — ${shop.shopName}`
+        : category
         ? `${category.name} — ${shop.shopName}`
         : collection
           ? `${collection.name} — ${shop.shopName}`
@@ -113,18 +120,20 @@ async function listPage(c: Context<AppEnv>, kind: ProductsPageProps["kind"], slu
           : kind === "search"
             ? `Search${q ? `: ${q}` : ""} — ${shop.shopName}`
             : `All products — ${shop.shopName}`,
-      description: category
+      description: type
+        ? `${type.name} in ${category!.name.toLowerCase()} with prices at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
+        : category
         ? `${category.blurb}. See prices and stock, and order on WhatsApp from ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}.`
         : collection
           ? `${inCollection.map((x) => x.name).join(", ")} with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
         : brand
           ? `${brand.name} products with prices and stock at ${shop.shopName}${shop.city ? `, ${shop.city}` : ""}. Order on WhatsApp.`
           : `Phones, TVs and home appliances from leading brands, with prices and stock at ${shop.shopName}.`,
-      path: base,
+      path: type ? `${base}?type=${type.slug}` : base,
       // Search results and re-sorted lists duplicate the plain lists: keep them out of Google.
       noindex: kind === "search" || q !== "" || sort !== "new",
     }),
-    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} q={q} sort={sort} base={base} />,
+    body: (shop) => <ProductsPage shop={shop} categories={categories} brands={brands} kind={kind} category={category} brand={brand} collection={collection} inCollection={inCollection} products={products} q={q} sort={sort} base={base} type={type} />,
   });
 }
 
@@ -265,7 +274,8 @@ async function orderForm(c: Context<AppEnv>, variantId: number | null, colourId:
 }
 
 storeRoutes.get("/order", (c) =>
-  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: 1, name: "", phone: "", note: "" }, {}),
+  // The quantity chosen on the product page; the form keeps it within the stock and the order limit.
+  orderForm(c, positiveId(c.req.query("variant")), positiveId(c.req.query("colour")), { uid: crypto.randomUUID(), qty: positiveId(c.req.query("qty")) ?? 1, name: "", phone: "", note: "" }, {}),
 );
 
 /** Field errors from a failed order validation, keyed the way the forms show them. */

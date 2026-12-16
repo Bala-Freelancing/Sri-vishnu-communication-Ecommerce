@@ -169,9 +169,12 @@ describe("collections", () => {
     expect(html).toContain('<link rel="canonical" href="http://localhost/collections/home-appliances"');
   });
 
-  it("has no page for a single-category collection or an unknown one", async () => {
-    expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(404);
-    expect((await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).status).toBe(404);
+  it("sends a single-category collection to its category, and has no page for an unknown one", async () => {
+    const moved = await app.request(`${ORIGIN}/collections/wearables`, {}, ctx.env);
+    expect(moved.status).toBe(301);
+    expect(moved.headers.get("Location")).toBe("/category/audio-wearables");
+    expect((await app.request(`${ORIGIN}/collections/mobiles`, {}, ctx.env)).status).toBe(301);
+    expect((await app.request(`${ORIGIN}/collections/gadgets`, {}, ctx.env)).status).toBe(200);
     expect((await app.request(`${ORIGIN}/collections/nothing`, {}, ctx.env)).status).toBe(404);
     const xml = await (await app.request(`${ORIGIN}/sitemap.xml`, {}, ctx.env)).text();
     expect(xml).toContain("/collections/home-appliances</loc>");

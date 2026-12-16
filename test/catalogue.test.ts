@@ -338,8 +338,10 @@ describe("store catalogue pages", () => {
     expect(html).not.toContain('class="features"');
     expect(html).toContain('href="/category/mobiles"');
     expect(html).toContain('href="/collections/home-appliances"');
-    expect(html).toContain('href="/collections/wearables"');
-    expect(html).toContain("Wearables &amp; accessories");
+    expect(html).toContain('href="/category/audio-wearables"');
+    expect(html).toContain("Audio &amp; wearables");
+    // Gadgets & others: tablets and accessories together, not tablets alone.
+    expect(html).toContain('href="/collections/gadgets"');
     expect(html).toContain('href="/category/tablets"');
     expect(html).toContain("/static/photos/col-home.jpg");
     // The showroom photo carries the visit card.

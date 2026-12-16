@@ -17,6 +17,8 @@ export interface ListOptions {
   brandNames?: string[] | undefined;
   /** Search words matched against name and tagline. */
   q?: string;
+  /** A kind of product inside the category (see CATEGORY_TYPES). */
+  type?: { words: string; without: boolean } | undefined;
   sort?: SortKey;
   limit?: number;
   /** Only the products the owner picked for New arrivals, in the owner's order. */
@@ -77,19 +79,42 @@ export async function listProducts(db: D1Database, opts: ListOptions = {}): Prom
     binds.push(JSON.stringify(opts.brandNames));
   }
   if (opts.newArrivals) where.push("p.new_arrival_position IS NOT NULL");
-  const words = (opts.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 5);
+  if (opts.type) {
+    where.push(`(p.name || ' ' || p.tagline) ${opts.type.without ? "NOT LIKE" : "LIKE"} ? ESCAPE '\\'`);
+    binds.push(likePattern(opts.type.words));
+  }
+  const phrase = (opts.q ?? "").trim().replace(/\s+/g, " ");
+  const words = phrase.split(" ").filter(Boolean).slice(0, 5);
   for (const w of words) {
     where.push("(p.name LIKE ? ESCAPE '\\' OR p.tagline LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\')");
     binds.push(likePattern(w), likePattern(w), likePattern(w));
+  }
+  // Searching: best match first. The whole name, then a name that starts with the words (with or
+  // without the brand), then the words as one phrase in the name, then every word somewhere in the
+  // name; a match only in the tagline or brand comes last, and accessories follow the products
+  // they go with ("iPhone" lists iPhones before iPhone chargers).
+  const rankBinds: unknown[] = [];
+  let order = opts.newArrivals ? "p.new_arrival_position, p.id" : "p.created_at DESC, p.id DESC";
+  if (words.length && !opts.newArrivals) {
+    const esc = (v: string) => v.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const allInName = words.map(() => "p.name LIKE ? ESCAPE '\\'").join(" AND ");
+    order = `CASE
+        WHEN lower(p.name) = lower(?) THEN 0
+        WHEN p.name LIKE ? ESCAPE '\\' OR (p.brand || ' ' || p.name) LIKE ? ESCAPE '\\' OR p.name LIKE ? ESCAPE '\\' THEN 1
+        WHEN p.name LIKE ? ESCAPE '\\' THEN 2
+        WHEN ${allInName} THEN 3
+        ELSE 4 END,
+      c.slug = 'accessories', ${order}`;
+    rankBinds.push(phrase, `${esc(phrase)}%`, `${esc(phrase)}%`, `% ${esc(phrase)}%`, likePattern(phrase), ...words.map(likePattern));
   }
   const { results: products } = await db
     .prepare(
       `SELECT p.id, p.slug, p.name, p.tagline, p.brand, c.slug AS category_slug, c.name AS category_name
        FROM products p JOIN categories c ON c.id = p.category_id
        WHERE ${where.join(" AND ")}
-       ORDER BY ${opts.newArrivals ? "p.new_arrival_position, p.id" : "p.created_at DESC, p.id DESC"} LIMIT ?`,
+       ORDER BY ${order} LIMIT ?`,
     )
-    .bind(...binds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
+    .bind(...binds, ...rankBinds, Math.min(opts.limit ?? LIST_LIMIT, LIST_LIMIT))
     .all<SummaryRow>();
   if (!products.length) return [];
 

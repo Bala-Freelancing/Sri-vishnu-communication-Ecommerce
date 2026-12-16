@@ -145,10 +145,23 @@ export const COLLECTIONS = [
   { slug: "mobiles", name: "Mobiles", categories: ["mobiles"] },
   { slug: "smart-tvs", name: "Smart TVs", categories: ["smart-tvs"] },
   { slug: "home-appliances", name: "Home Appliances", categories: ["refrigerators", "washing-machines", "air-conditioners", "kitchen-appliances"] },
-  { slug: "wearables", name: "Wearables & accessories", categories: ["audio-wearables", "accessories"] },
-  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets"] },
+  { slug: "wearables", name: "Audio & wearables", categories: ["audio-wearables"] },
+  { slug: "gadgets", name: "Gadgets & others", categories: ["tablets", "accessories"] },
 ] as const;
 export type Collection = (typeof COLLECTIONS)[number];
+/**
+ * Kinds of product inside a category, told apart by the words in the product's name or tagline
+ * (the catalogue has no field for them). `/category/audio-wearables?type=smartwatches` lists the
+ * watches; "audio" is everything in the category that is not a watch.
+ */
+export const CATEGORY_TYPES = [
+  { category: "audio-wearables", slug: "audio", name: "Audio", words: "watch", without: true },
+  { category: "audio-wearables", slug: "smartwatches", name: "Smartwatches", words: "watch", without: false },
+  { category: "kitchen-appliances", slug: "air-fryers", name: "Air fryers", words: "air fryer", without: false },
+] as const;
+export type CategoryType = (typeof CATEGORY_TYPES)[number];
+export const categoryTypes = (categorySlug: string) => CATEGORY_TYPES.filter((t) => t.category === categorySlug);
+
 export const collectionHref = (c: Collection) => (c.categories.length === 1 ? `/category/${c.categories[0]}` : `/collections/${c.slug}`);
 
 /** A product in the home page spotlight, priced from its best version. */

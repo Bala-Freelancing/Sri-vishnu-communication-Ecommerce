@@ -79,7 +79,7 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
               </p>
             )}
             <Field id="qty" label="Quantity" error={errors.qty ?? errors.lines}>
-              <select id="qty" name="qty">
+              <select id="qty" name="qty" data-order-qty data-unit={String(line.pricePaise)}>
                 {Array.from({ length: maxQty }, (_, i) => i + 1).map((n) => (
                   <option value={String(n)} selected={n === qty}>
                     {n}
@@ -87,6 +87,12 @@ export const OrderFormPage: FC<OrderFormProps> = ({ line, values, errors }) => {
                 ))}
               </select>
             </Field>
+            <p class="order-subtotal">
+              Total{" "}
+              <output for="qty" data-order-total>
+                {formatRupees(line.pricePaise * qty)}
+              </output>
+            </p>
             <Field id="name" label="Your name" error={errors.name}>
               <input id="name" name="name" value={values.name} maxlength={80} autocomplete="name" required aria-describedby={errors.name ? "name-error" : undefined} />
             </Field>
