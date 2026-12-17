@@ -3844,3 +3844,65 @@ a.pager-step:hover {
     aspect-ratio: auto;
   }
 }
+
+/* ---------- Top banner dots (owner's request: dots instead of names) ---------- */
+/* Each dot keeps its banner's name for screen readers and a 44px tap target; the slide on show
+   is a wider gold pill that fills as the banner runs. */
+.cat-hero .spot-tabs {
+  gap: 0;
+  align-items: center;
+}
+.cat-hero .spot-tabs a,
+.cat-hero .spot-tabs a:hover,
+.cat-hero .spot-tabs a[aria-current="true"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.cat-hero .spot-tabs a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+.cat-hero .spot-tabs a:hover::before {
+  background: rgba(255, 255, 255, 0.7);
+}
+.cat-hero .spot-tabs a[aria-current="true"]::before {
+  width: 28px;
+  background: var(--gold);
+}
+.cat-hero .spot-tabs a[aria-current="true"].is-timing::before {
+  background: rgba(197, 160, 89, 0.35);
+}
+.cat-hero .spot-tabs a.is-timing::after {
+  left: 6px;
+  top: 18px;
+  bottom: auto;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--gold);
+  opacity: 1;
+}
+@media (max-width: 1024px) {
+  .cat-hero .spot-tabs {
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-hero .spot-tabs a::before {
+    transition: none;
+  }
+}
