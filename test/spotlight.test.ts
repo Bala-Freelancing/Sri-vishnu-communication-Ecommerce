@@ -86,6 +86,8 @@ describe("home page spotlight", () => {
     const hero = html.match(/<section class="cat-hero"[\s\S]*?<\/section>/)![0];
     expect(hero).toContain('aria-roledescription="carousel"');
     expect(hero.match(/class="cat-slide"/g)).toHaveLength(9);
+    // The logo is printed in these banners, so none of them zooms.
+    expect(hero).not.toContain("can-zoom");
     expect(hero).not.toMatch(/\sstyle=/);
     for (const href of ["/category/mobiles", "/category/smart-tvs", "/category/air-conditioners", "/category/washing-machines", "/category/tablets"]) {
       expect(hero).toContain(`href="${href}"`);
@@ -236,5 +238,39 @@ describe("store header", () => {
     html = await home();
     expect(html).not.toContain(">99436 97694</a>");
     expect(html).toContain("+91 99436 97694");
+  });
+});
+
+describe("motion and micro-interactions", () => {
+  it("marks up the arrows, the gold rules, the adaptive New arrivals row and the cart tick", async () => {
+    const p = await addOk({ name: "Motion product" });
+    const html = await home();
+    const hero = html.match(/<section class="cat-hero"[\s\S]*?<\/section>/)![0];
+    expect(hero.match(/class="btn btn-gold">Shop [^<]*<svg class="go-arrow"/g)).toHaveLength(9);
+    expect(html.match(/class="section-title[^"]*ruled/g)!.length).toBeGreaterThanOrEqual(3);
+    expect(html).toMatch(/class="head-link" href="\/products">All products<svg class="go-arrow"/);
+    expect(html.match(/<span class="bento-name">[^<]*<\/span><svg class="go-arrow"/g)!.length).toBe(html.match(/class="bento-name"/g)!.length);
+    const grid = html.match(/<div class="grid" data-count="(\d+)">([\s\S]*?)<\/section>/)!;
+    expect(grid[2]!.match(/<article class="card"/g)).toHaveLength(Number(grid[1]));
+
+    const page = await (await app.request(`${ORIGIN}/products/${p.slug}`, {}, ctx.env)).text();
+    // Both confirmations (the buy box and the phone bar) carry the tick; it starts hidden.
+    expect(page.match(/data-cart-added[^>]*hidden[^>]*><svg class="tick"/g)).toHaveLength(2);
+  });
+
+  it("keeps the motion within the brief: small distances, reduced motion respected, hover only where it exists", () => {
+    const css = readFileSync(path.join(__dirname, "..", "public", "static", "store.css"), "utf8");
+    expect(css).toMatch(/@keyframes cat-drift \{\s*from \{\s*transform: scale\(1\);\s*\}\s*to \{\s*transform: scale\(1\.025\);/);
+    expect(css).toMatch(/\.reveal \{\s*opacity: 0;\s*transform: translateY\(12px\);/);
+    expect(css).toMatch(/\.spot-ready \.cat-text > \* \{\s*opacity: 0;\s*transform: translateY\(10px\);/);
+    // Zoom only on slides that may zoom; transitions off under reduced motion.
+    expect(css).toContain(".spot-ready .is-active.can-zoom img");
+    expect(css).not.toContain(".spot-ready .is-active.cat-slide img");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\* \{\s*transition: none !important;/);
+    // The lifts and tile hovers sit inside the hover-capable media query.
+    const hover = css.slice(css.indexOf("@media (hover: hover) and (pointer: fine)"));
+    expect(hover.slice(0, hover.indexOf("\n}\n"))).toContain(".card:hover .card-pic");
+    const js = readFileSync(path.join(__dirname, "..", "public", "static", "cart.js"), "utf8");
+    expect(js).toContain('if (!write(lines)) return say(');
   });
 });

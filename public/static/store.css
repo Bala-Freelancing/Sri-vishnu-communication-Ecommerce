@@ -2757,54 +2757,88 @@ button.btn {
 .offer-body .btn {
   margin-top: 10px;
 }
+/* The pop-up fades in with a slight scale (240ms) and fades out as it closes (180ms). Browsers
+   without @starting-style or discrete transitions simply show and hide it. */
 @media (prefers-reduced-motion: no-preference) {
+  .offer {
+    opacity: 0;
+    transform: scale(0.98);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      overlay 0.18s allow-discrete,
+      display 0.18s allow-discrete;
+  }
   .offer[open] {
-    animation: offer-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.24s;
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .offer::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.18s ease,
+      overlay 0.18s allow-discrete,
+      display 0.18s allow-discrete;
   }
   .offer[open]::backdrop {
-    animation: offer-fade 0.35s ease;
+    opacity: 1;
+    transition-duration: 0.24s;
   }
-}
-@keyframes offer-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-  }
-}
-@keyframes offer-fade {
-  from {
-    opacity: 0;
+  @starting-style {
+    .offer[open] {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    .offer[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 
 /* Banner and home page motion. Only with motion allowed, and only once spotlight.js has
    started (.spot-ready / .reveal), so without JavaScript everything is simply shown. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Category banners: the words rise in, the picture drifts slowly closer while it is on show. */
+  /* Top banner: the next slide fades in over the one on show (700ms); its words rise 10px into
+     place as it arrives, one after another. The first slide is simply there (spotlight.js marks it
+     before the carousel starts). Only the owner's own pictures and product slides drift slowly
+     closer (2.5%); the nine category banners carry the logo in the artwork and stay still. */
+  .spot-fade .cat-slide {
+    transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
   .spot-ready .cat-text > * {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(10px);
     transition:
-      opacity 0.6s ease,
-      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+      opacity 0.55s ease,
+      transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .spot-ready .is-active .cat-text > * {
     opacity: 1;
     transform: none;
-  }
-  .spot-ready .is-active .cat-text > :nth-child(2) {
-    transition-delay: 0.1s;
-  }
-  .spot-ready .is-active .cat-text > :nth-child(3) {
     transition-delay: 0.2s;
   }
-  .spot-ready .is-active .cat-text > :nth-child(4) {
-    transition-delay: 0.3s;
+  .spot-ready .is-active .cat-text > :nth-child(2) {
+    transition-delay: 0.28s;
   }
-  .spot-ready .is-active.cat-slide img {
+  .spot-ready .is-active .cat-text > :nth-child(3) {
+    transition-delay: 0.36s;
+  }
+  .spot-ready .is-active .cat-text > :nth-child(n + 4) {
+    transition-delay: 0.44s;
+  }
+  /* The slide fading out keeps its words, so nothing empties before the new slide covers it. */
+  .spot-ready .is-leaving .cat-text > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .spot-ready .is-active.can-zoom img,
+  .spot-ready .is-leaving.can-zoom img {
     animation: cat-drift var(--spot-ms, 6000ms) linear forwards;
   }
-  .is-paused .is-active.cat-slide img {
+  .is-paused .can-zoom img {
     animation-play-state: paused;
   }
   .spot-ready .spot-text > * {
@@ -2882,13 +2916,14 @@ button.btn {
   .is-paused .is-active .spot-pic img {
     animation-play-state: paused;
   }
-  /* Sections below rise into place once, as they come into view. */
+  /* Sections below rise into place once, as they come into view: 12px at most, about half a
+     second, cards and tiles 60ms apart. */
   .reveal {
     opacity: 0;
-    transform: translateY(36px);
+    transform: translateY(12px);
     transition:
-      opacity 0.7s ease,
-      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .reveal.is-in {
     opacity: 1;
@@ -2897,10 +2932,10 @@ button.btn {
   .reveal .grid > *,
   .reveal .bento > li {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(10px);
     transition:
-      opacity 0.6s ease,
-      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+      opacity 0.45s ease,
+      transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .reveal.is-in .grid > *,
   .reveal.is-in .bento > li {
@@ -2909,19 +2944,27 @@ button.btn {
   }
   .reveal.is-in .grid > :nth-child(2),
   .reveal.is-in .bento > li:nth-child(2) {
-    transition-delay: 0.08s;
+    transition-delay: 0.06s;
   }
   .reveal.is-in .grid > :nth-child(3),
   .reveal.is-in .bento > li:nth-child(3) {
-    transition-delay: 0.16s;
+    transition-delay: 0.12s;
   }
   .reveal.is-in .grid > :nth-child(4),
   .reveal.is-in .bento > li:nth-child(4) {
-    transition-delay: 0.24s;
+    transition-delay: 0.18s;
   }
   .reveal.is-in .grid > :nth-child(n + 5),
   .reveal.is-in .bento > li:nth-child(n + 5) {
-    transition-delay: 0.32s;
+    transition-delay: 0.24s;
+  }
+  /* The gold rule under a home section's title draws itself in after the section arrives. */
+  .reveal .ruled::after {
+    transform: scaleX(0);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+  }
+  .reveal.is-in .ruled::after {
+    transform: none;
   }
 }
 @keyframes spot-float {
@@ -2942,8 +2985,35 @@ button.btn {
     transform: scale(1);
   }
   to {
-    transform: scale(1.05);
+    transform: scale(1.025);
   }
+}
+
+/* Top banner crossfade (spotlight.js adds .spot-fade): only the slide on show stays in the row, so
+   the banner's layout never changes when the script starts; the one it replaces is laid over the
+   same place, underneath, until the fade ends, and the rest are parked. Without JavaScript the
+   banner stays a row you swipe. Swipes are read by spotlight.js, so the page still scrolls up and
+   down under a finger. */
+.spot-fade .spot-track {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.spot-fade .cat-slide {
+  opacity: 0;
+}
+.spot-fade .cat-slide.is-active {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+}
+.spot-fade .cat-slide.is-leaving {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: none;
+}
+.spot-fade .cat-slide.is-parked {
+  display: none;
 }
 
 /* Inside a category: its kinds (Audio, Smartwatches, Air fryers), indented under it. */
@@ -3859,7 +3929,7 @@ a.pager-step:hover {
   display: flex;
   align-items: center;
   height: 44px;
-  padding: 0 6px;
+  padding: 0 8px; /* 24px wide at least: a comfortable tap target */
   border: 0;
   background: transparent;
   overflow: visible;
@@ -3885,7 +3955,7 @@ a.pager-step:hover {
   background: rgba(197, 160, 89, 0.35);
 }
 .cat-hero .spot-tabs a.is-timing::after {
-  left: 6px;
+  left: 8px;
   top: 18px;
   bottom: auto;
   width: 28px;
@@ -3935,7 +4005,7 @@ a.pager-step:hover {
   display: flex;
   align-items: center;
   height: 44px;
-  padding: 0 6px;
+  padding: 0 8px; /* 24px wide at least: a comfortable tap target */
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -3963,7 +4033,7 @@ a.pager-step:hover {
 .offer-dots button.is-timing::after {
   content: "";
   position: absolute;
-  left: 6px;
+  left: 8px;
   top: 18px;
   width: 28px;
   height: 8px;
@@ -3984,4 +4054,235 @@ a.pager-step:hover {
   .offer-dots button::before {
     transition: none;
   }
+}
+
+
+/* ---------- Motion and micro-interactions (module 34) ----------
+   One timing for controls (220ms), transform and opacity only, hover effects only where a real
+   pointer can hover, and nothing that hides content without JavaScript. Under reduced motion the
+   rule near the top of this file turns transitions off; the animations below are scoped to
+   (prefers-reduced-motion: no-preference). */
+:root {
+  --t-ui: 220ms;
+  --ease-ui: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Buttons: colours and a 1px press, in the same time everywhere. */
+.btn {
+  transition:
+    background-color var(--t-ui) var(--ease-ui),
+    color var(--t-ui) var(--ease-ui),
+    border-color var(--t-ui) var(--ease-ui),
+    box-shadow var(--t-ui) var(--ease-ui),
+    opacity var(--t-ui) var(--ease-ui),
+    transform var(--t-ui) var(--ease-ui);
+}
+.btn:active:not([disabled]):not(.is-sending) {
+  transform: translateY(1px);
+}
+/* Arrows on links that lead on nudge forward 4px (tiles 5px). */
+.go-arrow {
+  flex: none;
+  transition: transform var(--t-ui) var(--ease-ui);
+}
+.btn .go-arrow {
+  margin-right: -4px;
+}
+.head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Header: a gold underline that draws in from the left, a calmer search focus, a shadow once the
+   page scrolls under the header, and a Shop menu that eases in and out. Sizes are unchanged. */
+.nav > a,
+.nav-shop > summary {
+  background: linear-gradient(var(--gold), var(--gold)) no-repeat left bottom / 0 1px;
+  transition:
+    background-size 0.25s var(--ease-ui),
+    color 0.2s var(--ease-ui);
+}
+.nav > a:hover,
+.nav > a[aria-current="page"],
+.nav-shop > summary:hover,
+.nav-shop > summary[aria-current="page"],
+.nav-shop[open] > summary {
+  border-bottom-color: transparent;
+  background-size: 100% 1px;
+}
+.hdr-find {
+  transition:
+    border-color var(--t-ui) var(--ease-ui),
+    background-color var(--t-ui) var(--ease-ui),
+    box-shadow var(--t-ui) var(--ease-ui);
+}
+.hdr-find:focus-within {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.22);
+}
+.hdr {
+  transition: box-shadow 0.3s var(--ease-ui);
+}
+.hdr.is-stuck {
+  box-shadow: 0 6px 20px rgba(5, 26, 43, 0.22);
+}
+.hdr-icon {
+  transition: background-color var(--t-ui) var(--ease-ui);
+}
+
+/* Explore the showroom: on a desktop hover the photo comes 3% closer, a fine gold line frames the
+   tile and the arrow moves on; the navy band stays where it is. On phones the arrow is left off. */
+.bento a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(197, 160, 89, 0);
+  transition: box-shadow 0.3s var(--ease-ui);
+  pointer-events: none;
+}
+.bento img {
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.bento-text .go-arrow {
+  position: absolute;
+  top: 50%;
+  right: clamp(18px, 2vw, 26px);
+  margin-top: -8px;
+  color: var(--gold-light);
+}
+.bento a:focus-visible::before {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+/* Product cards: on hover the photo tile lifts 3px with a soft shadow and the product comes 3%
+   closer (scaled evenly, never stretched). Names, prices and stock never move. */
+.card-pic {
+  transition:
+    transform 0.25s var(--ease-ui),
+    box-shadow 0.25s var(--ease-ui);
+}
+.card:focus-within .card-pic {
+  box-shadow: 0 12px 24px -14px rgba(5, 26, 43, 0.35);
+}
+
+/* Hover effects only where a real pointer can hover (a tap on a phone never leaves them stuck). */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .go-arrow,
+  .cat-slide > a:hover .go-arrow,
+  .head-link:hover .go-arrow {
+    transform: translateX(4px);
+  }
+  .bento a:hover::before {
+    box-shadow: inset 0 0 0 1px var(--gold);
+  }
+  .bento a:hover .go-arrow {
+    transform: translateX(5px);
+  }
+  .card:hover .card-pic {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -14px rgba(5, 26, 43, 0.35);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .bento a:hover img,
+  .card:hover .card-pic img {
+    transform: none;
+  }
+}
+@media (max-width: 800px) {
+  .bento-text .go-arrow {
+    display: none;
+  }
+}
+
+/* "Added to your cart": a tick that draws itself once the cart is really saved (cart.js adds
+   .is-done), and one small pulse on the cart count. */
+.tick {
+  flex: none;
+  margin-right: 6px;
+  vertical-align: -3px;
+  color: var(--green);
+}
+.buy-bar-added .tick {
+  margin-right: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-done .tick path {
+    stroke-dasharray: 1;
+    animation: tick-draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.05s backwards;
+  }
+  .cart-count.is-bumped {
+    animation: count-bump 0.36s var(--ease-ui);
+  }
+  .nav-shop[open] .nav-panel {
+    animation: panel-in 0.2s var(--ease-ui);
+  }
+  .nav-shop.is-closing .nav-panel {
+    animation: panel-out 0.15s ease forwards;
+  }
+}
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes count-bump {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* A short dark-gold rule under the home page's editorial section titles (shown as is without
+   JavaScript; drawn in as the section arrives with it). */
+.ruled::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: 14px;
+  background: var(--gold-dark);
+  transform-origin: left;
+}
+.ruled.center::after {
+  margin-inline: auto;
+  transform-origin: center;
+}
+
+/* New arrivals (up to 6, NEW_ARRIVALS) sizes its columns to the products it has: 1–2 in two
+   columns, 3 and 6 in three, 4 in four, 5 in five on wide screens. Phones keep two. */
+@media (min-width: 901px) {
+  .section .grid[data-count="1"],
+  .section .grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .section .grid[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1101px) {
+  .section .grid[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* "All products" stays level with its title when the title carries a rule. */
+.section-head .ruled + .head-link {
+  margin-bottom: 18px;
 }

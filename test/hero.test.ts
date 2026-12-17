@@ -173,7 +173,7 @@ describe("top banner from admin", () => {
     expect(hero).not.toContain("Later");
     expect(hero).not.toContain('class="spot-nav"');
     // No phone picture: phones show the wide one whole.
-    expect(hero).toContain('class="cat-slide no-tall"');
+    expect(hero).toContain('class="cat-slide no-tall can-zoom"');
 
     // The other tab still has the old version.
     const stale = await call(ctx.env, `/api/hero/${off.id}`, { method: "PUT", cookie, body: { ...fields(off), headline: "Stale" } });

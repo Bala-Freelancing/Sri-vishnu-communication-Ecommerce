@@ -23,22 +23,35 @@
       return [];
     }
   };
+  // True once the cart is really saved in this browser.
   const write = (lines) => {
+    let saved = true;
     try {
       if (lines.length) localStorage.setItem(KEY, JSON.stringify(lines));
       else localStorage.removeItem(KEY);
     } catch {
       /* Private mode or storage full: the cart just won't persist. */
+      saved = false;
     }
-    showCount(lines);
+    showCount(saved ? lines : read());
+    return saved;
   };
 
+  let shownCount = -1;
   const showCount = (lines) => {
     const n = lines.reduce((sum, l) => sum + l.q, 0);
+    const grew = shownCount >= 0 && n > shownCount;
+    shownCount = n;
     document.querySelectorAll("[data-cart-count]").forEach((el) => {
       el.textContent = n ? String(n) : "";
       el.hidden = n === 0;
       el.setAttribute("aria-label", `${n} ${n === 1 ? "item" : "items"} in cart`);
+      // One small pulse when something was added (CSS, and only with motion allowed).
+      if (grew) {
+        el.classList.remove("is-bumped");
+        void el.offsetWidth;
+        el.classList.add("is-bumped");
+      }
     });
   };
 
@@ -57,16 +70,64 @@
 
   // ---- Header: the Shop menu closes on Escape, on a click outside it, or after choosing ----
   const shopMenu = document.querySelector(".nav-shop");
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (shopMenu) {
+    // Closing plays a short exit (CSS) before the menu goes; with reduced motion it just closes.
+    let closing = 0;
+    const closeMenu = () => {
+      if (!shopMenu.open || shopMenu.classList.contains("is-closing")) return;
+      if (still) {
+        shopMenu.open = false;
+        return;
+      }
+      shopMenu.classList.add("is-closing");
+      closing = window.setTimeout(() => {
+        shopMenu.open = false;
+        shopMenu.classList.remove("is-closing");
+      }, 150);
+    };
+    shopMenu.addEventListener("toggle", () => {
+      if (shopMenu.open) {
+        window.clearTimeout(closing);
+        shopMenu.classList.remove("is-closing");
+      }
+    });
+    shopMenu.querySelector("summary")?.addEventListener("click", (e) => {
+      if (!shopMenu.open) return;
+      e.preventDefault();
+      closeMenu();
+    });
     document.addEventListener("click", (e) => {
-      if (shopMenu.open && !shopMenu.contains(e.target)) shopMenu.open = false;
+      if (shopMenu.open && !shopMenu.contains(e.target)) closeMenu();
     });
     shopMenu.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && shopMenu.open) {
-        shopMenu.open = false;
+        closeMenu();
         shopMenu.querySelector("summary")?.focus();
       }
     });
+  }
+
+  // ---- Header: a soft shadow once the page scrolls under it ----
+  const hdr = document.querySelector(".hdr");
+  if (hdr) {
+    let ticking = false;
+    const shade = () => {
+      ticking = false;
+      hdr.classList.toggle("is-stuck", window.scrollY > 4);
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(shade);
+      },
+      { passive: true },
+    );
+    // Not straight away: reading the scroll position now would lay the page out early (slow
+    // phones); in the next frame it costs nothing extra.
+    requestAnimationFrame(shade);
   }
 
   // ---- The floating WhatsApp button stays clear of the top banner's controls and the footer ----
@@ -140,6 +201,7 @@
   }
 
   // ---- Product page: "Add to cart" ----
+  const originals = new Map();
   document.querySelectorAll("[data-add-to-cart]").forEach((btn) => {
     btn.hidden = false;
     btn.addEventListener("click", () => {
@@ -152,16 +214,28 @@
       const line = lines.find((l) => l.v === v && l.c === c);
       // Each buy area (the box, the phone bar) shows its own confirmation.
       const status = (btn.closest("[data-buy]") ?? document).querySelector("[data-cart-added]");
-      if (line) line.q = Math.min(line.q + add, max);
-      else if (lines.length >= MAX_LINES) {
-        if (status) {
-          status.textContent = `Your cart is full (${MAX_LINES} items). Order these first.`;
-          status.hidden = false;
-        }
-        return;
-      } else lines.push({ v, c, q: Math.min(add, max) });
-      write(lines);
-      if (status) status.hidden = false;
+      // A problem replaces the confirmation's words; success puts them (and the tick) back.
+      const say = (message) => {
+        if (!status) return;
+        status.classList.remove("is-done");
+        status.replaceChildren(document.createTextNode(message));
+        status.hidden = false;
+      };
+      if (status && !originals.has(status)) originals.set(status, Array.from(status.childNodes, (node) => node.cloneNode(true)));
+      if (line) {
+        if (line.q >= max) return say(`You already have the most one request can take (${max}).`);
+        line.q = Math.min(line.q + add, max);
+      } else if (lines.length >= MAX_LINES) return say(`Your cart is full (${MAX_LINES} items). Order these first.`);
+      else lines.push({ v, c, q: Math.min(add, max) });
+      // The tick only shows once the cart is really saved.
+      if (!write(lines)) return say("This browser could not save your cart. Use Request order instead.");
+      if (status) {
+        status.replaceChildren(...originals.get(status).map((node) => node.cloneNode(true)));
+        status.hidden = false;
+        status.classList.remove("is-done");
+        void status.offsetWidth; // replay the tick
+        status.classList.add("is-done");
+      }
     });
   });
 
