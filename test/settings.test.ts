@@ -53,6 +53,31 @@ describe("shop settings", () => {
     expect(html).toContain(">X (Twitter)</a>");
   });
 
+  it("shows each way to reach the shop in the footer with its icon, and the email as Email", async () => {
+    const was = await current();
+    await call(ctx.env, "/api/settings/shop", {
+      method: "PUT",
+      cookie,
+      body: input(await current(), { email: "shop@example.in", whatsappNumber: "9876543210", phone: "04327 222222" }),
+    });
+    const { app } = await import("../worker/app");
+    const html = await (await app.request("https://shop.test/", {}, ctx.env)).text();
+    const footer = html.match(/<h2>Talk to us<\/h2>([\s\S]*?)<\/div>/)![1]!;
+    const links = [...footer.matchAll(/<a class="ftr-contact"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1]!);
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    // Every link starts with its icon, hidden from screen readers, then its word.
+    for (const l of links) expect(l).toMatch(/^<svg class="contact-icon"[^>]*aria-hidden="true"/);
+    for (const word of ["WhatsApp", "Email", "Instagram", "Facebook", "X (Twitter)"]) expect(links.some((l) => l.endsWith(`</svg>${word}`))).toBe(true);
+    expect(footer).toContain('href="mailto:shop@example.in" title="shop@example.in"');
+    expect(footer).not.toContain(">shop@example.in<");
+    const back = await call(ctx.env, "/api/settings/shop", {
+      method: "PUT",
+      cookie,
+      body: input(await current(), { email: was.email, whatsappNumber: was.whatsappNumber, phone: was.phone }),
+    });
+    expect(back.status).toBe(200);
+  });
+
   it("keeps a social link clean of tracking, and keeps X when an older form leaves it out", async () => {
     const s = await current();
     const res = await call(ctx.env, "/api/settings/shop", {

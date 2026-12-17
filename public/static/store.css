@@ -4286,3 +4286,37 @@ a.pager-step:hover {
 .section-head .ruled + .head-link {
   margin-bottom: 18px;
 }
+
+/* Footer "Talk to us": a small icon before each way to reach the shop, in the text colour. A
+   phone number never breaks across lines. */
+.ftr-col .ftr-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.contact-icon {
+  flex: none;
+}
+.social {
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Tablets and small laptops (761–1240px): the shop name gets its own row above the four link columns, so it never
+   runs into the Shop column. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .ftr-brand {
+    grid-column: 1 / -1;
+  }
+  .ftr-in {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
