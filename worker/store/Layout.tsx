@@ -243,6 +243,11 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
                     Facebook
                   </a>
                 )}
+                {shop.xUrl && (
+                  <a href={shop.xUrl} rel="noopener" target="_blank">
+                    X (Twitter)
+                  </a>
+                )}
               </div>
             </div>
             <div class="ftr-base">
