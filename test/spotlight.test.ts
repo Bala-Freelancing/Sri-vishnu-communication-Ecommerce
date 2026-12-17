@@ -209,14 +209,15 @@ describe("brands in the showroom", () => {
 });
 
 describe("store header", () => {
-  it("has a Shop menu of every category, a header search and a banner pause button", async () => {
+  it("has a Shop menu of every category, a header search and banner dots without counter or buttons", async () => {
     const html = await home();
     const menu = html.match(/<details class="nav-shop">[\s\S]*?<\/details>/)![0];
     expect(menu).toContain("<summary");
     expect(menu).toContain('href="/products">All products');
     for (const slug of ["mobiles", "smart-tvs", "accessories"]) expect(menu).toContain(`href="/category/${slug}"`);
     expect(html).toMatch(/<form class="hdr-find" method="get" action="\/search" role="search"><label class="sr" for="hdr-q">/);
-    expect(html).toContain('data-spot-hold="true" aria-pressed="false" aria-label="Pause the banner" hidden=""');
+    expect(html).toContain('<span class="sr-only">');
+    for (const hook of ["data-spot-hold", "data-spot-prev", "data-spot-next", "data-spot-count"]) expect(html).not.toContain(hook);
     // The editorial serif is served by the shop itself.
     const css = readFileSync(path.join(__dirname, "..", "public", "static", "store.css"), "utf8");
     expect(css).toContain('url("/static/fonts/cormorant-garamond-latin-wght-normal.woff2")');
