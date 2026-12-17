@@ -69,7 +69,7 @@ export function localBusinessJsonLd(shop: ShopSettings, origin: string): Record<
     data.geo = { "@type": "GeoCoordinates", latitude: shop.latitude, longitude: shop.longitude };
   }
   if (shop.mapUrl) data.hasMap = shop.mapUrl;
-  const sameAs = [shop.instagramUrl, shop.facebookUrl].filter(Boolean);
+  const sameAs = [shop.instagramUrl, shop.facebookUrl, shop.xUrl].filter(Boolean);
   if (sameAs.length) data.sameAs = sameAs;
   return data;
 }

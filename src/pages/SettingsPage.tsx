@@ -131,8 +131,9 @@ function SettingsForm({ initial, onReload }: { initial: ShopSettings; onReload: 
       <Card>
         <h2 className="mb-4 text-lg font-semibold">Social pages</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Instagram link" type="url" {...field("instagramUrl")} />
-          <TextField label="Facebook link" type="url" {...field("facebookUrl")} />
+          <TextField label="Instagram link" type="url" placeholder="https://www.instagram.com/…" {...field("instagramUrl")} />
+          <TextField label="Facebook link" type="url" placeholder="https://www.facebook.com/…" {...field("facebookUrl")} />
+          <TextField label="X (Twitter) link" type="url" placeholder="https://x.com/…" hint="Shown in the footer and on the Contact page." {...field("xUrl")} />
         </div>
       </Card>
 

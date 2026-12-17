@@ -17,6 +17,33 @@ const httpsUrl = z
     }
   }, "Paste a full link starting with https://");
 
+/**
+ * A link to the shop's page on one social site: https, on that site, and kept without the
+ * tracking part a shared link carries (`?s=21`, `?igsh=…`, `#…`). Empty means none.
+ */
+const socialUrl = (site: string, hosts: string[]) =>
+  z
+    .string()
+    .trim()
+    .max(500, "This link is too long")
+    .transform((v, ctx) => {
+      if (v === "") return "";
+      let url: URL;
+      try {
+        url = new URL(v);
+      } catch {
+        url = new URL("http://invalid");
+      }
+      const host = url.hostname.replace(/^(www|m|mobile)\./, "");
+      if (url.protocol !== "https:" || !hosts.includes(host) || url.pathname === "/") {
+        ctx.addIssue({ code: "custom", message: `Paste the link to the shop's ${site} page, starting with https://` });
+        return z.NEVER;
+      }
+      url.search = "";
+      url.hash = "";
+      return url.toString();
+    });
+
 const coordinate = (min: number, max: number) =>
   z.number().min(min, "Not a valid map position").max(max, "Not a valid map position").nullable();
 
@@ -47,8 +74,10 @@ export const shopSettingsInputSchema = z.object({
   mapUrl: httpsUrl,
   latitude: coordinate(-90, 90),
   longitude: coordinate(-180, 180),
-  instagramUrl: httpsUrl,
-  facebookUrl: httpsUrl,
+  instagramUrl: socialUrl("Instagram", ["instagram.com"]),
+  facebookUrl: socialUrl("Facebook", ["facebook.com", "fb.com"]),
+  // Optional so an admin tab opened before this field existed can still save (the link is kept).
+  xUrl: socialUrl("X (Twitter)", ["x.com", "twitter.com"]).optional(),
   /** Brands in the home page strip, separated by commas. */
   showroomBrands: text(600).refine((v) => splitBrands(v).every((b) => b.length <= 40), "Keep each brand under 40 characters"),
   /** The `updatedAt` the form was loaded with; a mismatch means someone else saved first. */
@@ -74,6 +103,8 @@ export interface ShopSettings {
   longitude: number | null;
   instagramUrl: string;
   facebookUrl: string;
+  /** The shop's X (Twitter) page. */
+  xUrl: string;
   showroomBrands: string;
   updatedAt: number;
 }

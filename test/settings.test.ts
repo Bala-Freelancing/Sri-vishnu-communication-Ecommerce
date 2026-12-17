@@ -33,6 +33,53 @@ describe("shop settings", () => {
     expect(s.whatsappNumber).toBe("");
   });
 
+  it("starts with the shop's Instagram, Facebook and X pages from migration 0020, audited", async () => {
+    const s = await current();
+    expect(s.instagramUrl).toBe("https://www.instagram.com/srivishnu.xiaomi/");
+    expect(s.facebookUrl).toBe("https://www.facebook.com/people/Xiaomi-store-Thuraiyur/61559445590862/");
+    expect(s.xUrl).toBe("https://x.com/srivishnuxiaomi");
+    const row = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE details LIKE '%migration 0020%'").first<{ details: string }>();
+    expect(JSON.parse(row!.details).changes.xUrl).toEqual(["", "https://x.com/srivishnuxiaomi"]);
+  });
+
+  it("shows the social pages in the footer, on the Contact page and to Google", async () => {
+    const { app } = await import("../worker/app");
+    const html = await (await app.request("https://shop.test/contact", {}, ctx.env)).text();
+    for (const url of ["https://www.instagram.com/srivishnu.xiaomi/", "https://x.com/srivishnuxiaomi", "https://www.facebook.com/people/Xiaomi-store-Thuraiyur/61559445590862/"]) {
+      // Footer, Contact page and the LocalBusiness sameAs.
+      expect(html.split(`href="${url}"`).length - 1).toBe(2);
+      expect(html).toContain(`"${url}"`);
+    }
+    expect(html).toContain(">X (Twitter)</a>");
+  });
+
+  it("keeps a social link clean of tracking, and keeps X when an older form leaves it out", async () => {
+    const s = await current();
+    const res = await call(ctx.env, "/api/settings/shop", {
+      method: "PUT",
+      cookie,
+      body: input(s, { xUrl: "https://twitter.com/srivishnuxiaomi?s=21", instagramUrl: "https://instagram.com/srivishnu.xiaomi/?igsh=abc#top" }),
+    });
+    expect(res.status).toBe(200);
+    const saved = (await res.json()) as ShopSettings;
+    expect(saved.xUrl).toBe("https://twitter.com/srivishnuxiaomi");
+    expect(saved.instagramUrl).toBe("https://instagram.com/srivishnu.xiaomi/");
+    // A tab opened before the X field existed sends no xUrl: the link stays.
+    const { xUrl: _x, ...old } = saved;
+    const again = await call(ctx.env, "/api/settings/shop", { method: "PUT", cookie, body: { ...old, xUrl: undefined, tagline: "Older tab" } });
+    expect(again.status).toBe(200);
+    expect((await current()).xUrl).toBe("https://twitter.com/srivishnuxiaomi");
+    // An empty field removes it.
+    const cleared = await call(ctx.env, "/api/settings/shop", { method: "PUT", cookie, body: input(await current(), { xUrl: "" }) });
+    expect(((await cleared.json()) as ShopSettings).xUrl).toBe("");
+    const restore = await call(ctx.env, "/api/settings/shop", {
+      method: "PUT",
+      cookie,
+      body: input(await current(), { xUrl: "https://x.com/srivishnuxiaomi", instagramUrl: "https://www.instagram.com/srivishnu.xiaomi/" }),
+    });
+    expect(restore.status).toBe(200);
+  });
+
   it("saves, normalises the WhatsApp number and writes an audit row", async () => {
     const s = await current();
     const res = await call(ctx.env, "/api/settings/shop", {
@@ -72,6 +119,10 @@ describe("shop settings", () => {
     ["mapUrl", "javascript:alert(1)"],
     ["mapUrl", "http://maps.google.com"],
     ["instagramUrl", "not a link"],
+    ["instagramUrl", "https://www.facebook.com/someone"],
+    ["xUrl", "https://x.com/"],
+    ["xUrl", "http://x.com/srivishnuxiaomi"],
+    ["facebookUrl", "https://evil.example/facebook.com/page"],
     ["email", "shop@"],
     ["latitude", 123],
     ["phone", "<script>"],
@@ -91,6 +142,7 @@ describe("shop settings", () => {
       ["whatsapp_number", "9198765 4321"],
       ["pincode", "021010"],
       ["map_url", "javascript:alert(1)"],
+      ["x_url", "javascript:alert(1)"],
     ];
     for (const [column, value] of bad) {
       await expect(ctx.env.DB.prepare(`UPDATE shop_settings SET ${column} = ?1 WHERE id = 1`).bind(value).run()).rejects.toThrow(/CHECK/);

@@ -524,7 +524,7 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
         </a>
       </div>
       <VisitDetails shop={shop} />
-      {(shop.instagramUrl || shop.facebookUrl) && (
+      {(shop.instagramUrl || shop.facebookUrl || shop.xUrl) && (
         <p class="social">
           {shop.instagramUrl && (
             <a class="link" href={shop.instagramUrl} rel="noopener" target="_blank">
@@ -534,6 +534,11 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
           {shop.facebookUrl && (
             <a class="link" href={shop.facebookUrl} rel="noopener" target="_blank">
               Facebook ›
+            </a>
+          )}
+          {shop.xUrl && (
+            <a class="link" href={shop.xUrl} rel="noopener" target="_blank">
+              X (Twitter) ›
             </a>
           )}
         </p>
