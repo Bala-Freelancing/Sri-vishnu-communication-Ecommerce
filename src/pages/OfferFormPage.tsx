@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { z } from "zod";
 import type { ProductOption } from "../../shared/home";
 import { fromIstInput, toIstInput } from "../../shared/ist";
-import { offerInputSchema, type DailyOffer, type OfferButton } from "../../shared/offers";
+import { OFFER_LIVE_MAX, OFFER_ORDER_MAX, offerInputSchema, type DailyOffer, type OfferButton } from "../../shared/offers";
 import { PageLinkField, PictureField } from "../components/fields";
 import { Alert, Button, Card, CheckboxField, PageHeader, SelectField, Spinner, TextField } from "../components/ui";
 import { api, ApiError } from "../lib/api";
@@ -19,11 +19,12 @@ interface FormState {
   buttonLabel: string;
   link: string;
   isActive: boolean;
+  sortOrder: number;
   showFrom: string;
   showUntil: string;
 }
 
-const EMPTY: FormState = { headline: "", subtext: "", code: "", imageKey: "", imageAlt: "", buttonKind: "whatsapp", buttonLabel: "", link: "", isActive: true, showFrom: "", showUntil: "" };
+const EMPTY: FormState = { headline: "", subtext: "", code: "", imageKey: "", imageAlt: "", buttonKind: "whatsapp", buttonLabel: "", link: "", isActive: true, sortOrder: 1, showFrom: "", showUntil: "" };
 
 const toForm = (o: DailyOffer): FormState => ({
   headline: o.headline,
@@ -35,6 +36,7 @@ const toForm = (o: DailyOffer): FormState => ({
   buttonLabel: o.buttonLabel,
   link: o.link,
   isActive: o.isActive,
+  sortOrder: o.sortOrder,
   showFrom: toIstInput(o.showFrom),
   showUntil: toIstInput(o.showUntil),
 });
@@ -137,6 +139,19 @@ function OfferForm({ initial, onReload }: { initial: DailyOffer | null; onReload
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Starts (India time)" type="datetime-local" hint="Leave empty to start now." {...field("showFrom")} />
           <TextField label="Ends (India time)" type="datetime-local" hint="Shown on the card as “Offer ends …”. Leave empty to keep it until you switch it off." {...field("showUntil")} />
+          <SelectField
+            label="Position in the pop-up"
+            value={String(form.sortOrder)}
+            errors={errors.sortOrder}
+            hint={`When several offers are live, up to ${OFFER_LIVE_MAX} show as slides in this order (1 first). On a tie, the one that starts later comes first.`}
+            onChange={(e) => set("sortOrder", Number(e.target.value))}
+          >
+            {Array.from({ length: OFFER_ORDER_MAX }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                {i + 1}
+              </option>
+            ))}
+          </SelectField>
           <div className="sm:col-span-2">
             <CheckboxField label="Switch this offer on" description="Untick to stop the pop-up without deleting the offer." checked={form.isActive} onChange={(v) => set("isActive", v)} />
           </div>

@@ -17,6 +17,8 @@ export interface DailyOffer {
   buttonLabel: string;
   link: string;
   isActive: boolean;
+  /** Place among the live offers in the pop-up, 1 first. */
+  sortOrder: number;
   showFrom: number | null;
   showUntil: number | null;
   updatedAt: number;
@@ -24,6 +26,10 @@ export interface DailyOffer {
 
 /** Most offers the owner can keep; delete old ones to add more. */
 export const OFFER_MAX = 60;
+/** Most offers in the pop-up at once; they show as slides. */
+export const OFFER_LIVE_MAX = 3;
+/** Positions the owner can give an offer (the database allows 1 to 9). */
+export const OFFER_ORDER_MAX = 9;
 
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`);
 // 2020-01-01 to 2100-01-01: catches a date typed in seconds, or with a wrong year.
@@ -45,6 +51,9 @@ export const offerInputSchema = z
     buttonLabel: text(30),
     link: z.string().trim().refine((v) => v === "" || HERO_LINK.test(v), "Choose a page from the list"),
     isActive: z.boolean(),
+    // Optional so an admin tab opened before this release can still save; the server keeps the
+    // current position (or 1 for a new offer).
+    sortOrder: z.number().int().min(1, "Choose a position").max(OFFER_ORDER_MAX, "Choose a position").optional(),
     showFrom: when,
     showUntil: when,
   })
@@ -58,11 +67,12 @@ export const createOfferSchema = z.intersection(offerInputSchema, z.object({ uid
 export const updateOfferSchema = z.intersection(offerInputSchema, z.object({ updatedAt: z.number().int() }));
 
 /**
- * The offer that pops up at `now`, by the same rule as the store: switched on and inside its dates,
- * the latest start winning (no start date counts as the oldest), then the newest.
+ * The offers that pop up at `now`, by the same rule as the store: switched on and inside their
+ * dates, in the owner's order; on a tie the latest start first (no start date counts as the
+ * oldest), then the newest. At most OFFER_LIVE_MAX.
  */
-export function liveOfferOf<T extends Pick<DailyOffer, "id" | "isActive" | "showFrom" | "showUntil">>(offers: T[], now: number): T | null {
+export function liveOffersOf<T extends Pick<DailyOffer, "id" | "isActive" | "sortOrder" | "showFrom" | "showUntil">>(offers: T[], now: number): T[] {
   const live = offers.filter((o) => o.isActive && (o.showFrom === null || o.showFrom <= now) && (o.showUntil === null || o.showUntil > now));
-  live.sort((a, b) => (b.showFrom ?? -1) - (a.showFrom ?? -1) || b.id - a.id);
-  return live[0] ?? null;
+  live.sort((a, b) => a.sortOrder - b.sortOrder || (b.showFrom ?? -1) - (a.showFrom ?? -1) || b.id - a.id);
+  return live.slice(0, OFFER_LIVE_MAX);
 }

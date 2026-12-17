@@ -1,4 +1,4 @@
-import type { DailyOffer, OfferButton } from "../../shared/offers";
+import { OFFER_LIVE_MAX, type DailyOffer, type OfferButton } from "../../shared/offers";
 
 interface Row {
   id: number;
@@ -12,13 +12,14 @@ interface Row {
   button_label: string;
   link: string;
   is_active: number;
+  sort_order: number;
   show_from: number | null;
   show_until: number | null;
   updated_at: number;
 }
 
 const SELECT = `SELECT id, uid, headline, subtext, code, image_key, image_alt, button_kind, button_label, link,
-  is_active, show_from, show_until, updated_at FROM daily_offers`;
+  is_active, sort_order, show_from, show_until, updated_at FROM daily_offers`;
 
 const toOffer = (r: Row): DailyOffer => ({
   id: r.id,
@@ -32,6 +33,7 @@ const toOffer = (r: Row): DailyOffer => ({
   buttonLabel: r.button_label,
   link: r.link,
   isActive: r.is_active === 1,
+  sortOrder: r.sort_order,
   showFrom: r.show_from,
   showUntil: r.show_until,
   updatedAt: r.updated_at,
@@ -54,16 +56,16 @@ export async function getOfferByUid(db: D1Database, uid: string): Promise<DailyO
 }
 
 /**
- * The offer that pops up right now: switched on and inside its dates. When several overlap,
- * the one that started latest wins (an offer with no start date counts as the oldest).
+ * The offers that pop up right now (the same rule as liveOffersOf): switched on and inside their
+ * dates, in the owner's order, then the latest start (no start date counts as the oldest).
  */
-export async function liveOffer(db: D1Database, now: number): Promise<DailyOffer | null> {
-  const row = await db
+export async function liveOffers(db: D1Database, now: number): Promise<DailyOffer[]> {
+  const { results } = await db
     .prepare(
       `${SELECT} WHERE is_active = 1 AND (show_from IS NULL OR show_from <= ?1) AND (show_until IS NULL OR show_until > ?1)
-        ORDER BY show_from IS NULL, show_from DESC, id DESC LIMIT 1`,
+        ORDER BY sort_order, show_from IS NULL, show_from DESC, id DESC LIMIT ?2`,
     )
-    .bind(now)
-    .first<Row>();
-  return row ? toOffer(row) : null;
+    .bind(now, OFFER_LIVE_MAX)
+    .all<Row>();
+  return results.map(toOffer);
 }

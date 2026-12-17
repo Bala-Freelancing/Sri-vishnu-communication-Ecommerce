@@ -51,10 +51,12 @@ The first screen is the top banner, a full-width carousel on navy run from admin
 (`hero_slides`): the owner's own pictures (a wide cut and an optional phone cut, linking to a page on the site)
 and products (photo, name, price and offer, filled in from the product), in the owner's order with optional
 dates. While none is live, the shop's nine category banners (`public/static/banners/`) fill it. No other
-product banner and no second row of category cards on the home page (owner's request). Today's offer
-(admin → Daily offers, `daily_offers`, planned ahead with dates; the latest-starting live one wins) pops up as a
-white card in a native `<dialog>` on any ordinary page, once per browser session per offer version (offer.js,
-sessionStorage); without JavaScript it never shows. The floating WhatsApp button is left off pages with forms (cart, order, pre-book, contact) and moves aside
+product banner and no second row of category cards on the home page (owner's request). Today's offers
+(admin → Daily offers, `daily_offers`, planned ahead with dates) pop up as a white card in a native `<dialog>` on any
+ordinary page, once per browser session per set of offer versions (offer.js, sessionStorage); without JavaScript it
+never shows. Up to three live offers (`OFFER_LIVE_MAX`, in the owner's `sort_order`, then the latest start) share the
+card as slides with dots: they move on by themselves every 7 s, go round once and rest on the first; a touch, a dot or
+a key stops them, a mouse over the card pauses them, and reduced motion keeps them still. The floating WhatsApp button is left off pages with forms (cart, order, pre-book, contact) and moves aside
 while the top banner or the footer is in view (on phones also over product cards, showroom tiles and list controls; product pages on phones use the
 sticky action bar instead). No glows, emoji icons or
 decorative badges. Layout follows Sabina: 3-column header (a Shop menu of every category,
