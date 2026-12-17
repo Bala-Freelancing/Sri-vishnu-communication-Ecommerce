@@ -142,7 +142,7 @@ const BrandStrip: FC<{ brands: StripBrand[] }> = ({ brands }) => {
 const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
   <section class="section">
     <div class="wrap">
-      <h2 class="section-title display center">Explore the showroom</h2>
+      <h2 class="section-title display center ruled">Explore the showroom</h2>
       <p class="section-sub center">Phones, TVs, home appliances, wearables and gadgets, side by side.</p>
       <ul class="bento">
         {COLLECTIONS.map((col) => {
@@ -155,6 +155,7 @@ const Collections: FC<{ counts: Map<string, number> }> = ({ counts }) => (
                 <span class="bento-text">
                   <span class="bento-count">{n === 1 ? "1 product" : `${n} products`}</span>
                   <span class="bento-name">{col.name}</span>
+                  <GoArrow />
                 </span>
               </a>
             </li>
@@ -218,6 +219,13 @@ const ownerSlides = (slides: StoreHeroSlide[]): TopSlide[] =>
         },
   );
 
+/** A small arrow for links that lead on (banner buttons, showroom tiles, "All products"). */
+export const GoArrow: FC = () => (
+  <svg class="go-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+);
+
 const SlideText: FC<{ eyebrow: string; title: string; line: string; button: string; price?: { now: number; mrp: number } }> = ({ eyebrow, title, line, button, price }) => {
   const off = price && price.mrp > price.now ? price.mrp - price.now : 0;
   return (
@@ -236,7 +244,12 @@ const SlideText: FC<{ eyebrow: string; title: string; line: string; button: stri
           )}
         </span>
       )}
-      {button && <span class="btn btn-gold">{button}</span>}
+      {button && (
+        <span class="btn btn-gold">
+          {button}
+          <GoArrow />
+        </span>
+      )}
     </span>
   );
 };
@@ -259,7 +272,7 @@ const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
           if (item.kind === "product") {
             const p = item.slide;
             return (
-              <article class="cat-slide cat-product" id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
+              <article class="cat-slide cat-product can-zoom" id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
                 <a href={`/products/${p.slug}`}>
                   <span class="cat-product-pic">
                     {p.imageSrc ? (
@@ -283,7 +296,7 @@ const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
             </>
           );
           return (
-            <article class={item.tall ? "cat-slide" : "cat-slide no-tall"} id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
+            <article class={["cat-slide", item.tall ? "" : "no-tall", own ? "can-zoom" : ""].filter(Boolean).join(" ")} id={`cat-${i + 1}`} aria-roledescription="slide" aria-label={label}>
               {item.href ? <a href={item.href}>{picture}</a> : <div>{picture}</div>}
             </article>
           );
@@ -368,12 +381,13 @@ export const HomePage: FC<{
         <section class="section">
           <div class="wrap">
             <div class="section-head">
-              <h2 class="section-title">New arrivals</h2>
+              <h2 class="section-title ruled">New arrivals</h2>
               <a class="head-link" href="/products">
                 All products
+                <GoArrow />
               </a>
             </div>
-            <ProductGrid products={products} />
+            <ProductGrid products={products} adapt />
           </div>
         </section>
       )}
@@ -386,7 +400,7 @@ export const HomePage: FC<{
             <img class="showroom-pic" src="/static/photos/hero-store.jpg" alt="" width={2000} height={1125} loading="lazy" decoding="async" />
             <div class="visit">
               <div>
-                <h2 class="section-title">Visit us{shop.city ? ` in ${shop.city}` : ""}</h2>
+                <h2 class="section-title ruled">Visit us{shop.city ? ` in ${shop.city}` : ""}</h2>
                 <p class="section-sub">See the products in person, or order on WhatsApp and pick up from the showroom.</p>
                 <p class="actions">
                   <a class="btn btn-dark" href={mapsLink(shop)} rel="noopener" target="_blank">

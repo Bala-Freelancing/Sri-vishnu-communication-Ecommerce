@@ -75,7 +75,13 @@ Clear all, and numbered pages of 24 (Previous, page numbers, Next; all plain lin
 paging run in SQL, `listProductPage`); product pages have thumbnails, version/colour pills, a
 quantity stepper, an Add to cart button, "Request order" and accordions, and on phones a sticky bar with the price, Add to cart and Request order.
 Corners: 6px for buttons, fields and chips, 10px for photos, cards and tiles, 14px for large panels; controls 44px tall.
-Wording: customers send an "order request" ("Request order", "Send order request on WhatsApp"), never "buy" or "checkout". No banners or sliders on the store. Motion is CSS (spotlight.js only adds classes, for the top banner: each slide's staggered entrance, a slow drift on the active banner, a gold progress line, home sections rising into view) and stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
+Wording: customers send an "order request" ("Request order", "Send order request on WhatsApp"), never "buy" or "checkout". No banners or sliders on the store. Motion is CSS; scripts only add classes. Top banner (spotlight.js): slides crossfade in 700ms
+(stacked once the script runs; without it a row you swipe), a finger swipe changes slide, the first slide is shown at once,
+only the slide on show and the next one load, the words rise 10px in turn, and only the owner's own pictures and product
+slides drift closer (at most 2.5%; never the nine category banners, which carry the logo in the artwork). Home sections rise
+12px at most, once, cards and tiles 60ms apart, with a short dark-gold rule drawn under `.ruled` titles. Controls share one
+220ms timing; lifts, tile zoom (3%), the tiles' gold inset line and arrow nudges only under (hover: hover) and (pointer: fine).
+The cart tick and count pulse show only after the cart is really saved. Everything stops under reduced motion. Stock photos live in `public/static/photos/`, starter product photos in
 `seed/catalogue/images/`, each with sources in a `CREDITS.md`.
 
 ## Data rules (non-negotiable)

@@ -38,6 +38,13 @@ const Picture: FC<{ src: string; alt: string; eager?: boolean; width: number; he
     </span>
   );
 
+/** The tick beside "Added to your cart"; cart.js draws it once the cart is really saved. */
+const Tick: FC = () => (
+  <svg class="tick" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+  </svg>
+);
+
 export const ProductCard: FC<{ p: ProductSummary; anchor?: string | undefined }> = ({ p, anchor }) => (
   <article class="card" id={anchor}>
     <a class="card-pic" href={`/products/${p.slug}`} tabindex={-1} aria-hidden="true">
@@ -56,8 +63,9 @@ export const ProductCard: FC<{ p: ProductSummary; anchor?: string | undefined }>
   </article>
 );
 
-export const ProductGrid: FC<{ products: ProductSummary[] }> = ({ products }) => (
-  <div class="grid">
+/** `adapt`: the home page's row sizes its columns to how many products it has (store.css). */
+export const ProductGrid: FC<{ products: ProductSummary[]; adapt?: boolean }> = ({ products, adapt }) => (
+  <div class="grid" data-count={adapt ? String(products.length) : undefined}>
     {products.map((p) => (
       <ProductCard p={p} />
     ))}
@@ -579,6 +587,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
                   Request order
                 </a>
                 <p class="cart-added" data-cart-added role="status" hidden>
+                  <Tick />
                   Added to your cart. <a href="/cart">View cart</a>
                 </p>
               </div>
@@ -676,6 +685,7 @@ export const ProductPage: FC<ProductPageInput> = ({ shop, product, url, variantI
             <strong>{formatRupees(variant!.pricePaise)}</strong>
             <span>{[variant!.label, colour?.name].filter(Boolean).join(" · ")}</span>
             <a class="buy-bar-added" href="/cart" data-cart-added hidden>
+              <Tick />
               Added · View cart
             </a>
           </p>
