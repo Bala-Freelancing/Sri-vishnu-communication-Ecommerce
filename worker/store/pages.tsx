@@ -295,7 +295,7 @@ const TopBanner: FC<{ slides: StoreHeroSlide[] }> = ({ slides }) => {
             <nav class="spot-tabs" aria-label={own ? "Banners" : "Categories"}>
               {items.map((item, i) => (
                 <a href={`#cat-${i + 1}`} data-spot-tab={String(i)} aria-current={i === 0 ? "true" : undefined}>
-                  {item.label}
+                  <span class="sr-only">{item.label}</span>
                 </a>
               ))}
             </nav>
