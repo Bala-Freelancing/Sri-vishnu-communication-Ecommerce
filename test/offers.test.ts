@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { liveOfferOf, type DailyOffer } from "../shared/offers";
+import { liveOffersOf, type DailyOffer } from "../shared/offers";
 import { app } from "../worker/app";
-import { liveOffer } from "../worker/services/offers";
+import { liveOffers } from "../worker/services/offers";
 import { call, createTestContext, createUser, errorCode, login, ORIGIN, type TestContext } from "./helpers";
 
 let ctx: TestContext;
@@ -51,7 +51,7 @@ const fields = (o: DailyOffer) => {
   return rest;
 };
 const page = async (path = "/") => (await app.request(`${ORIGIN}${path}`, {}, ctx.env)).text();
-const popup = (html: string) => html.match(/<dialog class="offer"[\s\S]*?<\/dialog>/)?.[0] ?? null;
+const popup = (html: string) => html.match(/<dialog class="offer[^"]*"[\s\S]*?<\/dialog>/)?.[0] ?? null;
 const clear = () => ctx.env.DB.prepare("DELETE FROM daily_offers").run();
 
 describe("daily offer pop-up", () => {
@@ -93,7 +93,7 @@ describe("daily offer pop-up", () => {
     expect(audit.results[0]!.details).toContain("PONGAL-500");
   });
 
-  it("shows the offer that started latest, inside its dates and switched on", async () => {
+  it("shows the live offers, inside their dates and switched on, latest start first", async () => {
     await clear();
     const now = Date.now();
     await createOk(offer({ headline: "Standing offer" }));
@@ -102,17 +102,67 @@ describe("daily offer pop-up", () => {
     await createOk(offer({ headline: "Tomorrow's", showFrom: now + 20 * HOUR }));
     await createOk(offer({ headline: "Switched off", showFrom: now - HOUR, isActive: false }));
 
-    expect((await liveOffer(ctx.env.DB, now))!.headline).toBe("Today's");
+    expect((await liveOffers(ctx.env.DB, now)).map((o) => o.headline)).toEqual(["Today's", "Standing offer"]);
     expect(popup(await page())).toContain('id="offer-title">Today&#39;s</h2>');
+    expect(popup(await page())).toContain('id="offer-title-2">Standing offer</h2>');
     // The admin list names the same offer as the store.
     const list = (await (await call(ctx.env, "/api/offers", { cookie })).json()) as DailyOffer[];
-    expect(liveOfferOf(list, now)!.id).toBe(today.id);
+    expect(liveOffersOf(list, now)[0]!.id).toBe(today.id);
     // Tomorrow, tomorrow's offer takes over; with today's off, the standing one shows.
-    expect((await liveOffer(ctx.env.DB, now + 21 * HOUR))!.headline).toBe("Tomorrow's");
+    expect((await liveOffers(ctx.env.DB, now + 21 * HOUR))[0]!.headline).toBe("Tomorrow's");
     const off = await call(ctx.env, `/api/offers/${today.id}`, { method: "PUT", cookie, body: { ...fields(today), isActive: false } });
     expect(off.status).toBe(200);
-    expect((await liveOffer(ctx.env.DB, now))!.headline).toBe("Standing offer");
-    expect(liveOfferOf(list.map((o) => (o.id === today.id ? { ...o, isActive: false } : o)), now)!.headline).toBe("Standing offer");
+    expect((await liveOffers(ctx.env.DB, now)).map((o) => o.headline)).toEqual(["Standing offer"]);
+    expect(liveOffersOf(list.map((o) => (o.id === today.id ? { ...o, isActive: false } : o)), now).map((o) => o.headline)).toEqual(["Standing offer"]);
+  });
+
+  it("shows up to three live offers as slides, in the owner's order", async () => {
+    await clear();
+    const now = Date.now();
+    const a = await createOk(offer({ headline: "Offer A", showFrom: now - 5 * HOUR }));
+    const b = await createOk(offer({ headline: "Offer B", sortOrder: 2, showFrom: now - HOUR }));
+    const c = await createOk(offer({ headline: "Offer C", sortOrder: 3 }));
+    await createOk(offer({ headline: "Offer D", sortOrder: 4 }));
+    expect(a.sortOrder).toBe(1);
+
+    const live = await liveOffers(ctx.env.DB, now);
+    expect(live.map((o) => o.headline)).toEqual(["Offer A", "Offer B", "Offer C"]);
+    const list = (await (await call(ctx.env, "/api/offers", { cookie })).json()) as DailyOffer[];
+    expect(liveOffersOf(list, now).map((o) => o.id)).toEqual(live.map((o) => o.id));
+
+    const dialog = popup(await page())!;
+    expect(dialog).toContain('class="offer offer-many"');
+    expect(dialog).toContain('aria-label="Today&#39;s offers"');
+    expect(dialog.match(/data-offer-slide/g)).toHaveLength(3);
+    expect(dialog.match(/data-offer-dot=/g)).toHaveLength(3);
+    expect(dialog).not.toContain("Offer D");
+    // A new set of versions shows the pop-up again in the same visit.
+    expect(dialog).toContain(`data-offer="${a.id}-${a.updatedAt}.${b.id}-${b.updatedAt}.${c.id}-${c.updatedAt}"`);
+    // Ids stay unique across the slides.
+    const ids = [...dialog.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    // Moving B to position 1: audited, and the store follows. On a tie the later start comes first.
+    const moved = await call(ctx.env, `/api/offers/${b.id}`, { method: "PUT", cookie, body: { ...fields(b), sortOrder: 1 } });
+    expect(moved.status).toBe(200);
+    expect((await liveOffers(ctx.env.DB, now)).map((o) => o.headline)).toEqual(["Offer B", "Offer A", "Offer C"]);
+    const audit = await ctx.env.DB.prepare("SELECT details FROM audit_log WHERE action = 'offer.updated' ORDER BY id DESC LIMIT 1").first<{ details: string }>();
+    expect(audit!.details).toContain("sortOrder");
+
+    // An admin tab from before this release sends no position: the offer keeps its place.
+    const { sortOrder: _s, ...old } = fields((await (await call(ctx.env, `/api/offers/${b.id}`, { cookie })).json()) as DailyOffer);
+    const saved = await call(ctx.env, `/api/offers/${b.id}`, { method: "PUT", cookie, body: { ...old, headline: "Offer B2" } });
+    expect(((await saved.json()) as DailyOffer).sortOrder).toBe(1);
+    const bad = await call(ctx.env, "/api/offers", { cookie, body: offer({ sortOrder: 10 }) });
+    expect(bad.status).toBe(400);
+
+    // One offer: a plain card, no dots.
+    await clear();
+    await createOk(offer({ headline: "Only one" }));
+    const single = popup(await page())!;
+    expect(single).toContain('aria-labelledby="offer-title"');
+    expect(single).not.toContain("data-offer-dot");
+    expect(single).not.toContain("offer-many");
   });
 
   it("opens a page on the shop, and refuses links elsewhere and bad input", async () => {

@@ -36,12 +36,12 @@ offerRoutes.post("/", validate("json", createOfferSchema), async (c) => {
   const [insert] = await db.batch([
     db
       .prepare(
-        `INSERT INTO daily_offers (uid, headline, subtext, code, image_key, image_alt, button_kind, button_label, link, is_active, show_from, show_until, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)
+        `INSERT INTO daily_offers (uid, headline, subtext, code, image_key, image_alt, button_kind, button_label, link, is_active, show_from, show_until, created_at, updated_at, sort_order)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13, ?14)
          ON CONFLICT (uid) DO NOTHING`,
       )
-      .bind(input.uid, input.headline, input.subtext, input.code, input.imageKey, input.imageAlt, input.buttonKind, input.buttonLabel, input.link, input.isActive ? 1 : 0, input.showFrom, input.showUntil, now),
-    auditIfChanged(c, "offer.created", { uid: input.uid, headline: input.headline, code: input.code, showFrom: input.showFrom, showUntil: input.showUntil }),
+      .bind(input.uid, input.headline, input.subtext, input.code, input.imageKey, input.imageAlt, input.buttonKind, input.buttonLabel, input.link, input.isActive ? 1 : 0, input.showFrom, input.showUntil, now, input.sortOrder ?? 1),
+    auditIfChanged(c, "offer.created", { uid: input.uid, headline: input.headline, code: input.code, sortOrder: input.sortOrder ?? 1, showFrom: input.showFrom, showUntil: input.showUntil }),
   ]);
   return c.json<DailyOffer>((await getOfferByUid(db, input.uid))!, insert!.meta.changes ? 201 : 200);
 });
@@ -63,17 +63,17 @@ offerRoutes.put("/:id", validate("json", updateOfferSchema), async (c) => {
 
   const fields = {
     headline: input.headline, subtext: input.subtext, code: input.code, imageKey: input.imageKey, imageAlt: input.imageAlt, buttonKind: input.buttonKind,
-    buttonLabel: input.buttonLabel, link: input.link, isActive: input.isActive, showFrom: input.showFrom, showUntil: input.showUntil,
+    buttonLabel: input.buttonLabel, link: input.link, isActive: input.isActive, sortOrder: input.sortOrder ?? before.sortOrder, showFrom: input.showFrom, showUntil: input.showUntil,
   };
   const { id: _i, uid: _u, updatedAt: _t, ...beforeFields } = before;
   const [update] = await db.batch([
     db
       .prepare(
         `UPDATE daily_offers SET headline = ?1, subtext = ?2, code = ?3, image_key = ?4, image_alt = ?5, button_kind = ?6, button_label = ?7, link = ?8,
-           is_active = ?9, show_from = ?10, show_until = ?11, updated_at = ?12
+           is_active = ?9, show_from = ?10, show_until = ?11, updated_at = ?12, sort_order = ?15
          WHERE id = ?13 AND updated_at = ?14`,
       )
-      .bind(fields.headline, fields.subtext, fields.code, fields.imageKey, fields.imageAlt, fields.buttonKind, fields.buttonLabel, fields.link, fields.isActive ? 1 : 0, fields.showFrom, fields.showUntil, nextStamp(before.updatedAt), id, input.updatedAt),
+      .bind(fields.headline, fields.subtext, fields.code, fields.imageKey, fields.imageAlt, fields.buttonKind, fields.buttonLabel, fields.link, fields.isActive ? 1 : 0, fields.showFrom, fields.showUntil, nextStamp(before.updatedAt), id, input.updatedAt, fields.sortOrder),
     auditIfChanged(c, "offer.updated", { id, changes: diff(beforeFields, fields) }),
   ]);
   if (!update?.meta.changes) throw conflict();

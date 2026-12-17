@@ -3906,3 +3906,82 @@ a.pager-step:hover {
     transition: none;
   }
 }
+
+/* ---------- Today's offers: up to three slides in one pop-up (admin → Daily offers) ---------- */
+.offer-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.offer-track::-webkit-scrollbar {
+  display: none;
+}
+.offer-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+/* Dots under the card: the offer on show is a wider dark-gold pill that fills while it waits. */
+.offer-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: -14px;
+  padding-bottom: 6px;
+}
+.offer-dots button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.offer-dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(32, 33, 36, 0.5);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+.offer-dots button:hover::before {
+  background: var(--ink-2);
+}
+.offer-dots button[aria-current="true"]::before {
+  width: 28px;
+  background: var(--gold-dark);
+}
+.offer-dots button.is-timing::before {
+  background: rgba(148, 119, 68, 0.3);
+}
+.offer-dots button.is-timing::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--gold-dark);
+  transform-origin: left;
+  animation: spot-progress var(--offer-ms, 7000ms) linear forwards;
+}
+.offer.is-paused .offer-dots button.is-timing::after {
+  animation-play-state: paused;
+}
+.offer-dots button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -4px;
+  border-radius: var(--r-ctl);
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-dots button::before {
+    transition: none;
+  }
+}

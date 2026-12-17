@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { bannerStatus, type BannerStatus } from "../../shared/banners";
 import { formatIst } from "../../shared/ist";
-import { liveOfferOf, type DailyOffer } from "../../shared/offers";
+import { liveOffersOf, OFFER_LIVE_MAX, type DailyOffer } from "../../shared/offers";
 import { Alert, Badge, Button, Card, HeaderLink, PageHeader, Spinner } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
@@ -25,6 +25,7 @@ export const offerFields = (o: DailyOffer) => ({
   buttonLabel: o.buttonLabel,
   link: o.link,
   isActive: o.isActive,
+  sortOrder: o.sortOrder,
   showFrom: o.showFrom,
   showUntil: o.showUntil,
   updatedAt: o.updatedAt,
@@ -38,7 +39,7 @@ export function OffersPage() {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [now] = useState(() => Date.now());
-  const showing = data ? liveOfferOf(data, now) : null;
+  const showing = data ? liveOffersOf(data, now) : [];
 
   async function run(action: () => Promise<unknown>) {
     setMessage(null);
@@ -59,7 +60,7 @@ export function OffersPage() {
     <div>
       <PageHeader
         title="Daily offers"
-        subtitle="A card that pops up when a customer opens the shop, once per visit, on whichever page they land. Plan offers ahead with dates; when two overlap, the one that starts later shows."
+        subtitle={`A card that pops up when a customer opens the shop, once per visit, on whichever page they land. Plan offers ahead with dates. Up to ${OFFER_LIVE_MAX} live offers share the card as slides that move on by themselves, in the position you give each offer.`}
         actions={<HeaderLink to="/offers/new">Add offer</HeaderLink>}
       />
       {error && <Alert tone="error">{error}</Alert>}
@@ -68,9 +69,15 @@ export function OffersPage() {
       {data && (
         <Card className="mb-4">
           <p className="text-neutral-700">
-            {showing ? (
+            {showing.length ? (
               <>
-                Showing now: <strong>{showing.headline}</strong>
+                Showing now{showing.length > 1 ? `, as ${showing.length} slides` : ""}:{" "}
+                {showing.map((o, i) => (
+                  <span key={o.id}>
+                    {i > 0 && ", "}
+                    <strong>{showing.length > 1 ? `${i + 1}. ${o.headline}` : o.headline}</strong>
+                  </span>
+                ))}
               </>
             ) : (
               "No offer is showing now, so no pop-up appears."
@@ -87,6 +94,7 @@ export function OffersPage() {
         <ul className="space-y-3">
           {data.map((o) => {
             const status = STATUS[bannerStatus(o, now)];
+            const slide = showing.findIndex((s) => s.id === o.id);
             return (
               <li key={o.id}>
                 <Card className="flex flex-wrap items-center gap-4">
@@ -98,7 +106,12 @@ export function OffersPage() {
                       <Link to={`/offers/${o.id}`} className="font-semibold text-neutral-900 hover:underline">
                         {o.headline}
                       </Link>
-                      {showing?.id === o.id ? <Badge tone="green">Showing now</Badge> : <Badge tone={status.tone === "green" ? "slate" : status.tone}>{status.label}</Badge>}
+                      {slide >= 0 ? (
+                        <Badge tone="green">{showing.length > 1 ? `Showing now · slide ${slide + 1}` : "Showing now"}</Badge>
+                      ) : (
+                        <Badge tone={status.tone === "green" ? "slate" : status.tone}>{status.label}</Badge>
+                      )}
+                      <Badge>Position {o.sortOrder}</Badge>
                       {o.code && <Badge>{o.code}</Badge>}
                     </p>
                     <p className="mt-0.5 truncate text-sm text-neutral-500">{dates(o)}</p>
