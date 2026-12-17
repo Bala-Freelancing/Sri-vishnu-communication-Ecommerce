@@ -10,6 +10,7 @@ import type { StoreHeroSlide } from "../services/hero";
 import { ChatIcon, enquiryText, STORE_ASSET_VERSION, whatsAppDisplay } from "./Layout";
 import { ProductGrid } from "./catalogue-pages";
 import { mapEmbed, mapsLink } from "./site";
+import { ContactIcon } from "./icons";
 
 export const WhatsAppButton: FC<{ shop: ShopSettings; label: string }> = ({ shop, label }) => {
   const href = whatsAppLink(shop.whatsappNumber, enquiryText(shop));
@@ -528,16 +529,19 @@ export const ContactPage: FC<{ shop: ShopSettings }> = ({ shop }) => (
         <p class="social">
           {shop.instagramUrl && (
             <a class="link" href={shop.instagramUrl} rel="noopener" target="_blank">
+              <ContactIcon kind="instagram" />
               Instagram ›
             </a>
           )}
           {shop.facebookUrl && (
             <a class="link" href={shop.facebookUrl} rel="noopener" target="_blank">
+              <ContactIcon kind="facebook" />
               Facebook ›
             </a>
           )}
           {shop.xUrl && (
             <a class="link" href={shop.xUrl} rel="noopener" target="_blank">
+              <ContactIcon kind="x" />
               X (Twitter) ›
             </a>
           )}

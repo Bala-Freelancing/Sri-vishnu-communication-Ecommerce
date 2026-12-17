@@ -5,9 +5,10 @@ import type { Category } from "../../shared/catalogue";
 import { telHref, whatsAppLink, whatsAppNumber } from "../../shared/india";
 import { formatAddress, type ShopSettings } from "../../shared/settings";
 import { jsonLdText, localBusinessJsonLd, type SiteInfo } from "./site";
+import { ContactIcon } from "./icons";
 
 /** Bump when public/static/store.css changes, so browsers fetch the new file. */
-export const STORE_ASSET_VERSION = "31";
+export const STORE_ASSET_VERSION = "32";
 
 export type NavKey = "home" | "products" | "about" | "contact" | "cart";
 
@@ -225,26 +226,45 @@ export const Layout: FC<LayoutProps> = ({ meta, shop, site, active, categories, 
               </div>
               <div class="ftr-col">
                 <h2>Talk to us</h2>
-                {tel && <a href={tel}>{shop.phone}</a>}
-                {waShown && <a href={telHref(waShown)}>{waShown}</a>}
+                {tel && (
+                  <a class="ftr-contact" href={tel}>
+                    <ContactIcon kind="phone" />
+                    {shop.phone}
+                  </a>
+                )}
+                {waShown && (
+                  <a class="ftr-contact" href={telHref(waShown)}>
+                    <ContactIcon kind="phone" />
+                    {waShown}
+                  </a>
+                )}
                 {whatsapp && (
-                  <a href={whatsapp} rel="noopener" target="_blank">
+                  <a class="ftr-contact" href={whatsapp} rel="noopener" target="_blank">
+                    <ContactIcon kind="whatsapp" />
                     WhatsApp
                   </a>
                 )}
-                {shop.email && <a href={`mailto:${shop.email}`}>{shop.email}</a>}
+                {shop.email && (
+                  <a class="ftr-contact" href={`mailto:${shop.email}`} title={shop.email}>
+                    <ContactIcon kind="email" />
+                    Email
+                  </a>
+                )}
                 {shop.instagramUrl && (
-                  <a href={shop.instagramUrl} rel="noopener" target="_blank">
+                  <a class="ftr-contact" href={shop.instagramUrl} rel="noopener" target="_blank">
+                    <ContactIcon kind="instagram" />
                     Instagram
                   </a>
                 )}
                 {shop.facebookUrl && (
-                  <a href={shop.facebookUrl} rel="noopener" target="_blank">
+                  <a class="ftr-contact" href={shop.facebookUrl} rel="noopener" target="_blank">
+                    <ContactIcon kind="facebook" />
                     Facebook
                   </a>
                 )}
                 {shop.xUrl && (
-                  <a href={shop.xUrl} rel="noopener" target="_blank">
+                  <a class="ftr-contact" href={shop.xUrl} rel="noopener" target="_blank">
+                    <ContactIcon kind="x" />
                     X (Twitter)
                   </a>
                 )}

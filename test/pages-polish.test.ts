@@ -37,7 +37,7 @@ describe("contact and pre-booking pages", () => {
     expect(contact).toContain("mailto:shop@example.in");
     const home = await (await get("/")).text();
     const footer = home.slice(home.indexOf('<footer class="ftr">'));
-    expect(footer).toContain('<a href="tel:9629843545">9629843545</a>');
+    expect(footer).toMatch(/<a class="ftr-contact" href="tel:9629843545"><svg class="contact-icon"[\s\S]*?<\/svg>9629843545<\/a>/);
     expect(footer).toContain(">99436 97694</a>");
     expect(footer).toContain("Open 9.30 AM - 9.30 PM");
     // Ordinary pages keep the floating button; cart.js moves it aside over the banner and footer.
